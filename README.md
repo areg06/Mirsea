@@ -2,7 +2,7 @@
 
 A working brand studio for a custom gold and silver jewelry project centered on Akhaltsikhe, Georgia. The first edition explores wedding bands and engraving through the choices a customer makes with the jeweler, from the profile of a band to its final surface.
 
-**[Read the 18-page brand book](brand/Mirsea-Brand-Book.pdf)** · [Հայերեն ամփոփում և քննարկման հարցեր](office/founder-review.hy.md) · [Open the studio workboard](office/workboard.md)
+**[Download all brand files and the social launch kit](https://areg06.github.io/Mirsea/brand/Mirsea-Brand-Files.zip)** · **[Read the 18-page brand book](brand/Mirsea-Brand-Book.pdf)** · [Հայերեն ամփոփում և քննարկման հարցեր](office/founder-review.hy.md) · [Open the studio workboard](office/workboard.md)
 
 ![Mirséa master wordmark, drawing, commission note and working colors](brand/identity/identity-sheet.png)
 
@@ -23,7 +23,7 @@ Run with Node 24 using `npm ci --ignore-scripts` and `npm start`. The [setup and
 | Research | [Market map, 12 alternatives and primary sources](research/market-map.md) · [Instagram audit](research/instagram-audit.md) · [SofiVa reference](research/sofiva-reference.md) · [Founder brief](office/founder-brief.md) |
 | Brand and editorial | [Brand book PDF](brand/Mirsea-Brand-Book.pdf) · [Editable HTML edition](brand/brand-book.html) · [Decisions and owner handoffs](office/workboard.md) |
 | Design | [Illustrated logobook](brand/Mirsea-Logobook.pdf) · [Logo masters](brand/identity/signatures/) · [Visual identity guide](brand/visual-system.md) · [Wordmark and artwork masters](brand/identity/) · [Design tokens](brand/identity/design-tokens.css) |
-| Marketing, SMM and discovery | [Launch plan, captions, local search and GEO](channels/channel-playbook.md) · [Instagram grid](brand/identity/instagram-grid.png) · [Nine editable designs and exports](brand/identity/social/) |
+| Marketing, SMM and discovery | [Four-week social launch and finished grid](https://areg06.github.io/Mirsea/social/) · [Daily calendar and results workbook](channels/launch/Mirsea-Social-Calendar.xlsx) · [Captions in four languages](channels/launch/post-copy.md) · [Channel and discovery playbook](channels/channel-playbook.md) |
 | Web and QA | [Commission flow, Telegram notifications and tracking](web/build-brief.md) · [Open-source engineering workflows](web/engineering-skills.md) · [Project Unslop skill](.agents/skills/mirsea-unslop/SKILL.md) |
 
 ## Use the office

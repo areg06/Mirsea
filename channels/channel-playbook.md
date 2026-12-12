@@ -1,5 +1,7 @@
 # Mirséa · Channel playbook
 
+For the current catalog campaign, use the [four-week social plan](launch/social-plan.md), [finished opening grid](launch/grid.jpg) and [editable calendar](launch/Mirsea-Social-Calendar.xlsx). The following channel playbook also covers the later stage when the owner opens a staffed enquiry channel.
+
 **Launch objective** — Get the first ten qualified design inquiries and learn which of them become approved quotes. An inquiry qualifies when a person names a piece and asks about commissioning it, with at least one useful detail such as material, size, engraving, occasion or destination. A reference image is optional. Ten is a working goal for the first four weeks, subject to available bench time.
 
 ## Where to start

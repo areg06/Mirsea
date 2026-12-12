@@ -1,4 +1,4 @@
-import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getStudies } from './public/studies.js';
@@ -14,6 +14,13 @@ const sharedFiles = [
   'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js'
 ];
 const catalogFiles = ['commission.html', 'track.html', 'availability.js', 'availability.css'];
+const brandBooks = ['Mirsea-Brand-Book.pdf', 'Mirsea-Logobook.pdf'];
+const campaignFiles = [
+  'index.html', 'index.css', 'plan.html', 'captions.html', 'brand-book-cover.jpg', 'grid.jpg',
+  'calendar.csv', 'Mirsea-Social-Calendar.xlsx', 'Mirsea-Social-Launch.zip',
+  ...Array.from({length: 9}, (_, i) => 'feed/p0' + (i + 1) + '.jpg'),
+  'vertical/r01.mp4', 'vertical/s01.jpg', 'vertical/s02.jpg', 'vertical/s03.jpg'
+];
 
 // Root-relative HTML attributes need the Pages project prefix. CSS and browser modules
 // resolve their own resources relative to their actual files, including on nested study pages.
@@ -39,12 +46,29 @@ async function copyAssets(source, destination) {
   }
 }
 
+async function copyPublications(sourceDirectory, destinationDirectory, files) {
+  for (const name of files) {
+    const source = join(here, '..', sourceDirectory, name);
+    const info = await lstat(source).catch(error => {
+      if (error.code === 'ENOENT') throw new Error('Missing Pages publication: ' + sourceDirectory + '/' + name);
+      throw error;
+    });
+    if (!info.isFile() || info.size === 0) throw new Error('Invalid Pages publication: ' + sourceDirectory + '/' + name);
+    const destination = join(destinationDirectory, name);
+    await mkdir(dirname(destination), {recursive: true});
+    await copyFile(source, destination);
+  }
+}
+
 export async function buildPages(destination = output) {
   // Build in a sibling staging directory so a failed render leaves the previous export usable.
   await mkdir(dirname(destination), {recursive: true});
   const stage = await mkdtemp(join(dirname(destination), '.mirsea-pages-'));
   const publicDir = join(here, 'public');
   try {
+    await copyPublications('brand', join(stage, 'brand'), brandBooks);
+    await copyPublications('channels/launch', join(stage, 'brand'), ['Mirsea-Brand-Files.zip']);
+    await copyPublications('channels/launch', join(stage, 'social'), campaignFiles);
     await copyAssets(join(publicDir, 'assets'), join(stage, 'assets'));
     for (const name of sharedFiles) await cp(join(publicDir, name), join(stage, name));
     for (const name of catalogFiles) {
