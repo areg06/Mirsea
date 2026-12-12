@@ -1,13 +1,12 @@
-import { aboutCommissions, assetUrl, catalogOnly, language, localLink } from './studio.js';
+import { assetUrl, catalogOnly, language, localLink } from './studio.js';
 
+import { renderStudyCard } from './study-card.js';
 import { getStudies } from './studies.js';
+import { enhanceStudyGallery, renderStudyDetail } from './study-detail.js';
 import { selectCopy } from './locales.js';
 
 const text = selectCopy.bind(null, language);
 const studies = getStudies(language);
-function image(study, eager = false) {
-  return `<img src="${assetUrl('assets/' + study.id + '.webp')}" width="724" height="724" loading="${eager?'eager':'lazy'}" alt="${study.alt}">`;
-}
 function detailLink(id) {
   return localLink('/piece.html?id=' + id);
 }
@@ -27,9 +26,11 @@ window.addEventListener('hashchange', updateCatalogLinks);
 
 const grid = document.querySelector('#piece-grid');
 if (grid) {
-  grid.innerHTML = studies.map(s => `<a class="piece-card" data-type="${s.type}" href="${detailLink(s.id)}">
-    <div class="product-frame">${image(s)}</div><div class="card-caption"><div><h3>${s.name}</h3><p>${s.spec}</p></div><span class="arrow-ne" aria-hidden="true"></span></div>
-  </a>`).join('');
+  if (grid.dataset.language !== language) {
+    grid.innerHTML = studies.map(study => renderStudyCard(
+      study, detailLink(study.id), assetUrl('assets/' + study.id + '.webp')
+    )).join('');
+  }
   const buttons = [...document.querySelectorAll('[data-filter]')];
   function filterPieces(button) {
     const filter = button.dataset.filter;
@@ -60,17 +61,12 @@ if (detail) {
     const requestedMetal = page.searchParams.get('material');
     const selectedMetal = metals.includes(requestedMetal) ? requestedMetal : study.metal;
     document.title = study.name + ' · Mirséa';
-    detail.innerHTML = `<div class="piece-layout"><figure class="detail-photo">${image(study,true)}<figcaption class="image-key">${text('Design study','Դիզայնի էտյուդ','დიზაინის ესკიზი','Эскиз украшения')}</figcaption></figure>
-      <div class="piece-copy"><p class="eyebrow">${text('The collection','Հավաքածու','კოლექცია','Коллекция')}</p><h1>${study.name}</h1>
-        <p>${study.body}</p><dl><dt>${text('Form','Ձև','ფორმა','Форма')}</dt><dd>${study.detail}</dd><dt>${text('Ordering','Պատվեր','შეკვეთა','Заказ')}</dt><dd>${text('Individual quote after design review','Անհատական առաջարկ՝ մանրամասները քննարկելուց հետո','ფასს დეტალების განხილვის შემდეგ შეგატყობინებთ','Мастер рассчитает стоимость после обсуждения деталей')}</dd></dl>
-        <fieldset class="metal-choice"><legend>${text('Metal to discuss','Քննարկվող մետաղ','სასურველი ლითონი','Какой металл вам ближе?')}</legend>
-          ${metals.map(m=>`<label><input type="radio" name="metal" value="${m}" ${m===selectedMetal?'checked':''}><span>${m==='gold'?text('Gold','Ոսկի','ოქრო','Золото'):text('Silver','Արծաթ','ვერცხლი','Серебро')}</span></label>`).join('')}</fieldset>
-        <div class="piece-actions">
-          ${study.type === 'ring' ? `<a class="button dark" id="customize-ring" href="${localLink('/band-studio.html?piece='+study.id+'&material='+selectedMetal)}"><span>${text('Customize this ring','Փոփոխել մատանու դիզայնը','შეცვალეთ ამ ბეჭდის დიზაინი','Изменить дизайн кольца')}</span><span class="arrow-ne" aria-hidden="true"></span></a>` : ''}
-          <a class="${study.type === 'ring' ? 'line-link' : 'button dark'}" id="inquire" href="${localLink('/commission.html?piece='+study.id+'&material='+selectedMetal)}"><span>${catalogOnly ? aboutCommissions : text('Discuss this design','Քննարկել այս տարբերակը','ამ დიზაინის განხილვა','Обсудить этот эскиз')}</span><span class="arrow-ne" aria-hidden="true"></span></a>
-        </div>
-        <p class="detail-note">${text('Concept illustration. Final dimensions, materials, cost and timing are agreed with the maker.','Պատկերը դիզայնի էտյուդ է։ Չափսերը, նյութը, արժեքն ու ժամկետները կհստակեցնենք վարպետի հետ։','სურათზე დიზაინის ესკიზია. ზომებს, მასალას, ფასსა და დამზადების ვადას ოსტატთან შეათანხმებთ.','На иллюстрации показан эскиз. Размеры, материал, стоимость и срок изготовления вы согласуете с мастером.')}</p>
-      </div></div>`;
+    const rendered = detail.querySelector('[data-rendered-study]')?.dataset;
+    if (rendered?.renderedStudy !== study.id || rendered.galleryLang !== language ||
+        rendered.galleryMetal !== selectedMetal || rendered.catalog !== String(catalogOnly)) {
+      detail.innerHTML = renderStudyDetail(study, {language, catalogOnly, material: selectedMetal, localLink, assetUrl});
+    }
+    enhanceStudyGallery(detail, study, language, assetUrl);
     detail.addEventListener('change', e => {
       if (e.target.name !== 'metal') return;
       const metal = e.target.value;

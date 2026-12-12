@@ -1,4 +1,9 @@
+import { escapeHtml } from './public/html.js';
 import { readFile } from 'node:fs/promises';
+import { getGuideMeta, renderGuide } from './guide.mjs';
+import { renderStudioHeader, renderStudioFooter } from './public/studio-nav.js';
+import { renderStudyCard } from './public/study-card.js';
+import { renderStudyDetail } from './public/study-detail.js';
 import { getStudies } from './public/studies.js';
 import { normalizeLanguage, selectCopy, supportedLanguages } from './public/locales.js';
 
@@ -13,9 +18,6 @@ function configuredOrigin(value) {
 }
 
 export const publicOrigin = configuredOrigin(process.env.PUBLIC_ORIGIN);
-const escapeHtml = value => value.replace(/[&<>"']/g, ch => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-})[ch]);
 const pages = {
   home: await readFile(new URL('./public/index.html', import.meta.url), 'utf8'),
   piece: await readFile(new URL('./public/piece.html', import.meta.url), 'utf8')
@@ -46,18 +48,24 @@ function localizeStaticContent(html, language, catalogOnly) {
   });
 }
 
-function pageAddress(study, language) {
-  const query = new URLSearchParams();
-  if (study) query.set('id', study.id);
-  if (language !== 'en') query.set('lang', language);
-  return publicOrigin + (study ? '/piece.html' : '/') + (query.size ? '?' + query : '');
+function localizedPath(path, language) {
+  const target = new URL(path, 'https://studio.invalid');
+  if (language !== 'en') target.searchParams.set('lang', language);
+  return target.pathname + target.search + target.hash;
 }
 
-export function renderSharePage(url, {address = pageAddress, assetOrigin = publicOrigin, catalogOnly = false} = {}) {
+function pageAddress(study, language, page) {
+  const path = page === 'guide' ? '/guide.html' : (study ? '/piece.html?id=' + study.id : '/');
+  return publicOrigin + localizedPath(path, language);
+}
+
+export function renderSharePage(url, {address = pageAddress, languageAddress = address, assetOrigin = publicOrigin, catalogOnly = false} = {}) {
+  const guidePage = url.pathname === '/guide.html';
   const piecePage = url.pathname === '/piece.html';
   const language = normalizeLanguage(url.searchParams.get('lang'));
   const text = selectCopy.bind(null, language);
-  const study = piecePage && getStudies(language).find(piece => piece.id === url.searchParams.get('id'));
+  const studies = getStudies(language);
+  const study = piecePage && studies.find(piece => piece.id === url.searchParams.get('id'));
   const missing = piecePage && !study;
   const homeTitle = text('Mirséa · Custom jewelry in Akhaltsikhe', 'Mirséa · Պատվերով զարդեր Ախալցխայում', 'Mirséa · შეკვეთით დამზადებული სამკაულები ახალციხეში', 'Mirséa · Украшения на заказ в Ахалцихе');
   const homeDescription = text('Explore Mirséa jewelry design studies and discuss a custom wedding band, engraving or pendant with the workshop in Akhaltsikhe, Georgia.',
@@ -73,16 +81,39 @@ export function renderSharePage(url, {address = pageAddress, assetOrigin = publi
     'დაათვალიერეთ ახალციხის Mirséa-ს სახელოსნოს საქორწინო ბეჭდების, გრავიურისა და გულსაკიდების დიზაინის ესკიზები.',
     'Эскизы обручальных колец, гравировки и подвесок ювелирной мастерской Mirséa в Ахалцихе, Грузия.'
   ) : homeDescription;
-  let html = localizeStaticContent(piecePage ? pages.piece : pages.home, language, catalogOnly);
-  if (study) {
+  const guide = guidePage ? getGuideMeta(language) : null;
+  let html = guidePage ? renderGuide(language) : localizeStaticContent(piecePage ? pages.piece : pages.home, language, catalogOnly);
+  if (guide) {
+    title = guide.title;
+    description = guide.description;
+  } else if (study) {
     title = study.name + ' · Mirséa';
     description = study.spec + '. ' + study.body;
+    const content = renderStudyDetail(study, {language, catalogOnly, material: url.searchParams.get('material')});
+    html = html.replace('<div id="piece-detail"></div>', () => '<div id="piece-detail">' + content + '</div>');
   } else if (missing) {
     title = missingTitle + ' · Mirséa';
     description = missingDescription;
     html = html.replace('<div id="piece-detail"></div>', () =>
       '<div id="piece-detail"><h1>' + escapeHtml(missingTitle) + '</h1><p>' + escapeHtml(description) + '</p></div>');
+  } else {
+    const cards = studies.map(item => {
+      const link = localizedPath('/piece.html?id=' + item.id, language);
+      return renderStudyCard(item, link, '/assets/' + item.id + '.webp');
+    });
+    html = html.replace('id="piece-grid"></div>', () => 'id="piece-grid" data-language="' + language + '">' + cards.join('') + '</div>');
   }
+  const page = guidePage ? 'guide' : undefined;
+  const navigation = {
+    catalogOnly,
+    logoUrl: '/assets/wordmark.svg',
+    link: path => localizedPath(path, language),
+    languageLink: code => languageAddress(study, code, page)
+  };
+  html = html.replace('<header id="studio-header"></header>', () =>
+    '<header id="studio-header">' + renderStudioHeader(language, navigation) + '</header>')
+    .replace('<footer id="studio-footer"></footer>', () =>
+      '<footer id="studio-footer">' + renderStudioFooter(language, navigation) + '</footer>');
   html = html.replace('<html lang="en">', '<html lang="' + language + '">')
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeHtml(title) + '</title>')
     .replace(/<meta name="description"[^>]*>/, '');
@@ -90,16 +121,16 @@ export function renderSharePage(url, {address = pageAddress, assetOrigin = publi
   if (missing) {
     meta.push('<meta name="robots" content="noindex">');
   } else {
-    const image = study ? '/assets/' + study.id + '.webp' : '/assets/hero.webp';
-    const canonical = address(study, language);
+    const image = guide?.image || (study ? '/assets/' + study.id + '.webp' : '/assets/hero.webp');
+    const canonical = address(study, language, page);
     const properties = {
-      'og:type': 'website', 'og:site_name': 'Mirséa', 'og:title': title, 'og:description': description,
+      'og:type': guidePage ? 'article' : 'website', 'og:site_name': 'Mirséa', 'og:title': title, 'og:description': description,
       'og:url': canonical, 'og:image': assetOrigin + image, 'og:image:type': 'image/webp',
-      'og:image:alt': study?.alt || text('Design study of a band held between the maker’s fingers', 'Մատանին վարպետի մատների միջև․ դիզայնի էտյուդ', 'დიზაინის ესკიზი — ოსტატს თითებში ბეჭედი უჭირავს', 'Эскиз кольца в руке мастера')
+      'og:image:alt': guide?.alt || study?.alt || text('Design study of a band held between the maker’s fingers', 'Մատանին վարպետի մատների միջև․ դիզայնի էտյուդ', 'დიზაინის ესკიზი — ოსტატს თითებში ბეჭედი უჭირავს', 'Эскиз кольца в руке мастера')
     };
     meta.push('<link rel="canonical" href="' + escapeHtml(canonical) + '">');
     for (const code of [...supportedLanguages, 'x-default']) {
-      const href = address(study, code === 'x-default' ? 'en' : code);
+      const href = address(study, code === 'x-default' ? 'en' : code, page);
       meta.push('<link rel="alternate" hreflang="' + code + '" href="' + escapeHtml(href) + '">');
     }
     for (const [key, value] of Object.entries(properties)) {

@@ -36,5 +36,6 @@ First planning cycle · Updated 12 December 2026 after the founder requested the
 | D06 | Make Georgian and Armenian core working languages, with separate native review before release; test demand for other languages. | Proposed / editor |
 | D07 | Keep a human feasibility review before promising modeled or made pieces. | Proposed / maker |
 | D08 | Consider SofiVa alongside Ti Amo for a direct path between a photographed piece and a maker conversation. | Founder-selected reference / [research](../research/sofiva-reference.md) |
+| D09 | Show band widths at a common scale and caption the exact feature in each close-up. The guide, galleries and ring studio implement this decision. Check recognition with buyers and replace concept imagery as the maker approves photographs. | 12 December 2026 · design and web teams / [six-brand review](../research/jewelry-website-review.md) |
 
 For each new decision, record its owner, date, supporting source, status, affected files and the next review trigger. The brand manager releases a new book edition when a changed decision affects customer-facing work.

@@ -1,4 +1,5 @@
 import { assetUrl, language, localLink } from './studio.js';
+import { bandParameters, readBandDesign } from './band-design.js';
 import { getStudies } from './studies.js';
 
 document.title = document.querySelector('h1').textContent + ' · Mirséa';
@@ -10,6 +11,9 @@ const selection = document.getElementById('selection');
 if (selection) {
   const query = new URLSearchParams(location.search);
   const study = getStudies(language).find(item => item.id === query.get('piece'));
+  const briefLink = document.getElementById('brief-link');
+  const design = readBandDesign(query);
+  if (design) briefLink.href = localLink('/band-studio.html?' + bandParameters(design, study?.id));
   if (study) {
     const metals = {
       en: { gold: 'Gold', silver: 'Silver', label: 'Metal preference' },
@@ -33,7 +37,17 @@ if (selection) {
     const link = document.getElementById('study-link');
     link.href = localLink('/piece.html?' + detailParams);
     link.hidden = false;
-    document.getElementById('collection-link').className = 'line-link';
+    if (study.type === 'ring') {
+      link.className = 'line-link';
+      if (!design) {
+        const ringParams = new URLSearchParams(detailParams);
+        ringParams.delete('id');
+        ringParams.set('piece', study.id);
+        briefLink.href = localLink('/band-studio.html?' + ringParams);
+      }
+    } else {
+      briefLink.hidden = true;
+    }
     selection.hidden = false;
   }
 }

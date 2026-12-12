@@ -48,6 +48,15 @@ test('Pages export contains public catalog files and complete, localized share l
   for (const name of files.filter(name => name.endsWith('.html'))) {
     const html = await readFile(join(output, name), 'utf8');
     if (!name.startsWith('social/') && name !== 'admin/index.html') assert.ok(html.includes('data-pages-base="/Mirsea/"'), name);
+    for (const [, candidates] of html.matchAll(/\b(?:srcset|imagesrcset)="([^"]+)"/g)) {
+      for (const candidate of candidates.split(',')) {
+        const [address] = candidate.trim().split(/\s+/);
+        const url = new URL(address, new URL(name, site));
+        if (url.origin !== site.origin) continue;
+        assert.ok(url.pathname.startsWith(site.pathname), name + ' loads an image outside the project: ' + address);
+        await access(join(output, url.pathname.slice(site.pathname.length)));
+      }
+    }
     for (const [, , address] of html.matchAll(/\b(?:href|src|poster)=(["'])([^"']+)\1/g)) {
       const url = new URL(address.replaceAll('&amp;', '&'), new URL(name, site));
       if (url.origin !== site.origin) continue;
@@ -81,18 +90,52 @@ test('Pages export contains public catalog files and complete, localized share l
   for (const publication of [...brandDownloads, ...campaign.filter(name => name !== 'social/index.html')]) {
     assert.ok(socialLinks.has(publication), 'Campaign hub and documents have no link to ' + publication);
   }
+  const canonicalPages = [];
   for (const language of supportedLanguages) {
+    const guidePath = 'guide/' + language + '.html';
+    const guideUrl = new URL(guidePath, site).href;
+    canonicalPages.push(guideUrl);
+    const guide = await readFile(join(output, guidePath), 'utf8');
+    assert.ok(guide.includes('lang="' + language + '"'));
+    assert.ok(guide.includes('rel="canonical" href="' + guideUrl + '"'));
+    assert.ok(guide.includes('property="og:url" content="' + guideUrl + '"'));
+    assert.ok(guide.includes('property="og:image" content="' + site.href + 'assets/guide/gold-rounded-5.webp"'));
+    for (const code of [...supportedLanguages, 'x-default']) {
+      const expected = new URL('guide/' + (code === 'x-default' ? 'en' : code) + '.html', site).href;
+      assert.ok(guide.includes('rel="alternate" hreflang="' + code + '" href="' + expected + '"'));
+    }
     for (const study of [null, ...getStudies(language)]) {
       const path = pagesFile(study?.id, language) || 'index.html';
       const html = await readFile(join(output, path), 'utf8');
       assert.ok(html.includes('lang="' + language + '"'));
       const canonical = new URL(pagesFile(study?.id, language), site).href;
+      canonicalPages.push(canonical);
+      assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
       assert.ok(html.includes('property="og:url" content="' + canonical + '"'));
       assert.ok(html.includes('rel="alternate" hreflang="ru" href="' + new URL(pagesFile(study?.id, 'ru'), site).href + '"'));
       assert.ok(html.includes('property="og:image" content="' + new URL('assets/' + (study?.id || 'hero') + '.webp', site).href + '"'));
-      if (study) assert.ok(html.includes('data-study="' + study.id + '"'));
+      if (study) {
+        assert.ok(html.includes('data-study="' + study.id + '"'));
+        assert.ok(html.includes('<h1>' + study.name + '</h1>'));
+        assert.ok(html.includes('<p>' + study.body + '</p>'));
+        assert.ok(html.includes('<dd>' + study.detail + '</dd>'));
+        assert.ok(html.includes('href="/Mirsea/assets/' + study.id + '-detail.webp"'));
+      } else {
+        assert.ok(html.includes('href="/Mirsea/' + guidePath + '"'));
+        assert.match(html, /<source\b[^>]*srcset="\/Mirsea\/assets\/hero-mobile\.webp"/);
+        const cards = [...html.matchAll(/<a class="piece-card"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+        assert.deepEqual(cards.map(card => card[1]), getStudies(language).map(item => '/Mirsea/' + pagesFile(item.id, language)));
+        for (const [index, item] of getStudies(language).entries()) {
+          assert.ok(cards[index][2].includes('<h3>' + item.name + '</h3>'));
+          assert.ok(cards[index][2].includes('<p>' + item.spec + '</p>'));
+        }
+      }
     }
   }
+  const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
+  const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert.equal(locations.length, 20);
+  assert.deepEqual(locations.sort(), canonicalPages.sort());
   assert.deepEqual(files.filter(name => name.startsWith('admin/')).sort(), [
     'admin/admin-preview.css', 'admin/admin-preview.js', 'admin/index.html'
   ]);
@@ -121,6 +164,11 @@ test('catalog navigation preserves piece, language, material and section under t
   const tool = new URL('band-studio.html?lang=ru', site);
   applyPagesRoute(tool, site.pathname, 'ru');
   assert.equal(tool.href, 'https://areg06.github.io/Mirsea/band-studio.html?lang=ru');
+  const guide = new URL('guide.html?lang=hy#sizing', site);
+  for (const language of supportedLanguages) {
+    applyPagesRoute(guide, site.pathname, language);
+    assert.equal(guide.href, site.href + 'guide/' + language + '.html#sizing');
+  }
 });
 
 

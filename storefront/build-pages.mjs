@@ -3,7 +3,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getStudies } from './public/studies.js';
 import { supportedLanguages } from './public/locales.js';
-import { applyPagesRoute, pagesFile } from './public/pages-paths.js';
+import { applyPagesRoute, guideFile, pagesFile } from './public/pages-paths.js';
 import { serviceDestination, validateServiceOrigin } from './public/pages-service.js';
 import { renderSharePage } from './share.mjs';
 
@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const site = new URL('https://areg06.github.io/Mirsea/');
 const output = resolve(here, '../dist/pages');
 const sharedFiles = [
-  'studio.js', 'collection.js', 'locales.js', 'studies.js', 'pages-paths.js', 'pages-service.js', 'site.css',
+  'studio.js', 'studio-nav.js', 'collection.js', 'locales.js', 'studies.js', 'pages-paths.js', 'pages-service.js', 'site.css',
+  'guide.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
   'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js'
 ];
 const catalogFiles = ['commission.html', 'track.html', 'availability.js', 'availability.css'];
@@ -28,7 +29,13 @@ const campaignFiles = [
 function pagesHtml(source, language, study, serviceOrigin) {
   const configuration = serviceOrigin ? ' data-service-origin="' + serviceOrigin + '"' : '';
   const html = source.replace('<html ', '<html data-pages-base="' + site.pathname + '"' + configuration + (study ? ' data-study="' + study.id + '"' : '') + ' ');
-  return html.replace(/\b(href|src)="(\/(?!\/)[^"]*)"/g, (_, attribute, path) => {
+  // Art-directed picture and preload sources can contain several local candidates.
+  const pictures = html.replace(/\b(srcset|imagesrcset)="([^"]+)"/g, (_, attribute, candidates) => {
+    const paths = candidates.split(',').map(candidate =>
+      candidate.trim().replace(/^\/(?!\/)/, site.pathname));
+    return attribute + '="' + paths.join(', ') + '"';
+  });
+  return pictures.replace(/\b(href|src)="(\/(?!\/)[^"]*)"/g, (_, attribute, path) => {
     const target = new URL(site.pathname + path.slice(1).replaceAll('&amp;', '&'), site);
     const service = attribute === 'href' && serviceDestination(target, site.pathname, serviceOrigin, language);
     if (attribute === 'href' && !service) applyPagesRoute(target, site.pathname, language);
@@ -110,13 +117,24 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
         await cp(join(here, 'pages', name), join(stage, 'admin', target));
       }
     }
-    const address = (study, lang) => new URL(pagesFile(study?.id, lang), site).href;
+    // List the editorial pages that have a stable, language-specific canonical URL.
+    const canonicalPages = [];
+    const address = (study, lang, page) => new URL(page === 'guide' ? guideFile(lang) : pagesFile(study?.id, lang), site).href;
+    // Translations share a directory. Keep the switcher on the same host in preview builds.
+    const languageAddress = (study, lang, page) => study || page === 'guide' ? './' + lang + '.html' : './' + pagesFile(null, lang);
+    const renderOptions = {address, languageAddress, assetOrigin: site.href.slice(0, -1), catalogOnly: !serviceOrigin};
+    await mkdir(join(stage, 'guide'), {recursive: true});
     for (const language of supportedLanguages) {
+      const guideUrl = new URL('/guide.html?lang=' + language, site);
+      const guide = renderSharePage(guideUrl, renderOptions);
+      canonicalPages.push(address(null, language, 'guide'));
+      await writeFile(join(stage, guideFile(language)), pagesHtml(guide.html, language, null, serviceOrigin));
       for (const study of [null, ...getStudies(language)]) {
+        canonicalPages.push(address(study, language));
         const url = new URL(study ? '/piece.html' : '/', site);
         if (study) url.searchParams.set('id', study.id);
         url.searchParams.set('lang', language);
-        const {html} = renderSharePage(url, {address, assetOrigin: site.href.slice(0, -1), catalogOnly: !serviceOrigin});
+        const {html} = renderSharePage(url, renderOptions);
         const file = join(stage, pagesFile(study?.id, language) || 'index.html');
         await mkdir(dirname(file), {recursive: true});
         await writeFile(file, pagesHtml(html, language, study, serviceOrigin));
@@ -127,6 +145,12 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
       const template = await readFile(join(publicDir, name), 'utf8');
       await writeFile(join(stage, name), pagesHtml(template, 'en', null, serviceOrigin));
     }
+    const entries = canonicalPages.map(url => '  <url><loc>' + url + '</loc></url>');
+    await writeFile(join(stage, 'sitemap.xml'), [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...entries, '</urlset>', ''
+    ].join('\n'));
     await writeFile(join(stage, '.nojekyll'), '');
     await rm(destination, {recursive: true, force: true});
     await rename(stage, destination);

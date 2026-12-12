@@ -1,5 +1,9 @@
 import { supportedLanguages } from './locales.js';
 
+export function guideFile(language) {
+  return 'guide/' + language + '.html';
+}
+
 // GitHub Pages serves a file per language and study so shared links have the right preview.
 export function pagesFile(study, language) {
   if (study) return 'studies/' + study + '/' + language + '.html';
@@ -9,6 +13,11 @@ export function pagesFile(study, language) {
 export function applyPagesRoute(target, base, language) {
   if (!target.pathname.startsWith(base)) return;
   const relative = target.pathname.slice(base.length);
+  if (relative === 'guide.html' || supportedLanguages.some(code => relative === guideFile(code))) {
+    target.pathname = base + guideFile(language);
+    target.searchParams.delete('lang');
+    return;
+  }
   const match = /^studies\/([a-z0-9-]+)\/([a-z]+)\.html$/.exec(relative);
   const savedStudy = match && supportedLanguages.includes(match[2]) ? match[1] : null;
   const study = savedStudy || (relative === 'piece.html' && target.searchParams.get('id'));

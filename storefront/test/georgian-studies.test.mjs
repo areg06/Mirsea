@@ -50,7 +50,7 @@ test('Georgian links render localized titles, previews, navigation and accessibl
   assert.equal(fallback.headers['content-language'], 'en');
 });
 
-test('home and study previews cross-link every translation on the configured origin', async () => {
+test('home, guide and study previews cross-link every translation on the configured origin', async () => {
   const initialOrigin = process.env.PUBLIC_ORIGIN;
   process.env.PUBLIC_ORIGIN = 'https://studio.example';
   let serve;
@@ -63,6 +63,7 @@ test('home and study previews cross-link every translation on the configured ori
   }
   for (const [path, base, divider] of [
     ['/?lang=ka', 'https://studio.example/', '?'],
+    ['/guide.html?lang=ru', 'https://studio.example/guide.html', '?'],
     ['/piece.html?id=soft-edge&lang=hy&material=silver', 'https://studio.example/piece.html?id=soft-edge', '&amp;']
   ]) {
     const page = render(path, 'GET', serve);

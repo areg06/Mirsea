@@ -10,7 +10,7 @@ A working brand studio for a custom gold and silver jewelry project centered on 
 
 The public catalog is available in [English](https://areg06.github.io/Mirsea/), [Հայերեն](https://areg06.github.io/Mirsea/hy.html), [ქართული](https://areg06.github.io/Mirsea/ka.html) and [Русский](https://areg06.github.io/Mirsea/ru.html).
 
-In the [ring studio](https://areg06.github.io/Mirsea/band-studio.html), turn a band in the light, compare gold and silver, and try rounded or flat profiles from 2 to 8 mm wide. Place a reference photo beside the model in your browser and download your choices as a brief. The brief includes a link that reopens the design. The photo stays on your device.
+The [wedding band guide](https://areg06.github.io/Mirsea/guide/en.html) shows 2, 5 and 8 mm bands at the same scale, with notes on profile, finger size and engraving. Each illustrated example opens its settings in the [3D ring studio](https://areg06.github.io/Mirsea/band-studio.html). Save a first design, change the second and compare them side by side. A shared link reopens the chosen metal, profile and width. A reference photo stays on your device. Optional engraving text appears in the brief you download and stays out of the shared link.
 
 GitHub Pages hosts the studio and three illustrated design studies. The full ordering service carries the selected study, metal, profile and width into a private inquiry. The buyer can attach a reference, receive a receipt and follow progress in all four languages. At `/workshop/`, the maker can review a brief, quote the work and record milestones. Configured Telegram alerts link to the inquiry. Public ordering awaits a connected service. The catalog illustrations are concepts awaiting maker-approved photography.
 
@@ -26,7 +26,7 @@ The service runs from the [Node 24 Dockerfile](Dockerfile) with a persistent dat
 
 | Team | Working materials |
 | --- | --- |
-| Research | [Market map, 12 alternatives and primary sources](research/market-map.md) · [Instagram audit](research/instagram-audit.md) · [SofiVa reference](research/sofiva-reference.md) · [Founder brief](office/founder-brief.md) |
+| Research | [How six jewelry websites help buyers choose a band](research/jewelry-website-review.md) · [Market map, 12 alternatives and primary sources](research/market-map.md) · [Instagram audit](research/instagram-audit.md) · [SofiVa reference](research/sofiva-reference.md) · [Founder brief](office/founder-brief.md) |
 | Brand and editorial | [Brand book PDF](brand/Mirsea-Brand-Book.pdf) · [Editable HTML edition](brand/brand-book.html) · [Decisions and owner handoffs](office/workboard.md) |
 | Design | [Illustrated logobook](brand/Mirsea-Logobook.pdf) · [Logo masters](brand/identity/signatures/) · [Visual identity guide](brand/visual-system.md) · [Wordmark and artwork masters](brand/identity/) · [Design tokens](brand/identity/design-tokens.css) |
 | Marketing, SMM and discovery | [Four-week social launch and finished grid](https://areg06.github.io/Mirsea/social/) · [Daily calendar and results workbook](channels/launch/Mirsea-Social-Calendar.xlsx) · [Captions in four languages](channels/launch/post-copy.md) · [Channel and discovery playbook](channels/channel-playbook.md) |

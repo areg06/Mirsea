@@ -1,4 +1,5 @@
-import { normalizeLanguage, supportedLanguages } from './locales.js';
+import { normalizeLanguage } from './locales.js';
+import { renderStudioFooter, renderStudioHeader, studioLabels } from './studio-nav.js';
 import { applyPagesRoute } from './pages-paths.js';
 import { serviceDestination } from './pages-service.js';
 
@@ -25,111 +26,54 @@ export function localLink(path, targetLanguage = language) {
   return target.pathname + target.search + target.hash;
 }
 
-const labels = {
-  en: {
-    collection: 'Collection', workshop: 'Workshop', track: 'Track a request',
-    commission: 'Commission a piece', about: 'About commissions', location: 'Akhaltsikhe, Georgia',
-    skip: 'Skip to content', menu: 'Menu', mainNav: 'Main', mobileNav: 'Mobile navigation',
-    footer: 'Footer', home: 'Mirséa home', languages: 'Choose language'
-  },
-  hy: {
-    collection: 'Հավաքածու', workshop: 'Արհեստանոց', track: 'Հետևել հայտին',
-    commission: 'Պատվիրել զարդ', about: 'Պատվերների մասին', location: 'Ախալցխա, Վրաստան',
-    skip: 'Անցնել բովանդակությանը', menu: 'Ցանկ', mainNav: 'Հիմնական', mobileNav: 'Բջջային ցանկ',
-    footer: 'Էջատակի հղումներ', home: 'Mirséa · գլխավոր էջ', languages: 'Ընտրել լեզուն'
-  },
-  ka: {
-    collection: 'კოლექცია', workshop: 'სახელოსნო', track: 'განაცხადის სტატუსი',
-    commission: 'შეუკვეთეთ სამკაული', about: 'შეკვეთების შესახებ', location: 'ახალციხე, საქართველო',
-    skip: 'მთავარ შინაარსზე გადასვლა', menu: 'მენიუ', mainNav: 'მთავარი ნავიგაცია', mobileNav: 'მობილური ნავიგაცია',
-    footer: 'ქვედა ნავიგაცია', home: 'Mirséa · მთავარი გვერდი', languages: 'აირჩიეთ ენა'
-  },
-  ru: {
-    collection: 'Коллекция', workshop: 'Мастерская', track: 'Статус заявки',
-    commission: 'Заказать украшение', about: 'О заказах', location: 'Ахалцихе, Грузия',
-    skip: 'Перейти к содержанию', menu: 'Меню', mainNav: 'Основная навигация', mobileNav: 'Мобильное меню',
-    footer: 'Навигация внизу страницы', home: 'Mirséa · Главная', languages: 'Выбрать язык'
-  }
-};
-const copy = labels[language];
-export const aboutCommissions = copy.about;
-const languageNames = { en: 'English', hy: 'Հայերեն', ka: 'ქართული', ru: 'Русский' };
-const shortNames = { en: 'EN', hy: 'ՀԱՅ', ka: 'ქარ', ru: 'RU' };
+export const aboutCommissions = studioLabels[language].about;
 document.documentElement.lang = language;
 
-function navLink(path, label) {
-  return '<a href="' + localLink(path) + '">' + label + '</a>';
-}
-
-const commissionLink = navLink('/commission.html', catalogOnly ? copy.about : copy.commission);
-const trackingLink = catalogOnly ? '' : navLink('/track.html', copy.track);
-
+const navigation = {
+  link: localLink,
+  logoUrl: assetUrl('assets/wordmark.svg'),
+  catalogOnly,
+  languageLink: code => localLink(currentUrl, code)
+};
 const header = document.querySelector('#studio-header');
 if (header) {
-  header.innerHTML = `
-    <a class="skip-link" href="#main">${copy.skip}</a>
-    <div class="masthead">
-      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-links"><span class="menu-strokes" aria-hidden="true"></span>${copy.menu}</button>
-      <nav class="mast-left" aria-label="${copy.mainNav}">${navLink('/#collection', copy.collection)}${navLink('/#workshop', copy.workshop)}</nav>
-      <a class="mast-wordmark" href="${localLink('/')}" aria-label="${copy.home}"><img src="${assetUrl('assets/wordmark.svg')}" alt="Mirséa" width="317" height="84"></a>
-      <div class="mast-right">${catalogOnly ? commissionLink : trackingLink}
-        <details class="language-picker">
-          <summary><span class="visually-hidden">${copy.languages} · </span>${shortNames[language]}</summary>
-          <nav aria-label="${copy.languages}" class="language-list"></nav>
-        </details>
-      </div>
-    </div>
-    <nav class="mobile-links" id="mobile-links" aria-label="${copy.mobileNav}" hidden>${navLink('/#collection', copy.collection)}${navLink('/#workshop', copy.workshop)}${commissionLink}${trackingLink}</nav>`;
-
+  header.innerHTML = renderStudioHeader(language, navigation);
   const picker = header.querySelector('.language-picker');
-  const choices = picker.querySelector('.language-list');
-  for (const code of supportedLanguages) {
-    const option = document.createElement('a');
-    option.className = 'language-option';
-    option.hreflang = option.lang = code;
-    option.href = localLink(currentUrl, code);
-    option.textContent = languageNames[code];
-    if (code === language) option.setAttribute('aria-current', 'page');
-    choices.append(option);
+  const menu = header.querySelector('.mast-menu');
+  if (document.querySelector('main.band-guide')) {
+    window.addEventListener('hashchange', () => {
+      for (const option of picker.querySelectorAll('.language-option')) {
+        option.href = localLink(location.href, option.hreflang);
+      }
+    });
   }
-
   const main = document.querySelector('main');
   if (main) {
     if (!main.id) main.id = 'main';
     header.querySelector('.skip-link').href = '#' + main.id;
   }
-  const menuButton = header.querySelector('.menu-button');
-  const menu = header.querySelector('#mobile-links');
-  function showMenu(open) {
-    menuButton.setAttribute('aria-expanded', String(open));
-    menu.hidden = !open;
-    if (open) picker.open = false;
+  for (const [panel, other] of [[picker, menu], [menu, picker]]) {
+    panel.addEventListener('toggle', () => {
+      if (panel.open) other.open = false;
+    });
   }
-  menuButton.addEventListener('click', () => showMenu(menu.hidden));
-  menu.addEventListener('click', () => showMenu(false));
-  picker.addEventListener('toggle', () => {
-    if (picker.open) showMenu(false);
-  });
+  menu.querySelector('nav').addEventListener('click', () => { menu.open = false; });
   document.addEventListener('pointerdown', event => {
     if (!picker.contains(event.target)) picker.open = false;
+    if (!menu.contains(event.target)) menu.open = false;
   });
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
-    if (picker.open) {
-      picker.open = false;
-      picker.querySelector('summary').focus();
-    } else if (!menu.hidden) {
-      showMenu(false);
-      menuButton.focus();
+    const current = picker.open ? picker : menu.open ? menu : null;
+    if (current) {
+      current.open = false;
+      current.querySelector('summary').focus();
     }
   });
-  matchMedia('(min-width: 761px)').addEventListener('change', () => showMenu(false));
+  matchMedia('(min-width: 1001px)').addEventListener('change', () => { menu.open = false; });
 }
 const footer = document.querySelector('#studio-footer');
-if (footer) {
-  footer.innerHTML = `<div class="studio-foot"><a class="footer-mark" href="${localLink('/')}"><img src="${assetUrl('assets/wordmark.svg')}" width="317" height="84" alt="Mirséa"></a>
-    <p>${copy.location}</p><nav aria-label="${copy.footer}">${commissionLink}${trackingLink}</nav></div>`;
-}
+if (footer) footer.innerHTML = renderStudioFooter(language, navigation);
 if (language !== 'en') {
   for (const element of document.querySelectorAll('[data-' + language + ']')) {
     element.textContent = element.dataset[language];
@@ -140,7 +84,7 @@ if (language !== 'en') {
       element.setAttribute(attribute, element.getAttribute(source));
     }
   }
-  for (const anchor of document.querySelectorAll('main a[href^="/"]')) {
+  for (const anchor of document.querySelectorAll('main a[href^="/"]:not([type^="image/"])')) {
     anchor.href = localLink(anchor.getAttribute('href'));
   }
 }

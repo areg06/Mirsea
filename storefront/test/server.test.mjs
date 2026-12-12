@@ -266,6 +266,37 @@ test('static storefront is available and private records, source and invalid req
   }
 });
 
+test('the Node guide route serves each translation with native section and ring studio links', async t => {
+  const app = await workshop(t, { PUBLIC_ORIGIN: 'https://studio.example' });
+  const titles = {
+    en: 'Wedding band guide', hy: 'Ամուսնական մատանու ընտրություն',
+    ka: 'როგორ ავირჩიოთ საქორწინო ბეჭდები', ru: 'Как выбрать обручальные кольца'
+  };
+  for (const [language, title] of Object.entries(titles)) {
+    const path = '/guide.html' + (language === 'en' ? '' : '?lang=' + language);
+    const response = await app.request(path);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-language'), language);
+    const html = await response.text();
+    assert.ok(html.includes('<h1>' + title + '</h1>'));
+    assert.ok(html.includes('rel="canonical" href="https://studio.example' + path + '"'));
+    for (const id of ['width', 'profile', 'engraving', 'sizing']) {
+      assert.ok(html.includes('href="#' + id + '"'));
+      assert.ok(html.includes('<section id="' + id + '"'));
+    }
+    const models = [...html.matchAll(/href="(\/band-studio\.html\?[^"]+)"/g)]
+      .map(match => new URL(match[1].replaceAll('&amp;', '&'), 'https://studio.example').searchParams)
+      .filter(query => query.get('design') === 'band-v1');
+    for (const [width, profile, metal, piece] of [
+      ['2', 'rounded', 'gold', 'soft-edge'], ['8', 'rounded', 'gold', 'soft-edge'],
+      ['5', 'flat', 'gold', 'soft-edge'], ['5', 'rounded', 'silver', 'parallel-bands']
+    ]) {
+      assert.ok(models.some(query => query.get('width') === width && query.get('profile') === profile &&
+        query.get('material') === metal && query.get('piece') === piece && (query.get('lang') || 'en') === language));
+    }
+  }
+});
+
 test('shared study links expose localized metadata and use the studio’s configured origin', async t => {
   const origin = 'https://studio.example';
   const app = await workshop(t, { PUBLIC_ORIGIN: origin });

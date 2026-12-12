@@ -102,7 +102,7 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
         res.setHeader('allow', 'GET, HEAD');
         throw new RequestError(405, 'Use GET or HEAD.');
       }
-      if (pathname === '/' || pathname === '/index.html' || pathname === '/piece.html') return serveSharePage(req, res, url);
+      if (pathname === '/' || pathname === '/index.html' || pathname === '/piece.html' || pathname === '/guide.html') return serveSharePage(req, res, url);
       return await serveFile(req, res, adminPage ? '/workshop/index.html' : pathname);
     }
     if (!['/api/inquiries', '/api/track'].includes(pathname)) throw unknown();

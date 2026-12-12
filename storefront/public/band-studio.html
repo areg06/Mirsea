@@ -22,7 +22,7 @@
     <noscript><p>Enable JavaScript to use the ring studio. · Для работы конструктора включите JavaScript. · Միացրեք JavaScript-ը։ · ჩართეთ JavaScript.</p></noscript>
     <div class="band-layout">
       <div class="band-images">
-        <figure class="band-figure">
+        <figure id="single-view" class="band-figure">
           <div class="band-board">
             <span class="board-tag" data-copy="model">3D design study</span>
             <canvas id="band-canvas" role="img" aria-label="3D design study"></canvas>
@@ -39,6 +39,23 @@
           </div>
           <figcaption id="model-caption"></figcaption>
         </figure>
+        <section id="comparison" class="band-comparison" aria-labelledby="compare-title" hidden>
+          <h2 id="compare-title" tabindex="-1" data-copy="compare">Compare two designs</h2>
+          <p id="compare-help" data-copy="compareHelp">A stays fixed. Change the metal, profile or width to see B at the same scale.</p>
+          <p id="compare-error" data-copy="compareUnavailable" hidden></p>
+          <div class="compare-spread">
+            <figure>
+              <canvas id="canvas-a" aria-hidden="true"></canvas>
+              <figcaption><strong data-copy="designA">Design A</strong><span id="summary-a"></span></figcaption>
+              <button type="button" id="apply-a" data-copy="applyA">Use A</button>
+            </figure>
+            <figure>
+              <canvas id="canvas-b" aria-hidden="true"></canvas>
+              <figcaption><strong data-copy="designB">Design B</strong><span id="summary-b"></span></figcaption>
+              <button type="button" id="apply-b" data-copy="applyB">Use B</button>
+            </figure>
+          </div>
+        </section>
         <section class="ref-panel" aria-labelledby="ref-title">
           <div class="ref-copy">
             <h2 id="ref-title" data-copy="refTitle">Compare a reference photo</h2>
@@ -70,10 +87,25 @@
           <div><label for="band-width" data-copy="width">Band width</label><output for="band-width" id="width-value">5 mm</output></div>
           <input type="range" name="width" id="band-width" min="2" max="8" value="5" step="1">
           <div class="width-limits" aria-hidden="true"><span>2 <span data-copy="unit">mm</span></span><span>8 <span data-copy="unit">mm</span></span></div>
+          <button type="button" id="start-compare" class="studio-action" aria-controls="comparison" aria-expanded="false" data-copy="compareStart">Save as A and compare</button>
         </div>
+        <details class="inscription-draft">
+          <summary data-copy="inscription">Draft an inscription</summary>
+          <label for="inscription-text" data-copy="inscriptionLabel">Inscription wording</label>
+          <p id="inscription-help" data-copy="inscriptionHelp">Write up to 250 characters for the maker to review. The maker will check how the wording fits.</p>
+          <textarea id="inscription-text" rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-describedby="inscription-help inscription-privacy"></textarea>
+          <div class="inscription-count"><span id="inscription-limit" role="status"></span><output for="inscription-text" id="inscription-count" aria-live="off">0 / 250</output></div>
+          <p id="inscription-privacy" data-copy="sharePrivacy">The link shares the ring settings only. Your wording stays in this tab and is included in the brief you download.</p>
+        </details>
         <div class="brief-actions">
           <button type="button" id="save-brief" class="button solid"><span data-copy="save">Download design brief</span><span aria-hidden="true">↓</span></button>
+          <button type="button" id="share-design" class="studio-action" data-copy="share">Copy design link</button>
+          <div id="share-fallback" hidden>
+            <label for="share-url" data-copy="shareLabel">Link to this design</label>
+            <input type="url" id="share-url" readonly dir="ltr" aria-describedby="brief-status">
+          </div>
           <a id="design-commission" class="line-link" hidden><span data-copy="commission">Discuss this design</span><span class="arrow-ne" aria-hidden="true"></span></a>
+          <p id="commission-inscription" data-copy="inscriptionNext" hidden>To include this wording in a commission, enter it in the engraving field on the next step.</p>
           <p data-copy="review">The maker will confirm fit, dimensions and finish before production.</p>
           <p id="brief-status" role="status"></p>
         </div>
