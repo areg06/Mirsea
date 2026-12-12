@@ -58,7 +58,7 @@ export async function buildPages(destination = output) {
         const url = new URL(study ? '/piece.html' : '/', site);
         if (study) url.searchParams.set('id', study.id);
         url.searchParams.set('lang', language);
-        const {html} = renderSharePage(url, {address, assetOrigin: site.href.slice(0, -1)});
+        const {html} = renderSharePage(url, {address, assetOrigin: site.href.slice(0, -1), catalogOnly: true});
         const file = join(stage, pagesFile(study?.id, language) || 'index.html');
         await mkdir(dirname(file), {recursive: true});
         await writeFile(file, pagesHtml(html, language, study));

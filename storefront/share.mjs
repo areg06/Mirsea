@@ -23,18 +23,19 @@ const pages = {
 
 // These are the studio's own templates. Each data-language label belongs to a
 // plain-text element; the same labels are used when the browser hydrates it.
-function localizeStaticContent(html, language) {
-  if (language === 'en') return html;
+function localizeStaticContent(html, language, catalogOnly) {
+  if (language === 'en' && catalogOnly) return html;
   const translatedText = new RegExp(' data-' + language + '="([^"]*)"');
+  const serviceText = new RegExp(' data-service-' + language + '="([^"]*)"');
   const translatedAlt = new RegExp(' data-alt-' + language + '="([^"]*)"');
   const translatedAria = new RegExp(' data-aria-' + language + '="([^"]*)"');
   return html.replace(/(<[a-z][^>]*>)([^<]*)/gi, (whole, tag, content) => {
     const alt = translatedAlt.exec(tag);
     const aria = translatedAria.exec(tag);
-    const label = translatedText.exec(tag);
+    const label = (!catalogOnly && serviceText.exec(tag)) || translatedText.exec(tag);
     if (alt) tag = tag.replace(/ alt="[^"]*"/, () => ' alt="' + alt[1] + '"');
     if (aria) tag = tag.replace(/ aria-label="[^"]*"/, () => ' aria-label="' + aria[1] + '"');
-    if (tag.startsWith('<a ')) {
+    if (language !== 'en' && tag.startsWith('<a ')) {
       tag = tag.replace(/ href="(\/(?!\/)[^"]*)"/, (_, path) => {
         const target = new URL(path.replaceAll('&amp;', '&'), 'http://localhost');
         target.searchParams.set('lang', language);
@@ -52,7 +53,7 @@ function pageAddress(study, language) {
   return publicOrigin + (study ? '/piece.html' : '/') + (query.size ? '?' + query : '');
 }
 
-export function renderSharePage(url, {address = pageAddress, assetOrigin = publicOrigin, homeTemplate = pages.home} = {}) {
+export function renderSharePage(url, {address = pageAddress, assetOrigin = publicOrigin, catalogOnly = false} = {}) {
   const piecePage = url.pathname === '/piece.html';
   const language = normalizeLanguage(url.searchParams.get('lang'));
   const text = (en, hy, ka) => language === 'ka' ? ka : language === 'hy' ? hy : en;
@@ -65,8 +66,12 @@ export function renderSharePage(url, {address = pageAddress, assetOrigin = publi
   const missingTitle = text('Study unavailable', 'Էտյուդը չի գտնվել', 'ესკიზი ვერ მოიძებნა');
   const missingDescription = text('Choose another design from the collection.', 'Ընտրեք մեկ այլ էտյուդ հավաքածուից։', 'აირჩიეთ სხვა ესკიზი კოლექციიდან.');
   let title = homeTitle;
-  let description = homeDescription;
-  let html = localizeStaticContent(piecePage ? pages.piece : homeTemplate, language);
+  let description = catalogOnly ? text(
+    'Explore wedding band, engraving and pendant design studies from the Mirséa workshop in Akhaltsikhe, Georgia.',
+    'Դիտեք Ախալցխայի Mirséa արհեստանոցի ամուսնական մատանիների, փորագրության և կախազարդերի դիզայնի էտյուդները։',
+    'დაათვალიერეთ ახალციხის Mirséa-ს სახელოსნოს საქორწინო ბეჭდების, გრავიურისა და გულსაკიდების დიზაინის ესკიზები.'
+  ) : homeDescription;
+  let html = localizeStaticContent(piecePage ? pages.piece : pages.home, language, catalogOnly);
   if (study) {
     title = study.name + ' · Mirséa';
     description = study.spec + '. ' + study.body;
