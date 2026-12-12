@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#f8f6f0">
+  <title>Workshop desk preview · Mirséa</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./admin-preview.css">
+  <script type="module" src="./admin-preview.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workshop desk</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a href="../" aria-label="Mirséa catalog"><img src="../assets/wordmark.svg" width="112" height="30" alt="Mirséa"></a>
+      <nav aria-label="Desk navigation">
+        <a href="../">View catalog</a>
+        <a class="setup" href="https://github.com/areg06/Mirsea/blob/main/storefront/README.md#open-the-private-workshop-desk">Set up the live desk</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <header class="introduction">
+      <h1>Workshop desk</h1>
+      <p>Read-only preview with fictional inquiries and orders.</p>
+    </header>
+    <noscript><p>Enable JavaScript to browse the sample records.</p></noscript>
+    <div id="workspace" hidden>
+      <fieldset class="filters" id="filters">
+        <legend class="sr-only">Filter sample records</legend>
+        <button type="button" data-filter="all" aria-pressed="false">All <span></span></button>
+        <button type="button" data-filter="open" aria-pressed="false">Open inquiries <span></span></button>
+        <button type="button" data-filter="active" aria-pressed="true">Active orders <span></span></button>
+        <button type="button" data-filter="completed" aria-pressed="false">Completed <span></span></button>
+      </fieldset>
+      <p class="sr-only" id="announcement" role="status"></p>
+      <div class="desk">
+        <section class="queue" aria-labelledby="queue-title">
+          <div class="queue-heading"><h2 id="queue-title" tabindex="-1">Records</h2><span>Newest first</span></div>
+          <ul id="records"></ul>
+        </section>
+        <section class="sheet" id="record" aria-labelledby="piece-name">
+          <button class="back" id="back-to-records" type="button">← Back to records</button>
+          <div class="record-intro">
+            <div>
+              <p id="reference" class="ref"></p>
+              <h2 id="piece-name" tabindex="-1"></h2>
+              <p id="current-stage" class="stage"></p>
+            </div>
+            <img id="piece-image" width="140" height="140" alt="">
+          </div>
+          <h3>Commission brief</h3>
+          <p id="brief"></p>
+          <dl class="specs">
+            <div><dt>Metal &amp; finish</dt><dd id="metal"></dd></div>
+            <div><dt>Sample quote</dt><dd id="quote"></dd></div>
+          </dl>
+          <div class="activity">
+            <section aria-labelledby="history-title"><h3 id="history-title">Milestones</h3><ol id="history"></ol></section>
+            <section aria-labelledby="alerts-title"><h3 id="alerts-title">Telegram alerts</h3><dl id="alerts"></dl></section>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

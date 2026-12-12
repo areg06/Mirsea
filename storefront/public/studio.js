@@ -1,10 +1,12 @@
 import { normalizeLanguage, supportedLanguages } from './locales.js';
 import { applyPagesRoute } from './pages-paths.js';
+import { serviceDestination } from './pages-service.js';
 
 const currentUrl = new URL(window.location.href);
 export const language = normalizeLanguage(currentUrl.searchParams.get('lang') || document.documentElement.lang);
 export const hy = language === 'hy';
-export const catalogOnly = Boolean(document.documentElement.dataset.pagesBase);
+const {pagesBase, serviceOrigin} = document.documentElement.dataset;
+export const catalogOnly = Boolean(pagesBase && !serviceOrigin);
 
 export const assetUrl = path => new URL(path, import.meta.url).pathname;
 
@@ -12,11 +14,12 @@ export function localLink(path, targetLanguage = language) {
   const target = new URL(path, currentUrl);
   if (targetLanguage === 'en') target.searchParams.delete('lang');
   else target.searchParams.set('lang', targetLanguage);
-  const pagesBase = document.documentElement.dataset.pagesBase;
   if (pagesBase) {
     if (typeof path === 'string' && path.startsWith('/') && !target.pathname.startsWith(pagesBase)) {
       target.pathname = pagesBase + target.pathname.slice(1);
     }
+    const service = serviceDestination(target, pagesBase, serviceOrigin, targetLanguage);
+    if (service) return service.href;
     applyPagesRoute(target, pagesBase, targetLanguage);
   }
   return target.pathname + target.search + target.hash;

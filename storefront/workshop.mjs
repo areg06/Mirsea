@@ -7,6 +7,24 @@ const key = process.env.MIRSEA_WORKSHOP_KEY || '';
 const secret = /^[!-~]{32,256}$/.test(key) ? hash(key) : null;
 export const workshopEnabled = Boolean(secret);
 
+const orderViews = {
+  all: [],
+  new: ['received', 'quoted'],
+  active: ['confirmed', 'in_progress', 'ready', 'dispatched'],
+  completed: ['delivered', 'collected']
+};
+
+function orderCounts(store) {
+  const counts = {new: 0, active: 0, completed: 0};
+  const rows = store.db.prepare('SELECT status, count(*) AS total FROM inquiries GROUP BY status').all();
+  for (const view of Object.keys(counts)) {
+    for (const row of rows) {
+      if (orderViews[view].includes(row.status)) counts[view] += row.total;
+    }
+  }
+  return counts;
+}
+
 export function protectWorkshopResponse(res) {
   res.setHeader('cache-control', 'private, no-store');
   res.setHeader('x-robots-tag', 'noindex, nofollow, noarchive');
@@ -37,7 +55,8 @@ function detail(store, reference) {
   return {
     reference: row.reference, status: row.status, createdAt: row.created_at, details: row.details,
     photoType: row.photo_type, quoteAmount: row.quote_amount, quoteCurrency: row.quote_currency, carrierUrl: row.carrier_url,
-    history: store.history(reference), nextStatuses: store.nextStatuses(row.status)
+    history: store.history(reference), nextStatuses: store.nextStatuses(row.status),
+    notifications: store.notificationsFor(reference)
   };
 }
 
@@ -50,7 +69,7 @@ async function readAction(req, keys) {
   return body;
 }
 
-export async function serveWorkshop(req, res, url, {store, publicOrigin, rateLimit, json}) {
+export async function serveWorkshop(req, res, url, {store, publicOrigin, rateLimit, json, telegramConfigured, sendPending}) {
   rateLimit(req, 'workshop', 180);
   if (!secret) throw new RequestError(503, 'The private workshop desk is disabled.');
   const origin = req.headers.origin;
@@ -65,11 +84,20 @@ export async function serveWorkshop(req, res, url, {store, publicOrigin, rateLim
     res.setHeader('www-authenticate', 'Bearer realm="Mirsea workshop"');
     throw new RequestError(401, 'Enter a valid workshop access key.');
   }
+  if (url.pathname === '/api/workshop/overview') {
+    requireMethod(req, res, 'GET');
+    return json(res, 200, {
+      orders: orderCounts(store), telegram: {configured: telegramConfigured, ...store.notificationOverview()}
+    });
+  }
   if (url.pathname === '/api/workshop/inquiries') {
     requireMethod(req, res, 'GET');
     const limit = integerParam(url.searchParams, 'limit', 30, 1, 100);
     const offset = integerParam(url.searchParams, 'offset', 0, 0, 2147483647);
-    const rows = store.listInquiries(limit + 1, offset);
+    const views = url.searchParams.getAll('view');
+    const view = views[0] ?? 'all';
+    if (views.length > 1 || !Object.hasOwn(orderViews, view)) throw new RequestError(400, 'Choose a valid order view.');
+    const rows = store.listInquiries(limit + 1, offset, orderViews[view]);
     return json(res, 200, {
       items: rows.slice(0, limit).map(row => ({
         reference: row.reference, status: row.status, createdAt: row.created_at, notification: row.telegram
@@ -98,6 +126,7 @@ export async function serveWorkshop(req, res, url, {store, publicOrigin, rateLim
     const { status, carrierUrl } = await readAction(req, ['status', 'carrierUrl']);
     if (!status || status === 'quoted') throw new RequestError(400, 'Select a milestone. Use the quote action for a quote.');
     store.advance(reference, status, { carrierUrl });
+    if (status === 'confirmed') sendPending();
   }
   return json(res, 200, detail(store, reference));
 }

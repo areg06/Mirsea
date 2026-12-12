@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { test } from 'node:test';
 import { buildPages } from '../build-pages.mjs';
+import { serviceDestination, validateServiceOrigin } from '../public/pages-service.js';
 import { supportedLanguages } from '../public/locales.js';
 import { getStudies } from '../public/studies.js';
 import { applyPagesRoute, pagesFile } from '../public/pages-paths.js';
@@ -24,7 +25,7 @@ test('Pages export contains public catalog files and complete, localized share l
   const output = join(temp, 'pages');
   await mkdir(output);
   await writeFile(join(output, 'stale-output.txt'), 'old generated artifact');
-  await buildPages(output);
+  await buildPages(output, {serviceOrigin: ''});
   const files = (await readdir(output, {recursive: true})).map(name => name.split(sep).join('/'));
   const releaseEntries = files.filter(name => name.startsWith('social/') || name.startsWith('brand/'));
   assert.deepEqual(releaseEntries.sort(), [...brandDownloads, ...campaign, 'social/feed', 'social/vertical'].sort());
@@ -46,7 +47,7 @@ test('Pages export contains public catalog files and complete, localized share l
   const hubLinks = new Set();
   for (const name of files.filter(name => name.endsWith('.html'))) {
     const html = await readFile(join(output, name), 'utf8');
-    if (!name.startsWith('social/')) assert.ok(html.includes('data-pages-base="/Mirsea/"'), name);
+    if (!name.startsWith('social/') && name !== 'admin/index.html') assert.ok(html.includes('data-pages-base="/Mirsea/"'), name);
     for (const [, , address] of html.matchAll(/\b(?:href|src|poster)=(["'])([^"']+)\1/g)) {
       const url = new URL(address.replaceAll('&amp;', '&'), new URL(name, site));
       if (url.origin !== site.origin) continue;
@@ -92,6 +93,10 @@ test('Pages export contains public catalog files and complete, localized share l
       if (study) assert.ok(html.includes('data-study="' + study.id + '"'));
     }
   }
+  assert.deepEqual(files.filter(name => name.startsWith('admin/')).sort(), [
+    'admin/admin-preview.css', 'admin/admin-preview.js', 'admin/index.html'
+  ]);
+  assert.ok(!files.includes('service-forward.js'));
   for (const name of ['commission.html', 'track.html']) {
     const page = await readFile(join(output, name), 'utf8');
     assert.doesNotMatch(page, /<form\b|\/forms\.js|\/api\//);
@@ -116,4 +121,68 @@ test('catalog navigation preserves piece, language, material and section under t
   const tool = new URL('band-studio.html?lang=ru', site);
   applyPagesRoute(tool, site.pathname, 'ru');
   assert.equal(tool.href, 'https://areg06.github.io/Mirsea/band-studio.html?lang=ru');
+});
+
+
+test('Pages routes carry reviewed design choices and private fragments only to their intended service pages', () => {
+  const origin = 'https://workshop.example';
+  assert.equal(validateServiceOrigin(origin + '/', site.origin), origin);
+  assert.equal(validateServiceOrigin('', site.origin), '');
+  for (const value of [site.origin, site.origin + '/', 'http://workshop.example', origin + '/api', origin + '?', origin + '#',
+    'https://member@workshop.example', origin + '?lang=ka', 'invalid']) {
+    assert.throws(() => validateServiceOrigin(value, site.origin));
+  }
+  for (const language of supportedLanguages) {
+    const source = new URL('commission.html?design=band-v1&profile=flat&width=8&material=silver&piece=parallel-bands&unrelated=omit#discard', site);
+    const result = serviceDestination(source, site.pathname, origin, language);
+    assert.equal(result.origin, origin);
+    assert.equal(result.pathname, '/commission.html');
+    assert.equal(result.hash, '');
+    assert.deepEqual(Object.fromEntries(result.searchParams), {
+      ...(language === 'en' ? {} : {lang: language}), piece: 'parallel-bands', material: 'silver',
+      design: 'band-v1', width: '8', profile: 'flat'
+    });
+  }
+  const selected = serviceDestination(new URL('commission.html?piece=fold-pendant&material=gold', site), site.pathname, origin, 'ru');
+  assert.equal(selected.searchParams.get('piece'), 'fold-pendant');
+  assert.equal(selected.searchParams.get('material'), 'gold');
+
+  const code = 'a'.repeat(43);
+  const track = serviceDestination(new URL('track.html?contact=private#code=' + code, site), site.pathname, origin, 'ka');
+  assert.equal(track.href, origin + '/track.html?lang=ka#code=' + code);
+  assert.equal(serviceDestination(new URL('track.html#note=private', site), site.pathname, origin, 'hy').hash, '');
+  const ref = '#M-0B9E0B9E0B9E0B9E';
+  for (const route of ['admin/', 'admin/index.html']) {
+    const target = serviceDestination(new URL(route + '?unrelated=omit' + ref, site), site.pathname, origin, 'en');
+    assert.equal(target.href, origin + '/admin/' + ref);
+  }
+  assert.equal(serviceDestination(new URL('admin/#example', site), site.pathname, origin, 'en').hash, '');
+  assert.equal(serviceDestination(new URL('band-studio.html', site), site.pathname, origin, 'en'), null);
+  assert.equal(serviceDestination(new URL('commission.html', site), site.pathname, '', 'en'), null);
+});
+
+test('a connected Pages build advertises the service and replaces preview routes without including its private tools', async t => {
+  const temp = await mkdtemp(join(tmpdir(), 'mirsea-connected-pages-'));
+  t.after(() => rm(temp, {recursive: true, force: true}));
+  const origin = 'https://workshop.example';
+  await buildPages(temp, {serviceOrigin: origin});
+  for (const language of supportedLanguages) {
+    const html = await readFile(join(temp, pagesFile(null, language) || 'index.html'), 'utf8');
+    assert.ok(html.includes('data-service-origin="' + origin + '"'));
+    assert.ok(html.includes('href="' + origin + '/commission.html' + (language === 'en' ? '' : '?lang=' + language) + '"'));
+    assert.ok(html.includes('href="/Mirsea/band-studio.html'));
+  }
+  for (const [file, path] of [['commission.html', '/commission.html'], ['track.html', '/track.html'], ['admin/index.html', '/admin/']]) {
+    const html = await readFile(join(temp, file), 'utf8');
+    assert.ok(html.includes('src="/Mirsea/service-forward.js"'));
+    assert.ok(html.includes('href="' + origin + path + '"'));
+    assert.match(html, /name="referrer" content="no-referrer"/);
+    assert.doesNotMatch(html, /<form\b|\/api\//);
+  }
+  for (const file of ['admin/admin-preview.js', 'workshop', 'forms.js', 'server.mjs', 'availability.js']) {
+    await assert.rejects(access(join(temp, file)), {code: 'ENOENT'});
+  }
+  // Reject invalid configuration before touching a previously published export.
+  await assert.rejects(buildPages(temp, {serviceOrigin:site.origin}));
+  await access(join(temp, 'service-forward.js'));
 });

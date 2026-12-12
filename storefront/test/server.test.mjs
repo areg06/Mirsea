@@ -425,3 +425,59 @@ test('the operator can quote and record the customer’s milestones through the 
   assert.equal(customer.quoteCurrency, undefined);
   assert.equal(JSON.stringify(customer).includes(inquiry.contact), false);
 });
+
+test('admin overview, event delivery and paginated order groups follow the saved order', async t => {
+  const key = randomBytes(32).toString('hex');
+  const app = await workshop(t, { MIRSEA_WORKSHOP_KEY: key });
+  const headers = { authorization: 'Bearer ' + key };
+  const overview = async () => {
+    const response = await app.request('/api/workshop/overview', {headers});
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  for (const path of ['/admin/', '/admin/index.html', '/workshop/']) {
+    const page = await app.request(path);
+    assert.equal(page.status, 200);
+    assert.match(page.headers.get('cache-control') || '', /no-store/);
+    assert.match(page.headers.get('x-robots-tag') || '', /noindex/);
+    assert.match(await page.text(), /id="login"/);
+  }
+  const missingSlash = await app.request('/admin', {redirect: 'manual'});
+  assert.equal(missingSlash.status, 308);
+  assert.equal(missingSlash.headers.get('location'), '/admin/');
+  assert.equal((await app.request('/api/workshop/overview')).status, 401);
+  assert.deepEqual(await overview(), {
+    orders: {new: 0, active: 0, completed: 0}, telegram: {configured: false, pending: 0, retrying: 0, sent: 0}
+  });
+  const refs = [];
+  for (let i = 0; i < 5; i++) refs.push((await (await submit(app)).json()).reference);
+  const [fresh, quoted, active, completed, closed] = refs;
+  for (const ref of [quoted, active, completed]) {
+    await workshopApi(app, '/' + ref + '/quote', {key, body: {amount: '100', currency: 'GEL'}});
+  }
+  for (const ref of [active, completed]) {
+    await workshopApi(app, '/' + ref + '/status', {key, body: {status: 'confirmed'}});
+  }
+  const confirmed = await (await workshopApi(app, '/' + active + '/status', {key, body: {status: 'confirmed'}})).json();
+  assert.deepEqual(confirmed.notifications.map(event => event.event), ['inquiry_received', 'order_confirmed']);
+  assert.ok(confirmed.notifications.every(event => event.state === 'pending'));
+  for (const status of ['in_progress', 'ready', 'collected']) {
+    await workshopApi(app, '/' + completed + '/status', {key, body: {status}});
+  }
+  await workshopApi(app, '/' + closed + '/status', {key, body: {status: 'closed'}});
+  assert.deepEqual(await overview(), {
+    orders: {new: 2, active: 1, completed: 1}, telegram: {configured: false, pending: 7, retrying: 0, sent: 0}
+  });
+  for (const [view, expected] of Object.entries({all: [closed, completed, active, quoted, fresh], new: [quoted, fresh], active: [active], completed: [completed]})) {
+    const items = await (await workshopApi(app, '?view=' + view, {key})).json();
+    assert.deepEqual(items.items.map(item => item.reference), expected);
+  }
+  const part1 = await (await workshopApi(app, '?view=new&limit=1', {key})).json();
+  const part2 = await (await workshopApi(app, '?view=new&limit=1&offset=1', {key})).json();
+  assert.equal(part1.hasMore, true);
+  assert.equal(part2.hasMore, false);
+  assert.equal(part2.items[0].reference, fresh);
+  for (const query of ['?view=invalid', '?view=new&view=active']) {
+    await workshopApi(app, query, {key, status: 400});
+  }
+});

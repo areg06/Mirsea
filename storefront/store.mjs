@@ -12,6 +12,8 @@ export class RequestError extends Error {
 
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
+const notificationState = "CASE WHEN sent_at IS NOT NULL THEN 'sent' WHEN attempts > 0 THEN 'retrying' ELSE 'pending' END";
+
 const nextStatuses = {
   received: ['quoted', 'closed'],
   quoted: ['confirmed', 'closed'],
@@ -44,11 +46,6 @@ export function openStore(dataDirectory) {
     );
     CREATE INDEX IF NOT EXISTS milestones_by_reference ON milestones(reference, id);
     CREATE INDEX IF NOT EXISTS inquiries_by_date ON inquiries(created_at);
-    CREATE TABLE IF NOT EXISTS notification_queue (
-      reference TEXT PRIMARY KEY REFERENCES inquiries(reference), available_at INTEGER NOT NULL,
-      attempts INTEGER NOT NULL DEFAULT 0, lease TEXT, sent_at INTEGER
-    );
-    CREATE INDEX IF NOT EXISTS notification_due ON notification_queue(available_at) WHERE sent_at IS NULL;
   `);
   db.prepare("INSERT OR IGNORE INTO settings VALUES ('tracking-secret', ?)").run(randomBytes(32).toString('hex'));
   const secret = Buffer.from(db.prepare("SELECT value FROM settings WHERE name='tracking-secret'").get().value, 'hex');
@@ -64,16 +61,52 @@ export function openStore(dataDirectory) {
       throw err;
     }
   }
+  transaction(() => {
+    const columns = db.prepare('PRAGMA table_info(notification_queue)').all();
+    const legacy = columns.length > 0 && !columns.some(column => column.name === 'event');
+    if (legacy) db.exec('ALTER TABLE notification_queue RENAME TO notification_queue_legacy');
+    db.exec(`CREATE TABLE IF NOT EXISTS notification_queue (
+      reference TEXT NOT NULL REFERENCES inquiries(reference),
+      event TEXT NOT NULL DEFAULT 'inquiry_received' CHECK(event IN ('inquiry_received','order_confirmed')),
+      available_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, lease TEXT, sent_at INTEGER,
+      PRIMARY KEY(reference,event)
+    )`);
+    if (legacy) {
+      // Carry over the original receipt alerts, including in-flight leases and retry schedules.
+      db.exec(`INSERT INTO notification_queue(rowid,reference,event,available_at,attempts,lease,sent_at)
+        SELECT rowid,reference,'inquiry_received',available_at,attempts,lease,sent_at FROM notification_queue_legacy;
+        DROP TABLE notification_queue_legacy;`);
+    }
+    db.exec(`CREATE INDEX IF NOT EXISTS notification_due ON notification_queue(available_at) WHERE sent_at IS NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS notification_lease ON notification_queue(lease) WHERE lease IS NOT NULL;`);
+  });
+  const queueNotification = db.prepare('INSERT INTO notification_queue(reference,event,available_at) VALUES (?,?,?)');
   const milestone = db.prepare('INSERT INTO milestones(reference,status,at) VALUES (?,?,?)');
   const history = reference => db.prepare('SELECT status,at FROM milestones WHERE reference=? ORDER BY id').all(reference);
   return {
     db, close: () => db.close(), history,
     nextStatuses: status => nextStatuses[status].filter(item => item !== 'quoted'),
-    listInquiries(limit = -1, offset = 0) {
+    listInquiries(limit = -1, offset = 0, statuses = []) {
+      const filter = statuses.length ? 'WHERE i.status IN (' + statuses.map(() => '?').join(',') + ')' : '';
       return db.prepare(`SELECT i.reference, i.status, i.created_at,
-        CASE WHEN n.sent_at IS NOT NULL THEN 'sent' WHEN n.attempts>0 THEN 'retrying' ELSE 'pending' END AS telegram
-        FROM inquiries i JOIN notification_queue n USING(reference)
-        ORDER BY i.created_at DESC,i.rowid DESC LIMIT ? OFFSET ?`).all(limit, offset);
+        ${notificationState} AS telegram
+        FROM inquiries i JOIN notification_queue n ON n.reference=i.reference AND n.event='inquiry_received'
+        ${filter} ORDER BY i.created_at DESC,i.rowid DESC LIMIT ? OFFSET ?`).all(...statuses, limit, offset);
+    },
+    notificationOverview() {
+      const totals = { pending: 0, retrying: 0, sent: 0 };
+      for (const row of db.prepare(`SELECT ${notificationState} AS state, COUNT(*) AS total
+        FROM notification_queue GROUP BY state`).all()) {
+        totals[row.state] = row.total;
+      }
+      return totals;
+    },
+    notificationsFor(reference) {
+      return db.prepare(`SELECT event,${notificationState} AS state,attempts,sent_at
+        FROM notification_queue WHERE reference=? ORDER BY event`).all(reference).map(row => ({
+          event: row.event, state: row.state, attempts: row.attempts,
+          sentAt: row.sent_at === null ? null : new Date(row.sent_at).toISOString()
+        }));
     },
     getInquiry(reference) {
       const row = db.prepare('SELECT reference,status,details,photo_type,created_at,quote_amount,quote_currency,carrier_url FROM inquiries WHERE reference=?').get(reference);
@@ -104,7 +137,7 @@ export function openStore(dataDirectory) {
           db.prepare(`INSERT INTO inquiries(reference,retry_key,payload_hash,tracking_hash,details,photo,photo_type,status,created_at)
             VALUES (?,?,?,?,?,?,?,'received',?)`).run(reference, retryKey, payloadHash, digest(code), JSON.stringify(details), photo?.bytes ?? null, photo?.type ?? null, at);
           milestone.run(reference, 'received', at);
-          db.prepare('INSERT INTO notification_queue(reference,available_at) VALUES (?,?)').run(reference, Date.now());
+          queueNotification.run(reference, 'inquiry_received', Date.now());
         }
         return { created: !previous, receipt: { reference, trackingCode: code, status: 'received' } };
       });
@@ -140,6 +173,7 @@ export function openStore(dataDirectory) {
           quote_currency=coalesce(?,quote_currency), carrier_url=coalesce(?,carrier_url) WHERE reference=?`)
           .run(status, amount ?? null, currency ?? null, carrierUrl ?? null, reference);
         milestone.run(reference, status, new Date().toISOString());
+        if (status === 'confirmed') queueNotification.run(reference, 'order_confirmed', Date.now());
       });
     }
   };

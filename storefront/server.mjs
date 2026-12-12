@@ -83,11 +83,17 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
     if (!req.url?.startsWith('/') || req.url.startsWith('//')) throw unknown();
     const url = new URL(req.url, 'http://localhost');
     const { pathname } = url;
-    if (pathname === '/workshop' || pathname.startsWith('/workshop/') || pathname.startsWith('/api/workshop/')) {
+    const adminPage = pathname === '/admin/' || pathname === '/admin/index.html';
+    if (adminPage || pathname === '/admin' || pathname === '/workshop' || pathname.startsWith('/workshop/') || pathname.startsWith('/api/workshop/')) {
       protectWorkshopResponse(res);
-      if (pathname.startsWith('/api/workshop/')) return await serveWorkshop(req, res, url, {store, publicOrigin, rateLimit, json});
-      if (pathname === '/workshop') {
-        res.writeHead(308, {location: '/workshop/'});
+      if (pathname.startsWith('/api/workshop/')) {
+        return await serveWorkshop(req, res, url, {
+          store, publicOrigin, rateLimit, json, sendPending,
+          telegramConfigured: Boolean(telegram.token && telegram.chatId)
+        });
+      }
+      if (pathname === '/workshop' || pathname === '/admin') {
+        res.writeHead(308, {location: pathname + '/'});
         return res.end();
       }
     }
@@ -97,7 +103,7 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
         throw new RequestError(405, 'Use GET or HEAD.');
       }
       if (pathname === '/' || pathname === '/index.html' || pathname === '/piece.html') return serveSharePage(req, res, url);
-      return await serveFile(req, res, pathname);
+      return await serveFile(req, res, adminPage ? '/workshop/index.html' : pathname);
     }
     if (!['/api/inquiries', '/api/track'].includes(pathname)) throw unknown();
     if (req.method !== 'POST') {

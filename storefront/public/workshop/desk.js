@@ -24,7 +24,10 @@ const shortDate = new Intl.DateTimeFormat('en-GB', {
 const endpoint = '/api/workshop/inquiries';
 const pageSize = 30;
 let accessKey = '';
-let listRequest, detailRequest;
+const viewNames = { all: 'All records', new: 'Open inquiries', active: 'Active orders', completed: 'Completed orders' };
+const filterButtons = document.querySelectorAll('[data-view]');
+let view = 'all';
+let listRequest, detailRequest, overviewRequest;
 let records = [], pageOffset = 0, hasMore = false;
 let selected = '', record = null, photoUrl = '';
 let linkedRef = '';
@@ -76,10 +79,11 @@ function clearRecord() {
   record = null;
   byId('sheet').hidden = true;
   for (const id of ['ref', 'current-status', 'piece-title', 'received-at', 'description', 'specs',
-    'contact-value', 'contact-channel', 'history', 'next', 'quote-summary', 'stage-hint']) {
+    'contact-value', 'contact-channel', 'history', 'next', 'quote-summary', 'stage-hint', 'notifications']) {
     byId(id).replaceChildren();
   }
   byId('amount').value = '';
+  byId('currency').value = '';
   byId('carrier').value = '';
   byId('contact').hidden = true;
   byId('contact-toggle').textContent = 'Show contact';
@@ -91,7 +95,11 @@ function clearRecord() {
 function lock(note = 'Desk locked.', error = false) {
   listRequest?.abort();
   detailRequest?.abort();
+  overviewRequest?.abort();
   accessKey = '';
+  view = 'all';
+  updateFilter();
+  clearOverview();
   records = [];
   pageOffset = 0;
   hasMore = false;
@@ -107,7 +115,7 @@ function lock(note = 'Desk locked.', error = false) {
   byId('lock').hidden = true;
   byId('more').hidden = true;
   byId('back').hidden = true;
-  byId('review-note').textContent = 'Select an inquiry to review its brief.';
+  byId('review-note').textContent = 'Select a record to review its brief.';
   message('list-message');
   message('gate-note', note, error);
   byId('key').focus();
@@ -129,6 +137,7 @@ async function api(path, signal, { body, image = false } = {}) {
     if (signal.aborted) throw error;
     throw new Error('Connection interrupted. Refresh the record before retrying a change.');
   }
+  signal.throwIfAborted();
   if (!response.ok) {
     if (response.status === 401) lock('The access key was rejected. Enter the current workshop key.', true);
     if (response.status === 503) throw new Error('The workshop desk is unavailable. Check the server setup or try again later.');
@@ -137,6 +146,67 @@ async function api(path, signal, { body, image = false } = {}) {
   }
   return image ? response.blob() : response.json();
 }
+function updateFilter() {
+  byId('inbox-heading').textContent = viewNames[view];
+  byId('clear-view').hidden = view === 'all';
+  for (const button of filterButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === view));
+  }
+}
+
+function clearOverview() {
+  for (const button of filterButtons) button.querySelector('strong').textContent = '';
+  for (const state of ['pending', 'retrying', 'sent']) byId('telegram-' + state).textContent = '';
+  byId('telegram-setup').textContent = '';
+  byId('delivery-overview').hidden = true;
+  message('overview-note');
+}
+
+async function loadOverview() {
+  overviewRequest?.abort();
+  overviewRequest = new AbortController();
+  const { signal } = overviewRequest;
+  message('overview-note', 'Loading order counts…');
+  try {
+    const data = await api('/api/workshop/overview', signal);
+    if (signal.aborted) return;
+    for (const button of filterButtons) {
+      button.querySelector('strong').textContent = data.orders[button.dataset.view];
+    }
+    for (const state of ['pending', 'retrying', 'sent']) {
+      byId('telegram-' + state).textContent = data.telegram[state];
+    }
+    byId('telegram-setup').textContent = data.telegram.configured ? 'Configured' : 'Setup required';
+    byId('telegram-setup').classList.toggle('attention', !data.telegram.configured);
+    byId('delivery-overview').hidden = false;
+    message('overview-note');
+  } catch (error) {
+    if (signal.aborted) return;
+    clearOverview();
+    message('overview-note', 'Dashboard totals unavailable. ' + error.message, true);
+  }
+}
+
+function changeView(nextView) {
+  view = nextView;
+  updateFilter();
+  detailRequest?.abort();
+  selected = '';
+  clearRecord();
+  byId('workspace').classList.remove('reading');
+  byId('back').hidden = true;
+  byId('review-note').textContent = 'Select a record to review its brief.';
+  records = [];
+  pageOffset = 0;
+  hasMore = false;
+  drawList();
+  loadList();
+}
+for (const button of filterButtons) {
+  button.addEventListener('click', () => changeView(button.dataset.view === view ? 'all' : button.dataset.view));
+}
+byId('clear-view').addEventListener('click', () => changeView('all'));
+
 function drawList() {
   const nodes = records.map(item => {
     const li = el('li');
@@ -160,10 +230,11 @@ async function loadList({ append = false, login = false } = {}) {
   listRequest = new AbortController();
   const { signal } = listRequest;
   const offset = append ? pageOffset : 0;
+  const params = new URLSearchParams({ view, limit: pageSize, offset });
   byId('more').disabled = byId('refresh').disabled = true;
   message(login ? 'gate-note' : 'list-message', login ? 'Unlocking desk…' : 'Loading inquiries…');
   try {
-    const data = await api(endpoint + '?limit=' + pageSize + '&offset=' + offset, signal);
+    const data = await api(endpoint + '?' + params, signal);
     if (signal.aborted) return;
     records = Array.from(new Map([...(append ? records : []), ...data.items].map(row => [row.reference, row])).values());
     pageOffset = offset + data.items.length;
@@ -171,17 +242,17 @@ async function loadList({ append = false, login = false } = {}) {
     byId('gate').hidden = true;
     byId('workspace').hidden = false;
     byId('lock').hidden = false;
-    message('list-message', records.length ? '' : 'No inquiries yet. New requests will appear here.');
+    const empty = view === 'all' ? 'No inquiries yet. New requests will appear here.' : 'No records in this view.';
+    message('list-message', records.length ? '' : empty);
     drawList();
     if (login) {
-      byId('inbox-heading').focus();
+      loadOverview();
+      byId('overview-heading').focus();
       if (linkedRef) {
         const reference = linkedRef;
         linkedRef = '';
         await openRecord(reference, true);
       }
-    } else if (!append && selected) {
-      await openRecord(selected, false);
     }
   } catch (error) {
     if (signal.aborted) return;
@@ -200,7 +271,11 @@ byId('login').addEventListener('submit', async event => {
   await loadList({ login: true });
   byId('login').removeAttribute('aria-busy');
 });
-byId('refresh').addEventListener('click', () => loadList());
+byId('refresh').addEventListener('click', () => {
+  loadOverview();
+  loadList();
+  if (selected) openRecord(selected, false);
+});
 byId('reload').addEventListener('click', () => openRecord(selected, true));
 byId('more').addEventListener('click', () => loadList({ append: true }));
 byId('back').addEventListener('click', () => {
@@ -209,7 +284,7 @@ byId('back').addEventListener('click', () => {
   clearRecord();
   byId('workspace').classList.remove('reading');
   byId('back').hidden = true;
-  byId('review-note').textContent = 'Select an inquiry to review its brief.';
+  byId('review-note').textContent = 'Select a record to review its brief.';
   drawList();
   byId('inbox-heading').focus();
 });
@@ -258,16 +333,32 @@ function renderRecord(data) {
     fields.language = 'Inquiry language';
     facts.language = languageNames[details.language] || details.language;
   }
-  const notification = records.find(item => item.reference === data.reference)?.notification;
-  if (notification) {
-    fields.notification = 'Telegram alert';
-    facts.notification = notificationNames[notification] || notification;
-  }
   for (const [key, label] of Object.entries(fields)) {
     if (!facts[key]) continue;
     const pair = el('div');
     pair.append(el('dt', label), el('dd', facts[key]));
     byId('specs').append(pair);
+  }
+  const events = [
+    ['inquiry_received', 'Inquiry received'],
+    ['order_confirmed', 'Order confirmed']
+  ];
+  for (const [event, label] of events) {
+    const notice = data.notifications?.find(item => item.event === event);
+    let status = 'No alert recorded';
+    if (notice) {
+      status = notificationNames[notice.state] || notice.state;
+      if (notice.state === 'sent' && notice.sentAt) {
+        status += ' · ' + fullDate.format(new Date(notice.sentAt));
+      } else if (notice.attempts) {
+        status += ' · ' + notice.attempts + (notice.attempts === 1 ? ' attempt' : ' attempts');
+      }
+    }
+    const pair = el('div');
+    const value = el('dd', status);
+    if (notice) value.dataset.state = notice.state;
+    pair.append(el('dt', label), value);
+    byId('notifications').append(pair);
   }
   byId('photo-toggle').disabled = false;
   byId('photo-toggle').hidden = !data.photoType;
@@ -318,9 +409,8 @@ async function save(path, body) {
     const data = await api(recordPath(reference, path), signal, { body });
     if (signal.aborted) return;
     renderRecord(data);
-    const row = records.find(item => item.reference === reference);
-    if (row) row.status = data.status;
-    drawList();
+    loadList();
+    loadOverview();
     message('action-note', path === '/quote' ? 'Quote saved.' : 'Milestone saved.');
   } catch (error) {
     if (!signal.aborted) message('action-note', error.message, true);

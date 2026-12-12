@@ -9,7 +9,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/workshop/desk.css">
-  <title>Workshop desk · Mirséa</title>
+  <title>Workshop orders · Mirséa</title>
   <script type="module" src="/workshop/desk.js"></script>
 </head>
 <body>
@@ -33,16 +33,36 @@
       <noscript>Enable JavaScript to unlock the desk.</noscript>
     </section>
     <div id="workspace" hidden>
+      <section id="overview" aria-labelledby="overview-heading">
+        <div class="section-head">
+          <h1 id="overview-heading" tabindex="-1">Order dashboard</h1>
+          <button id="refresh" class="plain" type="button">Refresh desk</button>
+        </div>
+        <div class="order-counts" role="group" aria-label="Filter records by order stage">
+          <button type="button" data-view="new" aria-pressed="false" aria-controls="inbox"><span>Open inquiries</span><strong id="count-new"></strong></button>
+          <button type="button" data-view="active" aria-pressed="false" aria-controls="inbox"><span>Active orders</span><strong id="count-active"></strong></button>
+          <button type="button" data-view="completed" aria-pressed="false" aria-controls="inbox"><span>Completed orders</span><strong id="count-completed"></strong></button>
+        </div>
+        <div class="delivery-overview" id="delivery-overview" hidden>
+          <div><h2>Telegram alerts</h2><span id="telegram-setup"></span></div>
+          <dl>
+            <div><dt>Queued</dt><dd id="telegram-pending"></dd></div>
+            <div><dt>Retrying</dt><dd id="telegram-retrying"></dd></div>
+            <div><dt>Sent</dt><dd id="telegram-sent"></dd></div>
+          </dl>
+        </div>
+        <p id="overview-note" class="message" role="status"></p>
+      </section>
       <section id="inbox" aria-labelledby="inbox-heading">
-        <div class="section-head"><h1 id="inbox-heading" tabindex="-1">Inquiries</h1><button id="refresh" class="plain" type="button">Refresh</button></div>
+        <div class="section-head"><h2 id="inbox-heading" tabindex="-1">All records</h2><button id="clear-view" class="plain" type="button" hidden>Show all records</button></div>
         <p class="sort-note">Newest received first</p>
         <p id="list-message" class="message" role="status"></p>
         <ul id="records"></ul>
-        <button id="more" class="secondary" hidden type="button">Load more inquiries</button>
+        <button id="more" class="secondary" hidden type="button">Load more records</button>
       </section>
       <section id="review" aria-label="Inquiry details">
-        <button id="back" type="button" class="back plain" hidden>← All inquiries</button>
-        <p id="review-note" role="status">Select an inquiry to review its brief.</p>
+        <button id="back" type="button" class="back plain" hidden>← Back to records</button>
+        <p id="review-note" role="status">Select a record to review its brief.</p>
         <article id="sheet" hidden>
           <div class="record-head">
             <div class="reference-line"><span id="ref" class="mono"></span><span id="current-status" class="status"></span></div>
@@ -78,6 +98,10 @@
             <p id="terminal" class="small" hidden>This inquiry has reached its final milestone.</p>
           </section>
           <p id="action-note" class="message" role="status"></p>
+          <section class="part" aria-labelledby="alerts-heading">
+            <h3 id="alerts-heading">Telegram delivery</h3>
+            <dl id="notifications"></dl>
+          </section>
           <section class="part history"><h3>Milestone history</h3><ol id="history"></ol>
             <button id="tracking-toggle" class="text-action" type="button" aria-expanded="false" aria-controls="tracking">Show customer tracking link</button>
             <div id="tracking" class="private" hidden><label>Private customer link<input id="tracking-url" type="text" readonly></label><button id="copy" class="secondary" type="button">Copy link</button></div>

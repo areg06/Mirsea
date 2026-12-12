@@ -24,6 +24,8 @@ jobs:
       - name: Verify static export
         run: node --test storefront/test/pages-build.test.mjs
       - name: Build public catalog
+        env:
+          MIRSEA_SERVICE_ORIGIN: ${{ vars.MIRSEA_SERVICE_ORIGIN }}
         run: npm run build:pages
       - uses: actions/upload-pages-artifact@v3
         with:

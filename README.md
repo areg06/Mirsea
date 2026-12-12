@@ -16,6 +16,12 @@ GitHub Pages hosts the studio and three illustrated design studies. The full ord
 
 Run with Node 24 using `npm ci --ignore-scripts` and `npm start`. The [setup and operator guide](storefront/README.md) covers private storage, notifications and tracking. [Russian ring studio](web/preview/band-studio-ru.webp) · [Desktop preview](web/preview/storefront-desktop.webp) · [Phone preview](web/preview/storefront-phone.webp) · [Georgian storefront](web/preview/storefront-georgian-phone.webp) · [Private desk with sample data](web/preview/workshop-desk.webp)
 
+## Workshop admin and Telegram
+
+Open the [workshop admin](https://areg06.github.io/Mirsea/admin/) to explore the dashboard with fictional orders. When the owner connects the private service, the same URL opens the authenticated desk. Its inbox tracks incoming inquiries and confirmed orders. Both events can notify the operator’s chosen Telegram chat.
+
+The service runs from the [Node 24 Dockerfile](Dockerfile) with a persistent data volume. The [deployment and Telegram guide](storefront/README.md#deploy-the-private-service) walks through the server, private bot setup, Pages connection and a test inquiry from receipt to order confirmation.
+
 ## Workspaces
 
 | Team | Working materials |

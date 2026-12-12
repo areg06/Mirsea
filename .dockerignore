@@ -1,0 +1,8 @@
+**
+!package.json
+!package-lock.json
+!storefront/
+!storefront/*.mjs
+storefront/build-*.mjs
+!storefront/public/
+!storefront/public/**
