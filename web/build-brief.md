@@ -25,7 +25,11 @@
 3. **Quote and confirm.** The operator contacts the buyer in their selected channel, confirms original design, sizing and exact engraving, then records the quote, currency, delivery estimate and the customer's decision. Generate a trackable order only when terms are accepted and any agreed deposit condition is met. An inquiry can also be closed without an order.
 4. **Update progress.** Suggested public stages are **Confirmed → In the workshop → Ready → Dispatched → Delivered**. A pickup order goes from **Ready** to **Collected**. Persist each change with a timestamp and the responsible staff account. Agree on who records cancellations and corrections. Gate public tracking behind a high-entropy code, limit guesses and provide the same helpful response for an unknown or expired code. Expose only dated public milestones and a carrier link when supplied. Exclude contact details, exact addresses, quotes, private photos and staff notes.
 
-## Optional 3D preview
+## Ring studio and reference photos
+
+The published ring studio lets a visitor rotate a band, study rounded and flat profiles, and compare widths of 2–8 mm in gold or silver. The browser draws the model locally. A JPEG or PNG can sit beside it as a visual reference. The downloaded brief contains the chosen dimensions and a link back to the model. Image bytes, the file name and buyer contact details stay out of that link. The full ordering service accepts the selected shape and an optional photo the buyer attaches to their inquiry. The maker confirms the dimensions and finish before making the ring. [Try the ring studio](https://areg06.github.io/Mirsea/band-studio.html)
+
+## Photo-to-model feasibility study
 
 The workshop's ability to model pieces and produce wax patterns is a foundation for commissions. A customer-facing preview from a single photograph is a separate feasibility question. Start with a small pilot of permissioned images, including a reflective ring, a stone setting and a difficult profile. Ask the maker to compare proportions, prongs and engraving against the source and record turnaround time, cost per usable result and corrections needed. Obtain permission before sending customer images to a third-party service and agree on deletion.
 

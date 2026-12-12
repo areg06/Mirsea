@@ -25,7 +25,7 @@
       </div>
     </div>
     <div class="request-sheet">
-      <noscript><p>Enable JavaScript to submit an inquiry. <span lang="hy">Հարցումն ուղարկելու համար միացրեք JavaScript-ը։</span> <span lang="ka">განაცხადის გასაგზავნად ჩართეთ JavaScript.</span></p></noscript>
+      <noscript><p>Enable JavaScript to submit an inquiry. <span lang="hy">Հարցումն ուղարկելու համար միացրեք JavaScript-ը։</span> <span lang="ka">განაცხადის გასაგზავნად ჩართეთ JavaScript.</span> <span lang="ru">Чтобы отправить заявку, включите JavaScript.</span></p></noscript>
       <form id="commission-form" action="/api/inquiries" method="post" enctype="multipart/form-data">
         <fieldset>
           <legend data-t="projectTitle">Your piece</legend>
@@ -40,6 +40,12 @@
               <select name="material"><option value="" data-t="undecided">Undecided</option><option value="Gold" data-t="gold">Gold</option><option value="Silver" data-t="silver">Silver</option></select>
             </label>
           </div>
+          <fieldset id="band-fields" disabled hidden>
+            <div class="request-pair">
+              <label class="request-field"><span data-t="bandProfile">Band profile</span><select name="bandProfile"><option value="rounded" data-t="rounded">Rounded</option><option value="flat" data-t="flat">Flat</option></select></label>
+              <label class="request-field"><span data-t="bandWidth">Band width (mm)</span><select name="bandWidth"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+            </div>
+          </fieldset>
           <div class="request-upload">
             <label class="request-file-label" for="reference" data-t="referenceLabel">Reference image (optional)</label>
             <div class="request-file-control">
@@ -47,6 +53,7 @@
               <span id="selected-name" class="request-file-name" dir="auto" aria-live="polite"></span>
             </div>
             <p class="request-hint" id="reference-help" data-t="referenceHint">JPEG or PNG, up to 5 MiB. A photo or sketch you have permission to share.</p>
+            <p class="request-hint" id="design-photo-hint" hidden data-t="designPhotoHint">To share an image from the design tool with the workshop, attach it here.</p>
             <button type="button" id="remove-file" class="request-text-button" hidden data-t="remove">Remove image</button>
           </div>
           <details class="request-extras">

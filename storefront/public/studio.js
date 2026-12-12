@@ -40,12 +40,18 @@ const labels = {
     commission: 'შეუკვეთეთ სამკაული', about: 'შეკვეთების შესახებ', location: 'ახალციხე, საქართველო',
     skip: 'მთავარ შინაარსზე გადასვლა', menu: 'მენიუ', mainNav: 'მთავარი ნავიგაცია', mobileNav: 'მობილური ნავიგაცია',
     footer: 'ქვედა ნავიგაცია', home: 'Mirséa · მთავარი გვერდი', languages: 'აირჩიეთ ენა'
+  },
+  ru: {
+    collection: 'Коллекция', workshop: 'Мастерская', track: 'Статус заявки',
+    commission: 'Заказать украшение', about: 'О заказах', location: 'Ахалцихе, Грузия',
+    skip: 'Перейти к содержанию', menu: 'Меню', mainNav: 'Основная навигация', mobileNav: 'Мобильное меню',
+    footer: 'Навигация внизу страницы', home: 'Mirséa · Главная', languages: 'Выбрать язык'
   }
 };
 const copy = labels[language];
 export const aboutCommissions = copy.about;
-const languageNames = { en: 'English', hy: 'Հայերեն', ka: 'ქართული' };
-const shortNames = { en: 'EN', hy: 'ՀԱՅ', ka: 'ქარ' };
+const languageNames = { en: 'English', hy: 'Հայերեն', ka: 'ქართული', ru: 'Русский' };
+const shortNames = { en: 'EN', hy: 'ՀԱՅ', ka: 'ქარ', ru: 'RU' };
 document.documentElement.lang = language;
 
 function navLink(path, label) {

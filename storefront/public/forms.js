@@ -1,3 +1,4 @@
+import { readBandDesign } from './band-design.js';
 import { language, localLink } from './studio.js';
 import { getStudies } from './studies.js';
 
@@ -6,6 +7,8 @@ const armenian = {
   commissionTitle: 'Պատվիրեք ձեր զարդը', commissionLead: 'Մատանի, փորագրություն կամ միտք՝ թղթին հանձնված։ Պատմեք՝ ինչ զարդ եք պատկերացնում։',
   designStudy: 'Դիզայնի էսքիզ · Մոմ և մետաղ', afterTitle: 'Հարցումն ուղարկելուց հետո',
   afterCopy: 'Կստանաք հարցման ընթացքին հետևելու անձնական ծածկագիր։ Արհեստանոցը կուսումնասիրի ձեր գաղափարը և ձեր ընտրած եղանակով կկապվի ձեզ հետ՝ ձևն ու արժեքը քննարկելու համար։',
+  bandProfile: 'Մատանու պրոֆիլ', bandWidth: 'Մատանու լայնություն (մմ)', rounded: 'Կլորավուն', flat: 'Հարթ',
+  designPhotoHint: 'Եթե ցանկանում եք ձեր նկարը փոխանցել արհեստանոցին, կցեք այն այս հայտին։',
   projectTitle: 'Ձեր զարդը', descriptionLabel: 'Ի՞նչ զարդ կցանկանայիք պատվիրել։',
   descriptionHint: 'Սկսելու համար բավական է մի քանի բառով նկարագրել ձևը, մշակումը կամ առիթը։',
   pieceLabel: 'Զարդ կամ էսքիզ (ըստ ցանկության)', pieceExample: 'Օր.՝ ամուսնական մատանի',
@@ -28,6 +31,8 @@ const georgian = {
   designStudy: 'დიზაინის ესკიზი · ცვილი და ლითონი',
   afterTitle: 'განაცხადის გაგზავნის შემდეგ',
   afterCopy: 'მიიღებთ პირად კოდს, რომლითაც განაცხადის მიმდინარეობას ნახავთ. სახელოსნო გაეცნობა თქვენს იდეას და თქვენ მიერ არჩეული გზით დაგიკავშირდებათ დიზაინისა და ფასის განსახილველად.',
+  bandProfile: 'ბეჭდის პროფილი', bandWidth: 'ბეჭდის სიგანე (მმ)', rounded: 'მომრგვალებული', flat: 'ბრტყელი',
+  designPhotoHint: 'თუ გსურთ ფოტო სახელოსნოს გაუზიაროთ, დაურთეთ ის ამ განაცხადს.',
   projectTitle: 'თქვენი სამკაული',
   descriptionLabel: 'როგორი სამკაულის დამზადება გსურთ?',
   descriptionHint: 'დასაწყისისთვის რამდენიმე სიტყვაც საკმარისია. აღწერეთ ფორმა, ზედაპირი ან მიუთითეთ, რა შემთხვევისთვის გსურთ სამკაული.',
@@ -45,6 +50,51 @@ const georgian = {
   trackTitle: 'განაცხადის მიმდინარეობა', trackLead: 'ნახეთ, რა ეტაპზეა თქვენი სამკაული — განაცხადის მიღებიდან სახელოსნოს ბოლო განახლებამდე.',
   whereTitle: 'სად ვიპოვო კოდი?', whereCopy: 'განაცხადის გაგზავნის შემდეგ პირადი კოდი დადასტურების გვერდზე გამოჩნდება, განაცხადის ნომრის ქვემოთ.',
   lookupTitle: 'ცნობები სახელოსნოდან', checkStatus: 'მიმდინარეობის შემოწმება', history: 'განაცხადის ისტორია', carrier: 'გზავნილის თვალის დევნება',
+};
+
+const russian = {
+  commissionTitle: 'Украшение на заказ',
+  commissionLead: 'Кольцо, надпись, набросок на бумаге. Расскажите, каким вы видите своё украшение.',
+  designStudy: 'Эскиз · Воск и металл', afterTitle: 'Что будет после отправки',
+  afterCopy: 'Вы получите личный код для отслеживания заявки. Мастерская ознакомится с вашей идеей и свяжется с вами выбранным способом, чтобы обсудить дизайн и стоимость.',
+  bandProfile: 'Профиль кольца', bandWidth: 'Ширина кольца (мм)', rounded: 'Скруглённый', flat: 'Плоский',
+  designPhotoHint: 'Чтобы мастерская получила ваше изображение, прикрепите его к этой заявке.',
+  projectTitle: 'Ваше украшение', descriptionLabel: 'Какое украшение вы хотите заказать?',
+  descriptionHint: 'Для начала достаточно нескольких слов о форме, отделке или поводе.',
+  pieceLabel: 'Украшение или эскиз (по желанию)', pieceExample: 'Например, обручальное кольцо',
+  materialLabel: 'Предпочтительный металл (по желанию)', undecided: 'Пока не знаю', gold: 'Золото', silver: 'Серебро',
+  referenceLabel: 'Фото или эскиз (по желанию)', chooseFile: 'Выбрать изображение',
+  referenceHint: 'JPEG или PNG, до 5 МиБ. Прикрепите фото или эскиз, которым вы вправе поделиться.',
+  remove: 'Убрать изображение', extraTitle: 'Размер, гравировка, сроки и бюджет',
+  sizeLabel: 'Размер или вопрос о размере', sizeExample: 'Например, помогите подобрать размер кольца',
+  engravingLabel: 'Текст для гравировки', targetLabel: 'Желаемая дата', budgetLabel: 'Бюджет и валюта', budgetExample: 'Например, 500 лари',
+  replyTitle: 'Контактные данные', nameLabel: 'Имя (по желанию)', channelLabel: 'Как с вами связаться?', email: 'Электронная почта',
+  submit: 'Отправить заявку', receiptTitle: 'Заявка получена', reference: 'Номер заявки', trackingCode: 'Личный код отслеживания',
+  keepCode: 'Сохраните этот код. Любой, у кого он есть, сможет узнать статус вашей заявки.',
+  viewStatus: 'Посмотреть статус', copy: 'Скопировать код',
+  trackTitle: 'Статус заявки', trackLead: 'Здесь видно, на каком этапе находится ваше украшение и когда мастерская обновила статус.',
+  whereTitle: 'Где найти код', whereCopy: 'Личный код появляется на странице подтверждения сразу после отправки заявки, под её номером.',
+  lookupTitle: 'Новости из мастерской', checkStatus: 'Проверить статус', history: 'История заявки', carrier: 'Отследить посылку',
+  requiredContact: 'Укажите контактные данные.', requiredCode: 'Введите личный код отслеживания.',
+  discardDraft: 'Сменить язык? Введённые данные и прикреплённое изображение будут удалены из черновика.',
+  contactEmail: 'Адрес электронной почты', contactWhatsapp: 'Номер телефона в WhatsApp', contactTelegram: 'Имя пользователя или номер в Telegram',
+  invalidPhone: 'Введите номер телефона длиной от 6 до 15 цифр.', invalidTelegram: 'Введите имя пользователя или номер телефона в Telegram.',
+  invalidDescription: 'Опишите украшение в нескольких словах.', invalidEmail: 'Введите полный адрес электронной почты.',
+  unreadableImage: 'Выберите изображение JPEG или PNG с разрешением до 32 мегапикселей. Убедитесь, что файл открывается.',
+  fileSize: 'Выберите изображение размером до 5 МиБ.', fileType: 'Выберите изображение в формате JPEG или PNG.',
+  sending: 'Отправляем заявку…', checking: 'Проверяем статус…',
+  offline: 'Не удалось связаться с мастерской. Проверьте подключение к интернету и попробуйте ещё раз.',
+  badData: 'Проверьте введённые данные и формат изображения, затем попробуйте ещё раз.',
+  busy: 'Слишком много попыток. Попробуйте позже.',
+  missing: 'Заявка с таким кодом не найдена. Сверьте личный код с кодом на странице подтверждения и попробуйте ещё раз.',
+  trackRetry: 'Не удалось загрузить статус заявки. Попробуйте ещё раз.',
+  saveRetry: 'Не удалось подтвердить получение заявки. Попробуйте отправить её ещё раз с теми же данными.',
+  receiptNext: 'Мастерская рассмотрит заявку и свяжется с вами. Выбранный способ связи —',
+  copied: 'Код отслеживания скопирован.', copyAlternative: 'Выделите и скопируйте личный код выше.',
+  updated: 'Обновлено', unknown: 'Обновление из мастерской',
+  received: 'Заявка получена', quoted: 'Предложение по стоимости готово', confirmed: 'Заказ подтверждён',
+  in_progress: 'В работе', ready: 'Украшение готово', dispatched: 'Передано в доставку', delivered: 'Доставлено',
+  collected: 'Получено в мастерской', closed: 'Заявка закрыта'
 };
 
 const messages = {
@@ -77,8 +127,8 @@ const messages = {
 };
 
 const messageIndex = {en: 0, hy: 1, ka: 2}[language];
-const label = (key) => messages[key][messageIndex];
-const translated = {hy: armenian, ka: georgian}[language];
+const label = (key) => language === 'ru' ? russian[key] : messages[key][messageIndex];
+const translated = {hy: armenian, ka: georgian, ru: russian}[language];
 const find = (id) => document.getElementById(id);
 for (const el of document.querySelectorAll('[data-t]')) {
   if (translated) el.textContent = translated[el.dataset.t];
@@ -134,6 +184,15 @@ function setupCommission() {
     const option = document.createElement('option');
     option.value = name;
     find('pieces').append(option);
+  }
+  const design = readBandDesign(pageUrl.searchParams);
+  if (design) {
+    const fields = find('band-fields');
+    fields.hidden = false;
+    fields.disabled = false;
+    form.elements.bandProfile.value = design.profile;
+    form.elements.bandWidth.value = String(design.width);
+    find('design-photo-hint').hidden = false;
   }
   const material = (pageUrl.searchParams.get('material') || '').toLowerCase();
   if (material === 'gold' || material === 'silver') {
@@ -264,7 +323,7 @@ function setupTracking() {
   const checkText = button.textContent;
   const result = find('track-result');
   const error = find('track-error');
-  const dateFormat = new Intl.DateTimeFormat({en: 'en-GB', hy: 'hy-AM', ka: 'ka-GE'}[language], {
+  const dateFormat = new Intl.DateTimeFormat({en: 'en-GB', hy: 'hy-AM', ka: 'ka-GE', ru: 'ru-RU'}[language], {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
   });
   const statusLabel = (status) => Object.hasOwn(messages, status) ? label(status) : label('unknown');

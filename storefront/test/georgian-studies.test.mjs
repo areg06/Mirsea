@@ -66,11 +66,26 @@ test('home and study previews cross-link every translation on the configured ori
     ['/piece.html?id=soft-edge&lang=hy&material=silver', 'https://studio.example/piece.html?id=soft-edge', '&amp;']
   ]) {
     const page = render(path, 'GET', serve);
-    for (const code of ['en', 'hy', 'ka', 'x-default']) {
+    for (const code of ['en', 'hy', 'ka', 'ru', 'x-default']) {
       const href = code === 'en' || code === 'x-default' ? base : base + divider + 'lang=' + code;
       assert.ok(page.body.includes('<link rel="alternate" hreflang="' + code + '" href="' + href + '">'));
     }
   }
   const missing = render('/piece.html?id=missing&lang=ka', 'GET', serve);
   assert.doesNotMatch(missing.body, /rel="alternate"/);
+});
+
+test('Russian share responses expose localized titles, descriptions and fallback links', () => {
+  const home = render('/?lang=ru');
+  assert.equal(home.headers['content-language'], 'ru');
+  assert.match(home.body, /<html lang="ru">/);
+  assert.match(home.body, /property="og:title" content="Mirséa · Украшения на заказ в Ахалцихе"/);
+  assert.match(home.body, /property="og:description" content="Посмотрите эскизы/);
+  const study = render('/piece.html?id=soft-edge&lang=ru');
+  assert.match(study.body, /<title>Мягкая грань · Mirséa<\/title>/);
+  assert.match(study.body, /property="og:image:alt" content="[^"]*\p{Script=Cyrillic}/u);
+  const missing = render('/piece.html?id=missing&lang=ru');
+  assert.equal(missing.status, 404);
+  assert.match(missing.body, /<h1>Эскиз не найден<\/h1>/);
+  assert.match(missing.body, /href="\/\?lang=ru#collection"/);
 });

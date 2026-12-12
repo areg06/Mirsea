@@ -16,7 +16,7 @@ const channelNames = { telegram: 'Telegram', whatsapp: 'WhatsApp', email: 'Email
 const fullDate = new Intl.DateTimeFormat('en-GB', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tbilisi'
 });
-const languageNames = { en: 'English', hy: 'Armenian', ka: 'Georgian' };
+const languageNames = { en: 'English', hy: 'Armenian', ka: 'Georgian', ru: 'Russian' };
 const notificationNames = { sent: 'Sent', retrying: 'Retrying delivery', pending: 'Queued' };
 const shortDate = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Tbilisi'
@@ -251,8 +251,9 @@ function renderRecord(data) {
   byId('piece-title').textContent = details.piece || 'Custom commission';
   byId('received-at').textContent = 'Received ' + fullDate.format(new Date(data.createdAt)) + ' · Tbilisi time';
   byId('description').textContent = details.description;
-  const fields = { material: 'Metal', size: 'Size', engraving: 'Engraving', budget: 'Customer budget', targetDate: 'Requested date' };
+  const fields = { material: 'Metal', bandProfile: 'Band profile', bandWidth: 'Band width', size: 'Size', engraving: 'Engraving', budget: 'Customer budget', targetDate: 'Requested date' };
   const facts = { ...details };
+  if (details.bandWidth) facts.bandWidth = details.bandWidth + ' mm';
   if (details.language) {
     fields.language = 'Inquiry language';
     facts.language = languageNames[details.language] || details.language;
@@ -391,7 +392,7 @@ byId('tracking-toggle').addEventListener('click', async () => {
     const result = await api(recordPath(original.reference, '/tracking'), signal, { body: {} });
     if (signal.aborted || record !== original) return;
     const url = new URL('/track.html', location.origin);
-    if (['hy', 'ka'].includes(original.details.language)) url.searchParams.set('lang', original.details.language);
+    if (original.details.language !== 'en' && Object.hasOwn(languageNames, original.details.language)) url.searchParams.set('lang', original.details.language);
     url.hash = new URLSearchParams({ code: result.trackingCode });
     byId('tracking-url').value = url.href;
     byId('tracking').hidden = false;

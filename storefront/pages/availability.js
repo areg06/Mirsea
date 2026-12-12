@@ -2,6 +2,9 @@ import { assetUrl, language, localLink } from './studio.js';
 import { getStudies } from './studies.js';
 
 document.title = document.querySelector('h1').textContent + ' · Mirséa';
+const description = document.querySelector('meta[name="description"]');
+const localizedDescription = description.getAttribute('data-content-' + language);
+if (localizedDescription) description.content = localizedDescription;
 
 const selection = document.getElementById('selection');
 if (selection) {
@@ -11,7 +14,8 @@ if (selection) {
     const metals = {
       en: { gold: 'Gold', silver: 'Silver', label: 'Metal preference' },
       hy: { gold: 'Ոսկի', silver: 'Արծաթ', label: 'Նախընտրելի մետաղ' },
-      ka: { gold: 'ოქრო', silver: 'ვერცხლი', label: 'სასურველი ლითონი' }
+      ka: { gold: 'ოქრო', silver: 'ვერცხლი', label: 'სასურველი ლითონი' },
+      ru: { gold: 'Золото', silver: 'Серебро', label: 'Выбранный металл' }
     };
     const material = query.get('material');
     const materialLabel = document.getElementById('selection-metal');

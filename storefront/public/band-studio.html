@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf6eb">
+  <meta name="description" content="Explore a gold or silver band in 3D and save a design brief for the Mirséa workshop.">
+  <title>Design your band · Mirséa</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/band-studio.css">
+  <script type="module" src="/band-studio.js"></script>
+</head>
+<body>
+  <header id="studio-header"></header>
+  <main id="main" class="band-page section-wrap">
+    <div class="band-intro">
+      <a id="collection-link" class="back-link" href="/#collection"><span aria-hidden="true">←</span><span data-copy="collection">Back to the collection</span></a>
+      <h1 data-copy="title">Design your band</h1>
+      <p data-copy="intro">Turn the band in the light. Try different widths and profiles, then save your choices for the maker.</p>
+    </div>
+    <noscript><p>Enable JavaScript to use the ring studio. · Для работы конструктора включите JavaScript. · Միացրեք JavaScript-ը։ · ჩართეთ JavaScript.</p></noscript>
+    <div class="band-layout">
+      <div class="band-images">
+        <figure class="band-figure">
+          <div class="band-board">
+            <span class="board-tag" data-copy="model">3D design study</span>
+            <canvas id="band-canvas" role="img" aria-label="3D design study"></canvas>
+            <img id="reference-preview" hidden alt="">
+            <p id="preview-error" data-copy="previewError" hidden></p>
+            <div class="board-tools" hidden>
+              <span class="drag-note" data-copy="drag">Drag to rotate</span>
+              <div class="rotate-tools">
+                <button id="rotate-left" type="button"><span aria-hidden="true">↶</span><span class="visually-hidden" data-copy="left">Rotate left</span></button>
+                <button id="rotate-right" type="button"><span aria-hidden="true">↷</span><span class="visually-hidden" data-copy="right">Rotate right</span></button>
+                <button id="reset-view" type="button" data-copy="reset">Reset view</button>
+              </div>
+            </div>
+          </div>
+          <figcaption id="model-caption"></figcaption>
+        </figure>
+        <section class="ref-panel" aria-labelledby="ref-title">
+          <div class="ref-copy">
+            <h2 id="ref-title" data-copy="refTitle">Compare a reference photo</h2>
+            <p data-copy="refHelp">Choose a JPEG or PNG up to 8 MB. The photo stays in this tab.</p>
+          </div>
+          <div class="ref-actions">
+            <label class="ref-choose"><input id="reference" type="file" accept="image/jpeg,image/png"><span data-copy="choose">Choose photo</span></label>
+            <button id="clear-reference" hidden type="button" data-copy="remove">Remove photo</button>
+          </div>
+          <p id="ref-status" role="status"></p>
+        </section>
+      </div>
+      <form id="band-controls" class="band-controls" autocomplete="off">
+        <fieldset>
+          <legend data-copy="metal">Metal</legend>
+          <div class="band-options">
+            <label><input type="radio" name="metal" value="gold" checked><span><i aria-hidden="true" class="metal-dot gold-dot"></i><b data-copy="gold">Gold</b></span></label>
+            <label><input type="radio" name="metal" value="silver"><span><i aria-hidden="true" class="metal-dot silver-dot"></i><b data-copy="silver">Silver</b></span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-copy="profile">Outer profile</legend>
+          <div class="band-options">
+            <label><input type="radio" name="profile" value="rounded" checked><span><i aria-hidden="true" class="profile-shape rounded-profile"></i><b data-copy="rounded">Rounded</b></span></label>
+            <label><input type="radio" name="profile" value="flat"><span><i aria-hidden="true" class="profile-shape flat-profile"></i><b data-copy="flat">Flat</b></span></label>
+          </div>
+        </fieldset>
+        <div class="width-control">
+          <div><label for="band-width" data-copy="width">Band width</label><output for="band-width" id="width-value">5 mm</output></div>
+          <input type="range" name="width" id="band-width" min="2" max="8" value="5" step="1">
+          <div class="width-limits" aria-hidden="true"><span>2 <span data-copy="unit">mm</span></span><span>8 <span data-copy="unit">mm</span></span></div>
+        </div>
+        <div class="brief-actions">
+          <button type="button" id="save-brief" class="button solid"><span data-copy="save">Download design brief</span><span aria-hidden="true">↓</span></button>
+          <a id="design-commission" class="line-link" hidden><span data-copy="commission">Discuss this design</span><span class="arrow-ne" aria-hidden="true"></span></a>
+          <p data-copy="review">The maker will confirm fit, dimensions and finish before production.</p>
+          <p id="brief-status" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </main>
+  <footer id="studio-footer"></footer>
+</body>
+</html>

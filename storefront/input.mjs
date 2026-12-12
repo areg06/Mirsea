@@ -1,10 +1,11 @@
 import sharp from 'sharp';
+import { isBandShape } from './public/band-design.js';
 import { supportedLanguages } from './public/locales.js';
 import { digest, RequestError } from './store.mjs';
 
 const maxImage = 5 * 1024 * 1024;
 const textLimits = { description: 2000, replyChannel: 16, contact: 254, name: 120,
-  piece: 120, material: 80, size: 80, engraving: 250, targetDate: 10, budget: 100, language: 2 };
+  piece: 120, material: 80, size: 80, engraving: 250, targetDate: 10, budget: 100, language: 2, bandProfile: 7, bandWidth: 1 };
 
 export async function readBody(req, limit) {
   if (Number(req.headers['content-length']) > limit) {
@@ -38,6 +39,9 @@ function validateFields(fields) {
   if (Object.keys(fields).some(key => !Object.hasOwn(textLimits, key))) throw new RequestError(400, 'Unrecognized inquiry field.');
   if (Object.hasOwn(fields, 'language') && !supportedLanguages.includes(fields.language)) {
     throw new RequestError(400, 'Choose a supported inquiry language.');
+  }
+  if ((Object.hasOwn(fields, 'bandProfile') || Object.hasOwn(fields, 'bandWidth')) && !isBandShape(fields.bandProfile, fields.bandWidth)) {
+    throw new RequestError(400, 'Choose a band profile and width together.');
   }
   const details = {};
   for (const [key, limit] of Object.entries(textLimits)) {

@@ -92,6 +92,7 @@ em{font-family:var(--serif);font-weight:400}
 .detail-main{padding-top:34px;padding-bottom:60px}
 .piece-layout{display:grid;grid-template-columns:1.12fr 1fr;gap:clamp(30px,6vw,100px);align-items:center}
 .detail-photo{position:relative;aspect-ratio:1/1}.piece-copy{max-width:520px}.piece-copy h1{font-size:clamp(43px,5.2vw,78px);margin:15px 0 19px}.piece-copy>p:not(.eyebrow,.detail-note){font-size:17px;max-width:42ch}
+.piece-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
 .piece-copy dl{margin:22px 0;display:grid;grid-template-columns:85px 1fr;font-size:14px}
 .piece-copy dt,.piece-copy dd{border-top:1px solid var(--rule);padding:9px 0}.piece-copy dt{color:#59574e}
 .metal-choice{border:0;padding:0;margin:0 0 19px}.metal-choice legend{font-size:14px;padding:0;margin-bottom:8px}

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { getStudies } from './public/studies.js';
-import { normalizeLanguage, supportedLanguages } from './public/locales.js';
+import { normalizeLanguage, selectCopy, supportedLanguages } from './public/locales.js';
 
 function configuredOrigin(value) {
   if (!value) return '';
@@ -56,20 +56,22 @@ function pageAddress(study, language) {
 export function renderSharePage(url, {address = pageAddress, assetOrigin = publicOrigin, catalogOnly = false} = {}) {
   const piecePage = url.pathname === '/piece.html';
   const language = normalizeLanguage(url.searchParams.get('lang'));
-  const text = (en, hy, ka) => language === 'ka' ? ka : language === 'hy' ? hy : en;
+  const text = selectCopy.bind(null, language);
   const study = piecePage && getStudies(language).find(piece => piece.id === url.searchParams.get('id'));
   const missing = piecePage && !study;
-  const homeTitle = text('Mirséa · Custom jewelry in Akhaltsikhe', 'Mirséa · Պատվերով զարդեր Ախալցխայում', 'Mirséa · შეკვეთით დამზადებული სამკაულები ახალციხეში');
+  const homeTitle = text('Mirséa · Custom jewelry in Akhaltsikhe', 'Mirséa · Պատվերով զարդեր Ախալցխայում', 'Mirséa · შეკვეთით დამზადებული სამკაულები ახალციხეში', 'Mirséa · Украшения на заказ в Ахалцихе');
   const homeDescription = text('Explore Mirséa jewelry design studies and discuss a custom wedding band, engraving or pendant with the workshop in Akhaltsikhe, Georgia.',
     'Դիտեք Mirséa-ի զարդերի դիզայնի էտյուդները և Ախալցխայի արհեստանոցի հետ քննարկեք պատվերով ամուսնական մատանին, փորագրությունը կամ կախազարդը։',
-    'დაათვალიერეთ Mirséa-ს სამკაულების ესკიზები და ახალციხის სახელოსნოსთან განიხილეთ საქორწინო ბეჭდის, გრავიურის ან გულსაკიდის შეკვეთა.');
-  const missingTitle = text('Study unavailable', 'Էտյուդը չի գտնվել', 'ესკიზი ვერ მოიძებნა');
-  const missingDescription = text('Choose another design from the collection.', 'Ընտրեք մեկ այլ էտյուդ հավաքածուից։', 'აირჩიეთ სხვა ესკიზი კოლექციიდან.');
+    'დაათვალიერეთ Mirséa-ს სამკაულების ესკიზები და ახალციხის სახელოსნოსთან განიხილეთ საქორწინო ბეჭდის, გრავიურის ან გულსაკიდის შეკვეთა.',
+    'Посмотрите эскизы Mirséa и обсудите с мастерской в Ахалцихе обручальные кольца, гравировку или подвеску на заказ.');
+  const missingTitle = text('Study unavailable', 'Էտյուդը չի գտնվել', 'ესკიზი ვერ მოიძებნა', 'Эскиз не найден');
+  const missingDescription = text('Choose another design from the collection.', 'Ընտրեք մեկ այլ էտյուդ հավաքածուից։', 'აირჩიეთ სხვა ესკიზი კოლექციიდან.', 'Выберите другой эскиз из коллекции.');
   let title = homeTitle;
   let description = catalogOnly ? text(
     'Explore wedding band, engraving and pendant design studies from the Mirséa workshop in Akhaltsikhe, Georgia.',
     'Դիտեք Ախալցխայի Mirséa արհեստանոցի ամուսնական մատանիների, փորագրության և կախազարդերի դիզայնի էտյուդները։',
-    'დაათვალიერეთ ახალციხის Mirséa-ს სახელოსნოს საქორწინო ბეჭდების, გრავიურისა და გულსაკიდების დიზაინის ესკიზები.'
+    'დაათვალიერეთ ახალციხის Mirséa-ს სახელოსნოს საქორწინო ბეჭდების, გრავიურისა და გულსაკიდების დიზაინის ესკიზები.',
+    'Эскизы обручальных колец, гравировки и подвесок ювелирной мастерской Mirséa в Ахалцихе, Грузия.'
   ) : homeDescription;
   let html = localizeStaticContent(piecePage ? pages.piece : pages.home, language, catalogOnly);
   if (study) {
@@ -93,7 +95,7 @@ export function renderSharePage(url, {address = pageAddress, assetOrigin = publi
     const properties = {
       'og:type': 'website', 'og:site_name': 'Mirséa', 'og:title': title, 'og:description': description,
       'og:url': canonical, 'og:image': assetOrigin + image, 'og:image:type': 'image/webp',
-      'og:image:alt': study?.alt || text('Design study of a band held between the maker’s fingers', 'Մատանին վարպետի մատների միջև․ դիզայնի էտյուդ', 'დიზაინის ესკიზი — ოსტატს თითებში ბეჭედი უჭირავს')
+      'og:image:alt': study?.alt || text('Design study of a band held between the maker’s fingers', 'Մատանին վարպետի մատների միջև․ դիզայնի էտյուդ', 'დიზაინის ესკიზი — ოსტატს თითებში ბეჭედი უჭირავს', 'Эскиз кольца в руке мастера')
     };
     meta.push('<link rel="canonical" href="' + escapeHtml(canonical) + '">');
     for (const code of [...supportedLanguages, 'x-default']) {

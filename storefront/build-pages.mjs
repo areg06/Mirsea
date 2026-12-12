@@ -9,7 +9,10 @@ import { renderSharePage } from './share.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const site = new URL('https://areg06.github.io/Mirsea/');
 const output = resolve(here, '../dist/pages');
-const sharedFiles = ['studio.js', 'collection.js', 'locales.js', 'studies.js', 'pages-paths.js', 'site.css'];
+const sharedFiles = [
+  'studio.js', 'collection.js', 'locales.js', 'studies.js', 'pages-paths.js', 'site.css',
+  'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js'
+];
 const catalogFiles = ['commission.html', 'track.html', 'availability.js', 'availability.css'];
 
 // Root-relative HTML attributes need the Pages project prefix. CSS and browser modules
@@ -65,7 +68,10 @@ export async function buildPages(destination = output) {
       }
     }
     // Existing query-style detail links continue to resolve via the catalog client.
-    await writeFile(join(stage, 'piece.html'), pagesHtml(await readFile(join(publicDir, 'piece.html'), 'utf8'), 'en'));
+    for (const name of ['piece.html', 'band-studio.html']) {
+      const template = await readFile(join(publicDir, name), 'utf8');
+      await writeFile(join(stage, name), pagesHtml(template, 'en'));
+    }
     await writeFile(join(stage, '.nojekyll'), '');
     await rm(destination, {recursive: true, force: true});
     await rename(stage, destination);

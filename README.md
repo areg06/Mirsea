@@ -8,11 +8,13 @@ A working brand studio for a custom gold and silver jewelry project centered on 
 
 ## Storefront
 
-**[Browse the public Mirséa catalog](https://areg06.github.io/Mirsea/)** in Georgian, Armenian or English. GitHub Pages serves the design studies. Customer submissions and private tracking open once an ordering service is connected.
+The public catalog is available in [English](https://areg06.github.io/Mirsea/), [Հայերեն](https://areg06.github.io/Mirsea/hy.html), [ქართული](https://areg06.github.io/Mirsea/ka.html) and [Русский](https://areg06.github.io/Mirsea/ru.html).
 
-The first working edition lets a visitor browse three original design studies, choose a metal, and submit a private commission inquiry in Georgian, Armenian or English. The receipt and private tracking history can be read in each language. At `/workshop/`, the maker can unlock a browser desk, review the original brief and photo, record a quote, and update the buyer’s milestone. Configured Telegram alerts can take the operator directly to the inquiry. Customer-facing Georgian copy is ready for a local editor’s sign-off. The catalog illustrations are concept studies awaiting maker-approved product photography.
+In the [ring studio](https://areg06.github.io/Mirsea/band-studio.html), turn a band in the light, compare gold and silver, and try rounded or flat profiles from 2 to 8 mm wide. Place a reference photo beside the model in your browser and download your choices as a brief. The brief includes a link that reopens the design. The photo stays on your device.
 
-Run with Node 24 using `npm ci --ignore-scripts` and `npm start`. The [setup and operator guide](storefront/README.md) covers private storage, notifications and tracking. [Desktop preview](web/preview/storefront-desktop.webp) · [Phone preview](web/preview/storefront-phone.webp) · [Georgian storefront](web/preview/storefront-georgian-phone.webp) · [Private desk with sample data](web/preview/workshop-desk.webp)
+GitHub Pages hosts the studio and three illustrated design studies. The full ordering service carries the selected study, metal, profile and width into a private inquiry. The buyer can attach a reference, receive a receipt and follow progress in all four languages. At `/workshop/`, the maker can review a brief, quote the work and record milestones. Configured Telegram alerts link to the inquiry. Public ordering awaits a connected service. The catalog illustrations are concepts awaiting maker-approved photography.
+
+Run with Node 24 using `npm ci --ignore-scripts` and `npm start`. The [setup and operator guide](storefront/README.md) covers private storage, notifications and tracking. [Russian ring studio](web/preview/band-studio-ru.webp) · [Desktop preview](web/preview/storefront-desktop.webp) · [Phone preview](web/preview/storefront-phone.webp) · [Georgian storefront](web/preview/storefront-georgian-phone.webp) · [Private desk with sample data](web/preview/workshop-desk.webp)
 
 ## Workspaces
 
