@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6eb">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Request tracking · Mirséa</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/availability.css">
+  <script>
+    // Private receipt fragments do not belong in links on the public catalogue.
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  </script>
+  <script type="module" src="/availability.js"></script>
+</head>
+<body>
+  <header id="studio-header"></header>
+  <main id="main" class="section-wrap availability">
+    <div class="availability-copy">
+      <h1 data-hy="Հայտի ընթացք" data-ka="განაცხადის სტატუსი">Request tracking</h1>
+      <p data-hy="Այս հավաքածուի էջում հնարավոր չէ ստուգել հայտի ընթացքը։ Եթե արդեն հայտ եք ուղարկել, բացեք այն մասնավոր հղումը, որը ստացաք հայտը ներկայացնելիս։" data-ka="კოლექციის ამ გვერდზე განაცხადის სტატუსს ვერ შეამოწმებთ. თუ განაცხადი უკვე გაგზავნეთ, გახსენით პირადი ბმული, რომელიც განაცხადის მიღებისას მოგეწოდათ.">Live tracking is unavailable on this collection site. If you’ve already submitted an inquiry, open the private tracking link from your original receipt.</p>
+      <div class="availability-actions">
+        <a class="button dark" href="/#collection"><span data-hy="Դիտել հավաքածուն" data-ka="კოლექციის დათვალიერება">Browse the collection</span><span class="arrow-ne" aria-hidden="true"></span></a>
+      </div>
+    </div>
+    <figure class="availability-figure">
+      <img src="/assets/bench-study.webp" width="1200" height="800" alt="A wax model beside an unfinished metal band on drawing paper" data-alt-hy="Մոմե մոդելն ու կիսապատրաստ մետաղե մատանին գծագրի վրա" data-alt-ka="ცვილის მოდელი და დაუმუშავებელი ლითონის ბეჭედი სახაზავ ქაღალდზე">
+      <figcaption class="image-key" data-hy="Արհեստանոցի պատկերային էտյուդ" data-ka="სახელოსნოს ეტიუდი">Workshop study</figcaption>
+    </figure>
+  </main>
+  <footer id="studio-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+.availability {
+  margin-block: clamp(2.5rem, 6.5vw, 7rem);
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+.availability-copy { max-width: 38rem; }
+.availability h1 {
+  font-size: clamp(3.25rem, 6.2vw, 6.25rem);
+  line-height: 1.03;
+  letter-spacing: -.054em;
+  text-wrap: balance;
+}
+.availability h1 + p {
+  max-width: 43ch;
+  margin-top: 1.3rem;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.6;
+}
+.availability-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.6rem; margin-top: 2rem; }
+.availability-selection { margin-top: 1.6rem; padding: 1.2rem 0 0; border-top: 1px solid var(--rule); }
+.availability-selection h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); margin: .7rem 0 .3rem; }
+.availability-selection p:last-child { font-size: .88rem; }
+.availability-figure { position: relative; }
+.availability-figure img { display: block; aspect-ratio: 1.23; width: 100%; height: auto; object-fit: cover; }
+@media(max-width: 760px) {
+  .availability { grid-template-columns: 1fr; gap: 1.8rem; }
+  .availability h1 { font-size: clamp(2.6rem, 9vw, 4.2rem); }
+  .availability-figure img { aspect-ratio: 1.6; }
+}

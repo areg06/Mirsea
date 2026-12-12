@@ -9,6 +9,10 @@ npm start
 
 Open **http://127.0.0.1:4173/**. Run `npm test` for the integration tests. The tests use temporary private databases and a simulated Telegram endpoint.
 
+## GitHub Pages catalog
+
+The public catalog is published at [areg06.github.io/Mirsea](https://areg06.github.io/Mirsea/). Each push to `main` builds the static catalog with Node 24 and deploys `dist/pages/` through the Pages workflow. Run `npm run build:pages` locally to produce the same files. The static edition includes the three language options and study details. Its commission and tracking pages explain service availability. The order APIs, customer storage and private workshop desk require the Node service described below.
+
 ## Storage and service settings
 
 | Setting | Purpose |

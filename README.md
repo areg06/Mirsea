@@ -8,6 +8,8 @@ A working brand studio for a custom gold and silver jewelry project centered on 
 
 ## Storefront
 
+**[Browse the public Mirséa catalog](https://areg06.github.io/Mirsea/)** in Georgian, Armenian or English. GitHub Pages serves the design studies. Customer submissions and private tracking open once an ordering service is connected.
+
 The first working edition lets a visitor browse three original design studies, choose a metal, and submit a private commission inquiry in Georgian, Armenian or English. The receipt and private tracking history can be read in each language. At `/workshop/`, the maker can unlock a browser desk, review the original brief and photo, record a quote, and update the buyer’s milestone. Configured Telegram alerts can take the operator directly to the inquiry. Customer-facing Georgian copy is ready for a local editor’s sign-off. The catalog illustrations are concept studies awaiting maker-approved product photography.
 
 Run with Node 24 using `npm ci --ignore-scripts` and `npm start`. The [setup and operator guide](storefront/README.md) covers private storage, notifications and tracking. [Desktop preview](web/preview/storefront-desktop.webp) · [Phone preview](web/preview/storefront-phone.webp) · [Georgian storefront](web/preview/storefront-georgian-phone.webp) · [Private desk with sample data](web/preview/workshop-desk.webp)

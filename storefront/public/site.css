@@ -4,7 +4,7 @@
   font-weight: 400 700;
   font-stretch: 100%;
   font-display: swap;
-  src: url(/assets/fonts/noto-sans-georgian.woff2) format('woff2');
+  src: url(assets/fonts/noto-sans-georgian.woff2) format('woff2');
   unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
 }
 @font-face {
@@ -13,11 +13,11 @@
   font-weight: 400 500;
   font-stretch: 100%;
   font-display: swap;
-  src: url(/assets/fonts/noto-serif-georgian.woff2) format('woff2');
+  src: url(assets/fonts/noto-serif-georgian.woff2) format('woff2');
   unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
 }
-@font-face{font-family:Spectral;src:url(/assets/fonts/spectral-regular.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Mono";src:url(/assets/fonts/ibm-plex-mono-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Spectral;src:url(assets/fonts/spectral-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(assets/fonts/ibm-plex-mono-regular.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{--ink:#182735;--paper:#faf6eb;--wax:#b7422d;--blue:#bbd6dc;--serif:Spectral,"Noto Serif Georgian","Noto Serif Armenian",Georgia,serif;--sans:Arial,"Noto Sans Georgian","Noto Sans Armenian",sans-serif;--mono:"IBM Plex Mono","Noto Sans Georgian","Noto Sans Armenian",monospace;--rule:#d0c9b9;--gutter:clamp(20px,5.4vw,98px);color:var(--ink);background:var(--paper);font-family:var(--sans);font-synthesis:style}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;line-height:1.5}

@@ -52,7 +52,7 @@ function pageAddress(study, language) {
   return publicOrigin + (study ? '/piece.html' : '/') + (query.size ? '?' + query : '');
 }
 
-export function serveSharePage(req, res, url) {
+export function renderSharePage(url, {address = pageAddress, assetOrigin = publicOrigin, homeTemplate = pages.home} = {}) {
   const piecePage = url.pathname === '/piece.html';
   const language = normalizeLanguage(url.searchParams.get('lang'));
   const text = (en, hy, ka) => language === 'ka' ? ka : language === 'hy' ? hy : en;
@@ -66,7 +66,7 @@ export function serveSharePage(req, res, url) {
   const missingDescription = text('Choose another design from the collection.', 'Ընտրեք մեկ այլ էտյուդ հավաքածուից։', 'აირჩიეთ სხვა ესკიზი კოლექციიდან.');
   let title = homeTitle;
   let description = homeDescription;
-  let html = localizeStaticContent(piecePage ? pages.piece : pages.home, language);
+  let html = localizeStaticContent(piecePage ? pages.piece : homeTemplate, language);
   if (study) {
     title = study.name + ' · Mirséa';
     description = study.spec + '. ' + study.body;
@@ -84,15 +84,15 @@ export function serveSharePage(req, res, url) {
     meta.push('<meta name="robots" content="noindex">');
   } else {
     const image = study ? '/assets/' + study.id + '.webp' : '/assets/hero.webp';
-    const canonical = pageAddress(study, language);
+    const canonical = address(study, language);
     const properties = {
       'og:type': 'website', 'og:site_name': 'Mirséa', 'og:title': title, 'og:description': description,
-      'og:url': canonical, 'og:image': publicOrigin + image, 'og:image:type': 'image/webp',
+      'og:url': canonical, 'og:image': assetOrigin + image, 'og:image:type': 'image/webp',
       'og:image:alt': study?.alt || text('Design study of a band held between the maker’s fingers', 'Մատանին վարպետի մատների միջև․ դիզայնի էտյուդ', 'დიზაინის ესკიზი — ოსტატს თითებში ბეჭედი უჭირავს')
     };
     meta.push('<link rel="canonical" href="' + escapeHtml(canonical) + '">');
     for (const code of [...supportedLanguages, 'x-default']) {
-      const href = pageAddress(study, code === 'x-default' ? 'en' : code);
+      const href = address(study, code === 'x-default' ? 'en' : code);
       meta.push('<link rel="alternate" hreflang="' + code + '" href="' + escapeHtml(href) + '">');
     }
     for (const [key, value] of Object.entries(properties)) {
@@ -100,7 +100,12 @@ export function serveSharePage(req, res, url) {
     }
   }
   html = html.replace('</head>', () => meta.join('\n') + '\n</head>');
-  res.writeHead(missing ? 404 : 200, {
+  return {html, language, status: missing ? 404 : 200};
+}
+
+export function serveSharePage(req, res, url) {
+  const {html, language, status} = renderSharePage(url);
+  res.writeHead(status, {
     'content-type': 'text/html; charset=utf-8', 'content-length': Buffer.byteLength(html),
     'content-language': language, 'cache-control': 'no-cache'
   });

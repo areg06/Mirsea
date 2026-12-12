@@ -1,11 +1,11 @@
-import { language, localLink } from './studio.js';
+import { aboutCommissions, assetUrl, catalogOnly, language, localLink } from './studio.js';
 
 import { getStudies } from './studies.js';
 
 const text = (en, hy, ka) => language === 'ka' ? ka : language === 'hy' ? hy : en;
 const studies = getStudies(language);
 function image(study, eager = false) {
-  return `<img src="/assets/${study.id}.webp" width="724" height="724" loading="${eager?'eager':'lazy'}" alt="${study.alt}">`;
+  return `<img src="${assetUrl('assets/' + study.id + '.webp')}" width="724" height="724" loading="${eager?'eager':'lazy'}" alt="${study.alt}">`;
 }
 function detailLink(id) {
   return localLink('/piece.html?id=' + id);
@@ -31,7 +31,7 @@ if (grid) {
 const detail = document.querySelector('#piece-detail');
 if (detail) {
   const page = new URL(location.href);
-  const study = studies.find(s => s.id === page.searchParams.get('id'));
+  const study = studies.find(s => s.id === (page.searchParams.get('id') || document.documentElement.dataset.study));
   if (study) {
     const metals = ['gold', 'silver'];
     const requestedMetal = page.searchParams.get('material');
@@ -42,7 +42,7 @@ if (detail) {
         <p>${study.body}</p><dl><dt>${text('Form','Ձև','ფორმა')}</dt><dd>${study.detail}</dd><dt>${text('Ordering','Պատվեր','შეკვეთა')}</dt><dd>${text('Individual quote after design review','Անհատական առաջարկ՝ մանրամասները քննարկելուց հետո','ფასს დეტალების განხილვის შემდეგ შეგატყობინებთ')}</dd></dl>
         <fieldset class="metal-choice"><legend>${text('Metal to discuss','Քննարկվող մետաղ','სასურველი ლითონი')}</legend>
           ${metals.map(m=>`<label><input type="radio" name="metal" value="${m}" ${m===selectedMetal?'checked':''}><span>${m==='gold'?text('Gold','Ոսկի','ოქრო'):text('Silver','Արծաթ','ვერცხლი')}</span></label>`).join('')}</fieldset>
-        <a class="button dark" id="inquire" href="${localLink('/commission.html?piece='+study.id+'&material='+selectedMetal)}"><span>${text('Discuss this design','Քննարկել այս տարբերակը','ამ დიზაინის განხილვა')}</span><span class="arrow-ne" aria-hidden="true"></span></a>
+        <a class="button dark" id="inquire" href="${localLink('/commission.html?piece='+study.id+'&material='+selectedMetal)}"><span>${catalogOnly ? aboutCommissions : text('Discuss this design','Քննարկել այս տարբերակը','ამ დიზაინის განხილვა')}</span><span class="arrow-ne" aria-hidden="true"></span></a>
         <p class="detail-note">${text('Concept illustration. Final dimensions, materials, cost and timing are agreed with the maker.','Պատկերը դիզայնի էտյուդ է։ Չափսերը, նյութը, արժեքն ու ժամկետները կհստակեցնենք վարպետի հետ։','სურათზე დიზაინის ესკიზია. ზომებს, მასალას, ფასსა და დამზადების ვადას ოსტატთან შეათანხმებთ.')}</p>
       </div></div>`;
     detail.addEventListener('change', e => {

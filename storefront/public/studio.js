@@ -1,37 +1,49 @@
 import { normalizeLanguage, supportedLanguages } from './locales.js';
+import { applyPagesRoute } from './pages-paths.js';
 
 const currentUrl = new URL(window.location.href);
-export const language = normalizeLanguage(currentUrl.searchParams.get('lang'));
+export const language = normalizeLanguage(currentUrl.searchParams.get('lang') || document.documentElement.lang);
 export const hy = language === 'hy';
+export const catalogOnly = Boolean(document.documentElement.dataset.pagesBase);
+
+export const assetUrl = path => new URL(path, import.meta.url).pathname;
 
 export function localLink(path, targetLanguage = language) {
   const target = new URL(path, currentUrl);
   if (targetLanguage === 'en') target.searchParams.delete('lang');
   else target.searchParams.set('lang', targetLanguage);
+  const pagesBase = document.documentElement.dataset.pagesBase;
+  if (pagesBase) {
+    if (typeof path === 'string' && path.startsWith('/') && !target.pathname.startsWith(pagesBase)) {
+      target.pathname = pagesBase + target.pathname.slice(1);
+    }
+    applyPagesRoute(target, pagesBase, targetLanguage);
+  }
   return target.pathname + target.search + target.hash;
 }
 
 const labels = {
   en: {
     collection: 'Collection', workshop: 'Workshop', track: 'Track a request',
-    commission: 'Commission a piece', location: 'Akhaltsikhe, Georgia',
+    commission: 'Commission a piece', about: 'About commissions', location: 'Akhaltsikhe, Georgia',
     skip: 'Skip to content', menu: 'Menu', mainNav: 'Main', mobileNav: 'Mobile navigation',
     footer: 'Footer', home: 'Mirséa home', languages: 'Choose language'
   },
   hy: {
     collection: 'Հավաքածու', workshop: 'Արհեստանոց', track: 'Հետևել հայտին',
-    commission: 'Պատվիրել զարդ', location: 'Ախալցխա, Վրաստան',
+    commission: 'Պատվիրել զարդ', about: 'Պատվերների մասին', location: 'Ախալցխա, Վրաստան',
     skip: 'Անցնել բովանդակությանը', menu: 'Ցանկ', mainNav: 'Հիմնական', mobileNav: 'Բջջային ցանկ',
     footer: 'Էջատակի հղումներ', home: 'Mirséa · գլխավոր էջ', languages: 'Ընտրել լեզուն'
   },
   ka: {
     collection: 'კოლექცია', workshop: 'სახელოსნო', track: 'განაცხადის სტატუსი',
-    commission: 'შეუკვეთეთ სამკაული', location: 'ახალციხე, საქართველო',
+    commission: 'შეუკვეთეთ სამკაული', about: 'შეკვეთების შესახებ', location: 'ახალციხე, საქართველო',
     skip: 'მთავარ შინაარსზე გადასვლა', menu: 'მენიუ', mainNav: 'მთავარი ნავიგაცია', mobileNav: 'მობილური ნავიგაცია',
     footer: 'ქვედა ნავიგაცია', home: 'Mirséa · მთავარი გვერდი', languages: 'აირჩიეთ ენა'
   }
 };
 const copy = labels[language];
+export const aboutCommissions = copy.about;
 const languageNames = { en: 'English', hy: 'Հայերեն', ka: 'ქართული' };
 const shortNames = { en: 'EN', hy: 'ՀԱՅ', ka: 'ქარ' };
 document.documentElement.lang = language;
@@ -40,6 +52,9 @@ function navLink(path, label) {
   return '<a href="' + localLink(path) + '">' + label + '</a>';
 }
 
+const commissionLink = navLink('/commission.html', catalogOnly ? copy.about : copy.commission);
+const trackingLink = catalogOnly ? '' : navLink('/track.html', copy.track);
+
 const header = document.querySelector('#studio-header');
 if (header) {
   header.innerHTML = `
@@ -47,15 +62,15 @@ if (header) {
     <div class="masthead">
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-links"><span class="menu-strokes" aria-hidden="true"></span>${copy.menu}</button>
       <nav class="mast-left" aria-label="${copy.mainNav}">${navLink('/#collection', copy.collection)}${navLink('/#workshop', copy.workshop)}</nav>
-      <a class="mast-wordmark" href="${localLink('/')}" aria-label="${copy.home}"><img src="/assets/wordmark.svg" alt="Mirséa" width="317" height="84"></a>
-      <div class="mast-right">${navLink('/track.html', copy.track)}
+      <a class="mast-wordmark" href="${localLink('/')}" aria-label="${copy.home}"><img src="${assetUrl('assets/wordmark.svg')}" alt="Mirséa" width="317" height="84"></a>
+      <div class="mast-right">${catalogOnly ? commissionLink : trackingLink}
         <details class="language-picker">
           <summary><span class="visually-hidden">${copy.languages} · </span>${shortNames[language]}</summary>
           <nav aria-label="${copy.languages}" class="language-list"></nav>
         </details>
       </div>
     </div>
-    <nav class="mobile-links" id="mobile-links" aria-label="${copy.mobileNav}" hidden>${navLink('/#collection', copy.collection)}${navLink('/#workshop', copy.workshop)}${navLink('/commission.html', copy.commission)}${navLink('/track.html', copy.track)}</nav>`;
+    <nav class="mobile-links" id="mobile-links" aria-label="${copy.mobileNav}" hidden>${navLink('/#collection', copy.collection)}${navLink('/#workshop', copy.workshop)}${commissionLink}${trackingLink}</nav>`;
 
   const picker = header.querySelector('.language-picker');
   const choices = picker.querySelector('.language-list');
@@ -103,8 +118,8 @@ if (header) {
 }
 const footer = document.querySelector('#studio-footer');
 if (footer) {
-  footer.innerHTML = `<div class="studio-foot"><a class="footer-mark" href="${localLink('/')}"><img src="/assets/wordmark.svg" width="317" height="84" alt="Mirséa"></a>
-    <p>${copy.location}</p><nav aria-label="${copy.footer}">${navLink('/commission.html', copy.commission)}${navLink('/track.html', copy.track)}</nav></div>`;
+  footer.innerHTML = `<div class="studio-foot"><a class="footer-mark" href="${localLink('/')}"><img src="${assetUrl('assets/wordmark.svg')}" width="317" height="84" alt="Mirséa"></a>
+    <p>${copy.location}</p><nav aria-label="${copy.footer}">${commissionLink}${trackingLink}</nav></div>`;
 }
 if (language !== 'en') {
   for (const element of document.querySelectorAll('[data-' + language + ']')) {
@@ -118,5 +133,11 @@ if (language !== 'en') {
   }
   for (const anchor of document.querySelectorAll('main a[href^="/"]')) {
     anchor.href = localLink(anchor.getAttribute('href'));
+  }
+}
+
+if (!catalogOnly) {
+  for (const label of document.querySelectorAll('[data-service-en]')) {
+    label.textContent = label.getAttribute('data-service-' + language);
   }
 }

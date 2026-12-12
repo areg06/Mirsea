@@ -6,6 +6,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "build:pages": "node storefront/build-pages.mjs",
     "start": "node storefront/server.mjs",
     "operator": "node storefront/operator.mjs",
     "test": "node --test storefront/test/*.test.mjs"
