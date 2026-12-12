@@ -72,3 +72,8 @@
   .board-tools { gap: 3px; }
   .drag-note { max-width: 40%; }
 }
+@media (max-width: 480px) {
+  .band-board { aspect-ratio: 1.04; grid-template-rows: minmax(0, 1fr) auto; }
+  .board-tools { position: static; grid-column: 1 / -1; background: #ece5d7; padding: 4px 6px; }
+  .rotate-tools button { min-width: 40px; min-height: 40px; }
+}

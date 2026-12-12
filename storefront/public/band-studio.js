@@ -137,6 +137,7 @@ fileInput.addEventListener('change', async () => {
     preview.src = url;
     preview.hidden = remove.hidden = false;
     board.classList.add('comparing');
+    board.scrollIntoView({block: 'nearest'});
     refStatus.textContent = copy.refReady;
   } catch {
     if (request === revision) refStatus.textContent = copy.refError;
