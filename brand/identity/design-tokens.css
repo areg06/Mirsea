@@ -1,0 +1,37 @@
+/* Keep this stylesheet beside fonts/ when copying it to a site. */
+@font-face {
+  font-family: "Spectral";
+  src: url("./fonts/spectral-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/ibm-plex-mono-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --mirsea-ink: #182735;
+  --mirsea-paper: #faf6eb;
+  --mirsea-wax: #b7422d;
+  --mirsea-drawing-blue: #bbd6dc;
+  --mirsea-display: "Spectral", "Noto Serif Georgian", "Noto Serif Armenian", Georgia, serif;
+  --mirsea-body: system-ui, "Noto Sans Georgian", "Noto Sans Armenian", sans-serif;
+  --mirsea-label: "IBM Plex Mono", "Noto Sans Georgian", "Noto Sans Armenian", monospace;
+  --mirsea-page-background: var(--mirsea-paper);
+  --mirsea-text: var(--mirsea-ink);
+  --mirsea-action: var(--mirsea-wax);
+  --mirsea-action-text: var(--mirsea-paper);
+  --mirsea-focus: var(--mirsea-ink);
+  --mirsea-study-background: var(--mirsea-drawing-blue);
+  --mirsea-space-1: .25rem;
+  --mirsea-space-2: .5rem;
+  --mirsea-space-3: 1rem;
+  --mirsea-space-4: 1.5rem;
+  --mirsea-space-5: 2rem;
+  --mirsea-space-6: 3rem;
+  --mirsea-rule: 1px;
+}

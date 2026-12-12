@@ -1,0 +1,5 @@
+name = "backend_developer"
+description = "Own commission requests, quotes, order events and integrations."
+developer_instructions = """
+Use the web brief to define a minimal data contract. Store private reference images with scoped access, distinguish order and inquiry states, and keep the owner notification separate from the source record. Account for retries, duplicate submissions and restricted status lookup. Demonstrate the happy path and recovery after a delivery failure.
+"""

@@ -1,0 +1,38 @@
+# Studio workboard
+
+First planning cycle · 12 December 2026. Team members can work in parallel on research, evidence gathering and prototypes. The founder’s brand review precedes production of customer-facing assets.
+
+| Work item | Accountable role | Handoff and definition of done | State |
+| --- | --- | --- | --- |
+| Understand the market and taste reference | Researcher | Sourced comparison map, local coverage limits, founder-confirmed Ti Amo handle and next interviews → brand manager | Initial desk research delivered |
+| Set the brand direction | Brand manager + designer | Strategy, identity, examples and brand book → founder | First edition ready for review |
+| Build a publishable product record | Editor + maker | One consented band, verified metal, actual finish and image rights → photography, social and frontend | Needs maker input |
+| Approve multilingual terms | Editor + local reviewers | Signed-off Georgian and Armenian terms for metal, sizes, engraving and milestones | Needs native review |
+| Prepare organic launch | SMM specialist + marketing specialist | Book-aligned grid, first three assets, consent and one clear contact path | Playbook ready; shoot pending |
+| Map local and answer-led discovery | Discovery specialist | Query/page map, verified published business facts and a baseline | Playbook ready; place facts pending |
+| Prototype the inquiry path | Frontend + backend developers | After brand review: buyer can send a brief, receive its reference and resume the conversation; owner receives an alert linked to the same saved inquiry even if a delivery retry duplicates the alert | Brief ready |
+| Verify before launch | QA engineer | Test phone and keyboard flows, Georgian and Armenian layouts, recovery from a failed notification and restricted tracking | Acceptance brief ready |
+
+## Handoffs for the first two working weeks
+
+**Days 1–2 · founder + brand manager.** Review the positioning, the master wordmark and two examples in the book. Record “adopt,” “revise” or “test” for each with a reason. Confirm the first audience and operational limits.
+
+**Days 3–5 · researcher + designer + editor.** Ask five prospective buyers about their last actual jewelry decision. Capture one authorized workshop story end-to-end. Gather metal, fit, engraving and delivery facts directly from the maker. Translate only the approved facts.
+
+**Days 6–8 · social + marketing + discovery.** Prepare three real posts and one local-intent page from that same story. Compare versions by qualified conversations with the source recorded. Agree the first test budget with the owner.
+
+**Days 8–10 · developers + QA.** Prototype the commission flow with synthetic orders. Verify it on a small phone with a slow connection. Show the owner how to find an inquiry if a notification fails. Bring evidence to the brand manager before proposing public launch.
+
+## Decision record
+
+| ID | Decision and rationale | Status / owner |
+| --- | --- | --- |
+| D01 | Use Mirséa as the display name; Mirsea where the accent cannot be carried. | Founder-specified |
+| D02 | Treat @tiamo_jewelry as the founder’s selected visual reference. | Founder-confirmed |
+| D03 | Start with custom wedding bands. They give buyers a concrete entry point into a broad making capability. | Proposed / brand manager |
+| D04 | Use the bench-notes identity and real workshop evidence across the website and social grid. | Proposed / designer |
+| D05 | Pilot pickup and confirmed Georgian destinations. Quote price, timing and delivery for each request. | Proposed / operations owner |
+| D06 | Make Georgian and Armenian core working languages, with separate native review before release; test demand for other languages. | Proposed / editor |
+| D07 | Keep a human feasibility review before promising modeled or made pieces. | Proposed / maker |
+
+For each new decision, record its owner, date, supporting source, status, affected files and the next review trigger. The brand manager releases a new book edition when a changed decision affects customer-facing work.

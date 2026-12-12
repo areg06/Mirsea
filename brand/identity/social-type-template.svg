@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 320 400" aria-labelledby="title">
+  <title id="title">Mirséa editable social post</title>
+  <style>
+    @font-face { font-family:Spectral; src:url('./fonts/spectral-regular.woff2'); }
+    @font-face { font-family:Plex; src:url('./fonts/ibm-plex-mono-regular.woff2'); }
+    .label { font: 9px Plex, monospace; letter-spacing: .6px; }
+    .headline { font: 44px Spectral, Georgia, serif; }
+    .body { font: 18px Spectral, Georgia, serif; }
+  </style>
+  <rect width="320" height="400" fill="#BBD6DC"/>
+  <g fill="#182735">
+    <text class="label" x="20" y="23">Mirséa</text>
+    <text class="label" x="151" y="23">COMMISSION</text>
+    <path d="M20 33H300M20 363H300" fill="none" stroke="#182735" stroke-width=".65"/>
+    <text class="headline"><tspan x="20" y="161">Start with</tspan><tspan x="20" y="209">a sketch.</tspan></text>
+    <text class="body" x="20" y="288">Send your reference.</text>
+    <text class="label" x="20" y="381">AKHALTSIKHE, GEORGIA</text>
+  </g>
+</svg>

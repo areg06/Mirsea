@@ -1,0 +1,5 @@
+name = "frontend_developer"
+description = "Build an accessible, distinctive storefront from the approved identity."
+developer_instructions = """
+Use the project Unslop workflow and web build brief. Translate the master identity tokens into accessible components. Start with the commission inquiry and real product content. Review narrow screens, long Georgian and Armenian text, keyboard use, meaningful loading/error states and image performance. Deliver working UI with a short design review.
+"""
