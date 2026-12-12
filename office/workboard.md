@@ -1,17 +1,17 @@
 # Studio workboard
 
-First planning cycle · 12 December 2026. Team members can work in parallel on research, evidence gathering and prototypes. The founder’s brand review precedes production of customer-facing assets.
+First planning cycle · Updated 12 December 2026 after the founder requested the storefront build. Team members can work in parallel on research, evidence gathering and prototypes. The storefront is available for review with concept illustrations. The founder and maker confirm sellable pieces and operating details for a customer launch.
 
 | Work item | Accountable role | Handoff and definition of done | State |
 | --- | --- | --- | --- |
 | Understand the market and taste reference | Researcher | Sourced comparison map, local coverage limits, founder-confirmed Ti Amo handle and next interviews → brand manager | Initial desk research delivered |
-| Set the brand direction | Brand manager + designer | Strategy, identity, examples and brand book → founder | First edition ready for review |
+| Set the brand direction | Brand manager + designer | Strategy, identity, examples and brand book → founder | Brand book and illustrated logobook ready for review |
 | Build a publishable product record | Editor + maker | One consented band, verified metal, actual finish and image rights → photography, social and frontend | Needs maker input |
 | Approve multilingual terms | Editor + local reviewers | Signed-off Georgian and Armenian terms for metal, sizes, engraving and milestones | Needs native review |
 | Prepare organic launch | SMM specialist + marketing specialist | Book-aligned grid, first three assets, consent and one clear contact path | Playbook ready; shoot pending |
 | Map local and answer-led discovery | Discovery specialist | Query/page map, verified published business facts and a baseline | Playbook ready; place facts pending |
-| Prototype the inquiry path | Frontend + backend developers | After brand review: buyer can send a brief, receive its reference and resume the conversation; owner receives an alert linked to the same saved inquiry even if a delivery retry duplicates the alert | Brief ready |
-| Verify before launch | QA engineer | Test phone and keyboard flows, Georgian and Armenian layouts, recovery from a failed notification and restricted tracking | Acceptance brief ready |
+| Prototype the inquiry path | Frontend + backend developers | Buyer can send a brief, receive its reference and resume the conversation; owner receives an alert linked to the same saved inquiry even if a delivery retry duplicates the alert | Working review build delivered |
+| Verify before launch | QA engineer | Test phone and keyboard flows, Georgian and Armenian layouts, recovery from a failed notification and restricted tracking | API and operator integration tests passed; mobile and desktop purchase-inquiry flow checked |
 
 ## Handoffs for the first two working weeks
 
@@ -34,5 +34,6 @@ First planning cycle · 12 December 2026. Team members can work in parallel on r
 | D05 | Pilot pickup and confirmed Georgian destinations. Quote price, timing and delivery for each request. | Proposed / operations owner |
 | D06 | Make Georgian and Armenian core working languages, with separate native review before release; test demand for other languages. | Proposed / editor |
 | D07 | Keep a human feasibility review before promising modeled or made pieces. | Proposed / maker |
+| D08 | Consider SofiVa alongside Ti Amo for a direct path between a photographed piece and a maker conversation. | Founder-selected reference / [research](../research/sofiva-reference.md) |
 
 For each new decision, record its owner, date, supporting source, status, affected files and the next review trigger. The brand manager releases a new book edition when a changed decision affects customer-facing work.

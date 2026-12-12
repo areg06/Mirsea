@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#faf6eb">
+  <title>Track a request · Mirséa</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/forms.css">
+  <script type="module" src="/studio.js"></script>
+  <script type="module" src="/forms.js"></script>
+</head>
+<body>
+  <header id="studio-header"></header>
+  <main class="request-shell track-shell" id="main">
+    <div class="request-intro">
+      <h1 data-t="trackTitle">Track a request</h1>
+      <p class="request-lead" data-t="trackLead">Follow your piece from the first inquiry through its latest workshop update.</p>
+      <div class="request-note">
+        <h2 data-t="whereTitle">Where to find your code</h2>
+        <p data-t="whereCopy">Use the private tracking code on your inquiry receipt. It appears below the reference number after you submit your request.</p>
+      </div>
+    </div>
+    <div class="request-sheet">
+      <noscript><p>Enable JavaScript to check your request. Հայտի ընթացքը ստուգելու համար միացրեք JavaScript-ը։</p></noscript>
+      <form id="track-form" action="/api/track" method="post">
+        <fieldset>
+          <legend data-t="lookupTitle">Workshop updates</legend>
+          <label class="request-field"><span data-t="trackingCode">Private tracking code</span><input id="tracking-code" name="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" required></label>
+        </fieldset>
+        <p id="track-error" class="request-error" role="alert" hidden></p>
+        <div class="request-submit"><button type="submit" class="request-primary" id="track-submit" data-t="checkStatus" disabled>Check progress</button></div>
+      </form>
+      <section id="track-result" class="request-result track-result" hidden aria-labelledby="track-result-title">
+        <span id="track-reference" class="request-track-ref"></span>
+        <h2 id="track-result-title" tabindex="-1"></h2>
+        <p id="updated-at" class="request-hint"></p>
+        <h3 data-t="history">Workshop history</h3>
+        <ol id="tracking-history" class="request-history"></ol>
+        <a id="carrier-link" class="request-text-button" hidden rel="noopener noreferrer" target="_blank" data-t="carrier">Track with carrier</a>
+      </section>
+    </div>
+  </main>
+  <footer id="studio-footer"></footer>
+</body>
+</html>

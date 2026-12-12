@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Start a custom jewellery inquiry with Mirséa. Describe a piece, share an optional reference and choose how to receive a reply.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#faf6eb">
+  <title>Commission a piece · Mirséa</title>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/forms.css">
+  <script type="module" src="/studio.js"></script>
+  <script type="module" src="/forms.js"></script>
+</head>
+<body>
+  <header id="studio-header"></header>
+  <main class="request-shell" id="main">
+    <div class="request-intro">
+      <h1 data-t="commissionTitle">Commission a piece</h1>
+      <p class="request-lead" data-t="commissionLead">A ring, an engraving, an idea on paper. Tell us what you have in mind.</p>
+      <figure class="request-study"><img src="/assets/bench-study.webp" width="800" height="460" alt="" decoding="async"><figcaption data-t="designStudy">Design study · Wax and metal</figcaption></figure>
+      <div class="request-note">
+        <h2 data-t="afterTitle">After you send your brief</h2>
+        <p data-t="afterCopy">You’ll receive a private tracking code. The workshop reviews your idea and uses your chosen contact to discuss the design and quote.</p>
+      </div>
+    </div>
+    <div class="request-sheet">
+      <noscript><p>Enable JavaScript to submit an inquiry. Հարցումն ուղարկելու համար միացրեք JavaScript-ը։</p></noscript>
+      <form id="commission-form" action="/api/inquiries" method="post" enctype="multipart/form-data">
+        <fieldset>
+          <legend data-t="projectTitle">Your piece</legend>
+          <label class="request-field" for="description"><span data-t="descriptionLabel">What would you like to make?</span>
+            <textarea id="description" name="description" rows="4" maxlength="2000" required aria-describedby="description-hint"></textarea>
+          </label>
+          <p class="request-hint" id="description-hint" data-t="descriptionHint">A few words about the shape, finish or occasion are enough to begin.</p>
+          <div class="request-pair">
+            <label class="request-field"><span data-t="pieceLabel">Piece or study (optional)</span><input name="piece" maxlength="120" id="piece" list="pieces" data-placeholder="pieceExample" placeholder="e.g. Wedding band"></label>
+            <datalist id="pieces"></datalist>
+            <label class="request-field"><span data-t="materialLabel">Metal preference (optional)</span>
+              <select name="material"><option value="" data-t="undecided">Undecided</option><option value="Gold" data-t="gold">Gold</option><option value="Silver" data-t="silver">Silver</option></select>
+            </label>
+          </div>
+          <div class="request-upload">
+            <label class="request-file-label" for="reference" data-t="referenceLabel">Reference image (optional)</label>
+            <input id="reference" name="reference" type="file" accept="image/jpeg,image/png" aria-describedby="reference-help">
+            <p class="request-hint" id="reference-help" data-t="referenceHint">JPEG or PNG, up to 5 MiB. A photo or sketch you have permission to share.</p>
+            <button type="button" id="remove-file" class="request-text-button" hidden data-t="remove">Remove image</button>
+          </div>
+          <details class="request-extras">
+            <summary data-t="extraTitle">Sizing, engraving, timing and budget</summary>
+            <div class="request-extra-body">
+              <label class="request-field"><span data-t="sizeLabel">Size or sizing question</span><input name="size" maxlength="80" data-placeholder="sizeExample" placeholder="e.g. I need help with ring sizing"></label>
+              <label class="request-field"><span data-t="engravingLabel">Engraving text</span><input name="engraving" maxlength="250" dir="auto"></label>
+              <div class="request-pair">
+                <label class="request-field"><span data-t="targetLabel">Preferred date</span><input type="date" name="targetDate"></label>
+                <label class="request-field"><span data-t="budgetLabel">Budget with currency</span><input name="budget" maxlength="100" data-placeholder="budgetExample" placeholder="e.g. 500 GEL"></label>
+              </div>
+            </div>
+          </details>
+        </fieldset>
+        <fieldset>
+          <legend data-t="replyTitle">Your reply details</legend>
+          <label class="request-field"><span data-t="nameLabel">Name (optional)</span><input name="name" autocomplete="name" maxlength="120"></label>
+          <div class="request-pair">
+            <label class="request-field"><span data-t="channelLabel">How should we reply?</span>
+              <select id="reply-channel" name="replyChannel"><option value="email" data-t="email">Email</option><option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option></select>
+            </label>
+            <label class="request-field"><span id="contact-label">Email address</span><input id="contact" name="contact" type="email" autocomplete="email" maxlength="254" required></label>
+          </div>
+        </fieldset>
+        <p id="commission-error" class="request-error" role="alert" hidden></p>
+        <div class="request-submit"><button class="request-primary" id="send-inquiry" type="submit" data-t="submit" disabled>Send inquiry</button></div>
+      </form>
+      <section id="receipt" class="request-result" hidden aria-labelledby="receipt-title">
+        <h2 id="receipt-title" tabindex="-1" data-t="receiptTitle">Inquiry received</h2>
+        <p id="receipt-next"></p>
+        <dl class="request-receipt"><dt data-t="reference">Reference</dt><dd id="receipt-ref"></dd><dt data-t="trackingCode">Private tracking code</dt><dd id="receipt-code" tabindex="0"></dd></dl>
+        <p data-t="keepCode">Save this code. Anyone with the code can view the progress of this request.</p>
+        <div class="request-actions"><a class="request-primary" id="open-tracking" href="/track.html" data-t="viewStatus">View progress</a><button type="button" class="request-text-button" id="copy-code" data-t="copy">Copy code</button></div>
+        <p id="copy-feedback" class="request-hint" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <footer id="studio-footer"></footer>
+</body>
+</html>

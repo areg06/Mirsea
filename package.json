@@ -1,0 +1,16 @@
+{
+  "name": "mirsea-storefront",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node storefront/server.mjs",
+    "operator": "node storefront/operator.mjs",
+    "test": "node --test storefront/test/*.test.mjs"
+  },
+  "dependencies": {
+    "sharp": "0.35.6"
+  }
+}

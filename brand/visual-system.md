@@ -6,6 +6,8 @@ A customer may arrive with a photograph, a pencil line or a few words. The works
 
 ## Signature
 
+The illustrated logobook gives print-size proofs, clear-space diagrams, co-branding examples and four-language layouts. It also shows the signature on a box, enclosure, avatar and browser tab. [Logobook PDF](Mirsea-Logobook.pdf) · [Editable source](logobook.html) · [Production signatures](identity/signatures/)
+
 Write **Mirséa**, with the acute accent, in running text. The custom wordmark has wide shoulders on the capital M, ink-like terminals, and a cut diagonal on the é. The compact M lifts that same diagonal above its right shoulder. Use the standalone mark for the profile picture, a small sticker or a single-color stamp. Give the complete wordmark the first prominent appearance on a site or printed piece.
 
 | Asset | Composition | Working minimum |

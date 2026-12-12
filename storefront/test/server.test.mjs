@@ -1,0 +1,270 @@
+import assert from 'node:assert/strict';
+import { execFile, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
+import { createInterface } from 'node:readline';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { openStore } from '../store.mjs';
+import { processNextNotification } from '../telegram.mjs';
+
+const command = promisify(execFile);
+const appDir = fileURLToPath(new URL('../', import.meta.url));
+const publicDir = join(appDir, 'public');
+// A 1×1 PNG with a synthetic private note in a metadata chunk.
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAInRFWHREZXNjcmlwdGlvbgBzeW50aGV0aWMtcHJpdmF0ZS1ub3RlVQnDKwAAAAxJREFUeJxjkJBVBwAArQBdzKAu+AAAAABJRU5ErkJggg==', 'base64');
+const inquiry = {
+  name: 'Test Shopper',
+  description: 'Two engraved bands for a September ceremony.',
+  replyChannel: 'email',
+  contact: 'customer@example.test',
+  engraving: 'Սեր'
+};
+
+async function launch(env) {
+  const child = spawn(process.execPath, [join(appDir, 'server.mjs')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let diagnostics = '';
+  child.stderr.on('data', data => { diagnostics += data.toString(); });
+  const lines = createInterface({ input: child.stdout });
+  const closed = once(child, 'close');
+  const timer = setTimeout(() => child.kill('SIGTERM'), 10_000);
+  try {
+    for await (const line of lines) {
+      const address = /^Listening on (http:\/\/127\.0\.0\.1:\d+)\/?$/.exec(line);
+      if (address) return { origin: address[1], stop: async () => { child.kill('SIGTERM'); await closed; } };
+    }
+    throw new Error('Storefront did not start: ' + diagnostics);
+  } finally {
+    clearTimeout(timer);
+    lines.close();
+  }
+}
+
+async function workshop(t, settings = {}) {
+  const dataDir = await mkdtemp(join(tmpdir(), 'mirsea-test-'));
+  const env = { PATH: process.env.PATH, PORT: '0', HOST: '127.0.0.1', MIRSEA_DATA_DIR: dataDir, ...settings };
+  let server;
+  t.after(async () => {
+    await server?.stop();
+    await rm(dataDir, { recursive: true, force: true });
+  });
+  server = await launch(env);
+  return {
+    dataDir,
+    async restart() { await server.stop(); server = await launch(env); },
+    request(path, options) { return fetch(server.origin + path, options); },
+    operator(...args) { return command(process.execPath, [join(appDir, 'operator.mjs'), ...args], { env }); }
+  };
+}
+
+function submit(app, body = inquiry, key = randomUUID()) {
+  const headers = { 'Idempotency-Key': key };
+  if (!(body instanceof FormData)) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(body);
+  }
+  return app.request('/api/inquiries', { method: 'POST', headers, body });
+}
+
+function track(app, code) {
+  return app.request('/api/track', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code })
+  });
+}
+
+function attach(contents, type, filename) {
+  const form = new FormData();
+  for (const [name, value] of Object.entries(inquiry)) form.append(name, value);
+  form.append('reference', new Blob([contents], { type }), filename);
+  return form;
+}
+
+test('a concurrent submission and a retry after restart recover the same inquiry', async t => {
+  const app = await workshop(t);
+  const key = randomUUID();
+  const responses = await Promise.all([submit(app, inquiry, key), submit(app, inquiry, key)]);
+  assert.deepEqual(responses.map(response => response.status).sort(), [200, 201]);
+  const [first, second] = await Promise.all(responses.map(response => response.json()));
+  assert.deepEqual(first, second);
+  assert.ok(first.reference);
+  assert.ok(first.trackingCode);
+  assert.notEqual(first.reference, first.trackingCode);
+  assert.equal(first.status, 'received');
+  const otherContent = await submit(app, { ...inquiry, description: 'Different request' }, key);
+  assert.equal(otherContent.status, 409);
+  await app.restart();
+  const replay = await submit(app, inquiry, key);
+  assert.equal(replay.status, 200);
+  assert.deepEqual(await replay.json(), first);
+  const lookup = await track(app, first.trackingCode);
+  assert.equal(lookup.status, 200);
+  assert.equal((await lookup.json()).reference, first.reference);
+});
+
+test('a failed Telegram notification stays available for retry without disclosing the customer brief', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'mirsea-notification-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const store = openStore(dir);
+  try {
+    const { receipt } = store.receive(randomUUID(), inquiry);
+    const calls = [];
+    const telegram = { token: 'synthetic-token', chatId: 'synthetic-chat' };
+    const send = async (_url, options) => {
+      calls.push(JSON.parse(options.body));
+      if (calls.length === 1) return Response.json({ ok: false }, { status: 503 });
+      return Response.json({ ok: true, result: { message_id: 17 } });
+    };
+    const now = Date.now();
+    assert.equal(await processNextNotification(store, telegram, send, now), true);
+    assert.equal(await processNextNotification(store, telegram, send, now), false);
+    const later = now + 24 * 60 * 60 * 1000;
+    assert.equal(await processNextNotification(store, telegram, send, later), true);
+    assert.equal(await processNextNotification(store, telegram, send, later), false);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(calls[0], calls[1]);
+    assert.equal(calls[0].chat_id, telegram.chatId);
+    assert.ok(calls[0].text.includes(receipt.reference));
+    for (const secret of [inquiry.name, inquiry.contact, inquiry.engraving, inquiry.description, receipt.trackingCode]) {
+      assert.equal(calls[0].text.includes(secret), false);
+    }
+  } finally {
+    store.close();
+  }
+});
+
+test('operator quotes and milestones drive a limited, private customer status', async t => {
+  const app = await workshop(t);
+  const receipt = await (await submit(app)).json();
+  const unknown = await track(app, randomUUID());
+  assert.equal(unknown.status, 404);
+  assert.equal((await track(app, receipt.reference)).status, 404);
+  const recovered = (await app.operator('recover', receipt.reference)).stdout.trim();
+  assert.equal(recovered, receipt.trackingCode);
+  assert.equal((await (await track(app, recovered)).json()).reference, receipt.reference);
+  await assert.rejects(app.operator('recover', 'M-UNKNOWN'));
+  assert.equal((await app.operator('list')).stdout.includes(recovered), false);
+  assert.equal((await app.operator('show', receipt.reference)).stdout.includes(recovered), false);
+  await assert.rejects(app.operator('set', receipt.reference, 'delivered'));
+  await app.operator('quote', receipt.reference, '250', 'GEL');
+  const privateRecord = JSON.parse((await app.operator('show', receipt.reference)).stdout);
+  assert.equal(privateRecord.details.engraving, inquiry.engraving);
+  assert.equal(privateRecord.quote_amount, '250');
+  assert.equal(privateRecord.quote_currency, 'GEL');
+  for (const status of ['confirmed', 'in_progress', 'ready', 'collected']) {
+    await app.operator('set', receipt.reference, status);
+  }
+  const response = await track(app, receipt.trackingCode);
+  assert.equal(response.status, 200);
+  const order = await response.json();
+  assert.equal(order.reference, receipt.reference);
+  assert.equal(order.status, 'collected');
+  assert.ok(Date.parse(order.updatedAt));
+  assert.deepEqual(order.history.map(row => row.status), ['received', 'quoted', 'confirmed', 'in_progress', 'ready', 'collected']);
+  for (const entry of order.history) assert.ok(Date.parse(entry.at));
+  for (const secret of [inquiry.contact, inquiry.name, inquiry.description, inquiry.engraving, receipt.trackingCode]) {
+    assert.equal(JSON.stringify(order).includes(secret), false);
+  }
+  await assert.rejects(app.operator('set', receipt.reference, 'in_progress'));
+  const second = await (await submit(app, { ...inquiry, contact: 'second@example.test' })).json();
+  const other = await (await track(app, second.trackingCode)).json();
+  assert.notEqual(second.trackingCode, receipt.trackingCode);
+  assert.equal(other.reference, second.reference);
+  assert.equal(other.status, 'received');
+  await app.operator('quote', second.reference, '100', 'GEL');
+  for (const state of ['confirmed', 'in_progress', 'ready']) await app.operator('set', second.reference, state);
+  const carrierUrl = 'https://carrier.example.test/parcel/Q17';
+  await app.operator('set', second.reference, 'dispatched', carrierUrl);
+  await app.operator('set', second.reference, 'delivered');
+  const parcel = await (await track(app, second.trackingCode)).json();
+  assert.equal(parcel.status, 'delivered');
+  assert.equal(parcel.carrierUrl, carrierUrl);
+});
+
+test('multipart submissions accept private image references and reject invalid files', async t => {
+  const app = await workshop(t);
+  const key = randomUUID();
+  const first = await submit(app, attach(png, 'image/png', 'drawing.png'), key);
+  assert.equal(first.status, 201);
+  const receipt = await first.json();
+  const privatePhoto = join(app.dataDir, 'owner-reference.png');
+  await app.operator('photo', receipt.reference, privatePhoto);
+  const saved = await readFile(privatePhoto);
+  assert.ok(saved.length);
+  assert.equal(saved.includes('synthetic-private-note'), false);
+  const replay = await submit(app, attach(png, 'image/png', 'drawing.png'), key);
+  assert.equal(replay.status, 200);
+  assert.deepEqual(await replay.json(), receipt);
+  const changedPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOYlmIEAALAAS35X7yQAAAAAElFTkSuQmCC', 'base64');
+  const conflict = await submit(app, attach(changedPng, 'image/png', 'drawing.png'), key);
+  assert.equal(conflict.status, 409);
+  for (const file of [
+    attach('Plain text inside a file', 'image/png', 'drawing.png'),
+    attach('A text reference', 'text/plain', 'brief.txt'),
+    attach(Buffer.alloc(5 * 1024 * 1024 + 1), 'image/png', 'large.png')
+  ]) {
+    const response = await submit(app, file);
+    assert.ok(response.status >= 400 && response.status < 500);
+    assert.ok((await response.json()).error);
+  }
+  const state = await (await track(app, receipt.trackingCode)).json();
+  assert.equal(JSON.stringify(state).includes('drawing.png'), false);
+});
+
+test('static storefront is available and private records, source and invalid requests stay out of public responses', async t => {
+  const app = await workshop(t);
+  const home = await app.request('/');
+  assert.equal(home.status, 200);
+  assert.match(home.headers.get('content-type'), /text\/html/);
+  const assets = await readdir(publicDir, { recursive: true, withFileTypes: true });
+  for (const [suffix, mime] of [['.svg', 'image/svg+xml'], ['.webp', 'image/webp']]) {
+    const asset = assets.find(file => file.isFile() && file.name.endsWith(suffix));
+    if (!asset) continue;
+    const path = '/' + relative(publicDir, join(asset.parentPath, asset.name));
+    const response = await app.request(path, { method: 'HEAD' });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type').split(';')[0], mime);
+    assert.equal(await response.text(), '');
+  }
+  for (const path of ['/server.mjs', '/operator.mjs', '/.git/config', '/uploads/drawing.png']) {
+    const response = await app.request(path);
+    assert.ok([403, 404].includes(response.status));
+    const text = await response.text();
+    assert.equal(text.includes(appDir), false);
+  }
+  for (const body of [{}, { ...inquiry, contact: 'invalid email' }, { ...inquiry, replyChannel: 'fax' }]) {
+    const response = await submit(app, body);
+    assert.ok(response.status >= 400 && response.status < 500);
+    assert.ok((await response.json()).error);
+  }
+});
+
+test('shared study links expose localized metadata and use the studio’s configured origin', async t => {
+  const origin = 'https://studio.example';
+  const app = await workshop(t, { PUBLIC_ORIGIN: origin });
+  const headers = { 'x-forwarded-host': 'proxy.example' };
+  const result = await app.request('/piece.html?id=soft-edge&lang=hy&utm_source=example', {headers});
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.get('content-language'), 'hy');
+  const page = await result.text();
+  assert.match(page, /<title>Մեղմ եզր · Mirséa<\/title>/);
+  assert.match(page, /<meta name="description" content="Ատլասե մակերես/);
+  assert.ok(page.includes('property="og:image" content="' + origin + '/assets/soft-edge.webp"'));
+  assert.ok(page.includes('property="og:url" content="' + origin + '/piece.html?id=soft-edge&amp;lang=hy"'));
+  assert.doesNotMatch(page, /utm_source|proxy\.example/);
+  assert.match((await app.request('/assets/soft-edge.webp')).headers.get('content-type'), /image\/webp/);
+  const english = await (await app.request('/piece.html?id=fold-pendant')).text();
+  assert.match(english, /property="og:title" content="Fold Pendant · Mirséa"/);
+  const home = await (await app.request('/?lang=hy')).text();
+  assert.match(home, /property="og:title" content="Mirséa · Պատվերով զարդեր Ախալցխայում"/);
+  assert.ok(home.includes('property="og:image" content="' + origin + '/assets/hero.webp"'));
+  const unavailable = await app.request('/piece.html?id=unknown-study&lang=hy');
+  assert.equal(unavailable.status, 404);
+  assert.match(await unavailable.text(), /href="\/\?lang=hy#collection"/);
+  const head = await app.request('/piece.html?id=soft-edge&lang=hy', { method: 'HEAD' });
+  assert.equal(head.headers.get('content-length'), String(Buffer.byteLength(page)));
+  assert.equal(await head.text(), '');
+});
