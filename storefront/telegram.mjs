@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-export async function processNextNotification(store, {token, chatId}, fetchImpl = fetch, now = Date.now()) {
+export async function processNextNotification(store, {token, chatId, workshopEnabled, publicOrigin}, fetchImpl = fetch, now = Date.now()) {
   if (!token || !chatId) return false;
   const lease = randomUUID();
   const row = store.db.prepare(`UPDATE notification_queue
@@ -11,9 +11,13 @@ export async function processNextNotification(store, {token, chatId}, fetchImpl 
   if (!row) return false;
   let delay = Math.min(3600000, 10000 * 2 ** Math.min(row.attempts - 1, 9));
   try {
+    let text = 'New Mirséa inquiry · ' + row.reference;
+    if (workshopEnabled && publicOrigin) {
+      text += '\n' + new URL('/workshop/#' + encodeURIComponent(row.reference), publicOrigin).href;
+    }
     const response = await fetchImpl('https://api.telegram.org/bot' + token + '/sendMessage', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text: 'New Mirséa inquiry · ' + row.reference }),
+      body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
       signal: AbortSignal.timeout(12000)
     });
     const body = await response.json();

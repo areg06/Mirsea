@@ -6,7 +6,8 @@ import { publicRoot, dataDirectory } from './paths.mjs';
 import { openStore, RequestError } from './store.mjs';
 import { readInquiry, readBody, jsonObject } from './input.mjs';
 import { processNextNotification } from './telegram.mjs';
-import { serveSharePage } from './share.mjs';
+import { publicOrigin, serveSharePage } from './share.mjs';
+import { protectWorkshopResponse, serveWorkshop, workshopEnabled } from './workshop.mjs';
 
 process.umask(0o077);
 const store = openStore(dataDirectory);
@@ -23,7 +24,7 @@ const cleanup = setInterval(() => {
   const now = Date.now();
   for (const [key, count] of counters) if (count.until <= now) counters.delete(key);
 }, limitWindow).unref();
-function rateLimit(req, path) {
+function rateLimit(req, path, maximum) {
   const key = req.socket.remoteAddress + path;
   const now = Date.now();
   let state = counters.get(key);
@@ -32,7 +33,7 @@ function rateLimit(req, path) {
     state = { count: 0, until: now + limitWindow };
     counters.set(key, state);
   }
-  if (++state.count > (path === '/api/track' ? 90 : 15)) throw new RequestError(429, 'Please try again in a minute.');
+  if (++state.count > maximum) throw new RequestError(429, 'Please try again in a minute.');
 }
 
 function json(res, status, value) {
@@ -54,7 +55,7 @@ async function serveFile(req, res, pathname) {
   } catch { throw unknown(); }
   const type = media[extname(actual).toLowerCase()];
   if (!info.isFile() || !type) throw unknown();
-  res.writeHead(200, { 'content-type': type, 'content-length': info.size, 'cache-control': 'no-cache' });
+  res.writeHead(200, { 'content-type': type, 'content-length': info.size, 'cache-control': res.getHeader('cache-control') || 'no-cache' });
   if (req.method === 'HEAD') return res.end();
   const stream = createReadStream(actual);
   stream.on('error', () => res.destroy());
@@ -62,7 +63,7 @@ async function serveFile(req, res, pathname) {
   stream.pipe(res);
 }
 
-const telegram = { token: process.env.TELEGRAM_BOT_TOKEN, chatId: process.env.TELEGRAM_CHAT_ID };
+const telegram = { token: process.env.TELEGRAM_BOT_TOKEN, chatId: process.env.TELEGRAM_CHAT_ID, workshopEnabled, publicOrigin };
 let delivering;
 let closing = false;
 function sendPending() {
@@ -82,6 +83,14 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
     if (!req.url?.startsWith('/') || req.url.startsWith('//')) throw unknown();
     const url = new URL(req.url, 'http://localhost');
     const { pathname } = url;
+    if (pathname === '/workshop' || pathname.startsWith('/workshop/') || pathname.startsWith('/api/workshop/')) {
+      protectWorkshopResponse(res);
+      if (pathname.startsWith('/api/workshop/')) return await serveWorkshop(req, res, url, {store, publicOrigin, rateLimit, json});
+      if (pathname === '/workshop') {
+        res.writeHead(308, {location: '/workshop/'});
+        return res.end();
+      }
+    }
     if (!pathname.startsWith('/api/')) {
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         res.setHeader('allow', 'GET, HEAD');
@@ -96,7 +105,7 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
       throw new RequestError(405, 'Use POST.');
     }
     if (req.headers['sec-fetch-site'] === 'cross-site') throw new RequestError(403, 'Submit from the storefront.');
-    rateLimit(req, pathname);
+    rateLimit(req, pathname, pathname === '/api/track' ? 90 : 15);
     if (pathname === '/api/track') {
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) throw new RequestError(415, 'Use JSON.');
       const { code } = jsonObject(await readBody(req, 1024));

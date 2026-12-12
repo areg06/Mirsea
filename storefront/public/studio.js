@@ -1,63 +1,122 @@
-const url = new URL(window.location.href);
-export const hy = url.searchParams.get('lang') === 'hy';
-export const language = hy ? 'hy' : 'en';
-export function localLink(path) {
-  const target = new URL(path, window.location.href);
-  if (hy) target.searchParams.set('lang', 'hy');
+import { normalizeLanguage, supportedLanguages } from './locales.js';
+
+const currentUrl = new URL(window.location.href);
+export const language = normalizeLanguage(currentUrl.searchParams.get('lang'));
+export const hy = language === 'hy';
+
+export function localLink(path, targetLanguage = language) {
+  const target = new URL(path, currentUrl);
+  if (targetLanguage === 'en') target.searchParams.delete('lang');
+  else target.searchParams.set('lang', targetLanguage);
   return target.pathname + target.search + target.hash;
 }
+
+const labels = {
+  en: {
+    collection: 'Collection', workshop: 'Workshop', track: 'Track a request',
+    commission: 'Commission a piece', location: 'Akhaltsikhe, Georgia',
+    skip: 'Skip to content', menu: 'Menu', mainNav: 'Main', mobileNav: 'Mobile navigation',
+    footer: 'Footer', home: 'Mirséa home', languages: 'Choose language'
+  },
+  hy: {
+    collection: 'Հավաքածու', workshop: 'Արհեստանոց', track: 'Հետևել հայտին',
+    commission: 'Պատվիրել զարդ', location: 'Ախալցխա, Վրաստան',
+    skip: 'Անցնել բովանդակությանը', menu: 'Ցանկ', mainNav: 'Հիմնական', mobileNav: 'Բջջային ցանկ',
+    footer: 'Էջատակի հղումներ', home: 'Mirséa · գլխավոր էջ', languages: 'Ընտրել լեզուն'
+  },
+  ka: {
+    collection: 'კოლექცია', workshop: 'სახელოსნო', track: 'განაცხადის სტატუსი',
+    commission: 'შეუკვეთეთ სამკაული', location: 'ახალციხე, საქართველო',
+    skip: 'მთავარ შინაარსზე გადასვლა', menu: 'მენიუ', mainNav: 'მთავარი ნავიგაცია', mobileNav: 'მობილური ნავიგაცია',
+    footer: 'ქვედა ნავიგაცია', home: 'Mirséa · მთავარი გვერდი', languages: 'აირჩიეთ ენა'
+  }
+};
+const copy = labels[language];
+const languageNames = { en: 'English', hy: 'Հայերեն', ka: 'ქართული' };
+const shortNames = { en: 'EN', hy: 'ՀԱՅ', ka: 'ქარ' };
 document.documentElement.lang = language;
-const collection = hy ? 'Հավաքածու' : 'Collection';
-const workshop = hy ? 'Արհեստանոց' : 'Workshop';
-const track = hy ? 'Հետևել հայտին' : 'Track a request';
-const commission = hy ? 'Պատվիրել զարդ' : 'Commission a piece';
-const alternate = new URL(url);
-if (hy) alternate.searchParams.delete('lang');
-else alternate.searchParams.set('lang', 'hy');
-function navLink(href, text) {
-  return '<a href="' + localLink(href) + '">' + text + '</a>';
+
+function navLink(path, label) {
+  return '<a href="' + localLink(path) + '">' + label + '</a>';
 }
+
 const header = document.querySelector('#studio-header');
 if (header) {
   header.innerHTML = `
-    <a class="skip-link" href="#main-content-target">${hy ? 'Անցնել բովանդակությանը' : 'Skip to content'}</a>
+    <a class="skip-link" href="#main">${copy.skip}</a>
     <div class="masthead">
-      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-links"><span class="menu-strokes" aria-hidden="true"></span>${hy?'Ցանկ':'Menu'}</button>
-      <nav class="mast-left" aria-label="${hy?'Հիմնական':'Main'}">${navLink('/#collection',collection)}${navLink('/#workshop',workshop)}</nav>
-      <a class="mast-wordmark" href="${localLink('/')}" aria-label="${hy?'Mirséa · գլխավոր էջ':'Mirséa home'}"><img src="/assets/wordmark.svg" alt="Mirséa" width="317" height="84"></a>
-      <div class="mast-right">${navLink('/track.html',track)}<a class="switch-lang" hreflang="${hy?'en':'hy'}" lang="${hy?'en':'hy'}" href="/" aria-label="${hy?'Read in English':'Կարդալ հայերեն'}">${hy?'EN':'ՀԱՅ'}</a></div>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-links"><span class="menu-strokes" aria-hidden="true"></span>${copy.menu}</button>
+      <nav class="mast-left" aria-label="${copy.mainNav}">${navLink('/#collection', copy.collection)}${navLink('/#workshop', copy.workshop)}</nav>
+      <a class="mast-wordmark" href="${localLink('/')}" aria-label="${copy.home}"><img src="/assets/wordmark.svg" alt="Mirséa" width="317" height="84"></a>
+      <div class="mast-right">${navLink('/track.html', copy.track)}
+        <details class="language-picker">
+          <summary><span class="visually-hidden">${copy.languages} · </span>${shortNames[language]}</summary>
+          <nav aria-label="${copy.languages}" class="language-list"></nav>
+        </details>
+      </div>
     </div>
-    <nav class="mobile-links" id="mobile-links" aria-label="${hy?'Բջջային ցանկ':'Mobile navigation'}" hidden>${navLink('/#collection',collection)}${navLink('/#workshop',workshop)}${navLink('/commission.html',commission)}${navLink('/track.html',track)}</nav>`;
-  // A receipt can put private information in the fragment; never interpolate it into HTML.
-  header.querySelector('.switch-lang').href = alternate.pathname + alternate.search + alternate.hash;
+    <nav class="mobile-links" id="mobile-links" aria-label="${copy.mobileNav}" hidden>${navLink('/#collection', copy.collection)}${navLink('/#workshop', copy.workshop)}${navLink('/commission.html', copy.commission)}${navLink('/track.html', copy.track)}</nav>`;
+
+  const picker = header.querySelector('.language-picker');
+  const choices = picker.querySelector('.language-list');
+  for (const code of supportedLanguages) {
+    const option = document.createElement('a');
+    option.className = 'language-option';
+    option.hreflang = option.lang = code;
+    option.href = localLink(currentUrl, code);
+    option.textContent = languageNames[code];
+    if (code === language) option.setAttribute('aria-current', 'page');
+    choices.append(option);
+  }
+
   const main = document.querySelector('main');
   if (main) {
-    if (!main.id) main.id='main-content-target';
+    if (!main.id) main.id = 'main';
     header.querySelector('.skip-link').href = '#' + main.id;
   }
-  const button = header.querySelector('.menu-button');
+  const menuButton = header.querySelector('.menu-button');
   const menu = header.querySelector('#mobile-links');
   function showMenu(open) {
-    button.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-expanded', String(open));
     menu.hidden = !open;
+    if (open) picker.open = false;
   }
-  button.addEventListener('click', () => showMenu(menu.hidden));
+  menuButton.addEventListener('click', () => showMenu(menu.hidden));
   menu.addEventListener('click', () => showMenu(false));
+  picker.addEventListener('toggle', () => {
+    if (picker.open) showMenu(false);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !menu.hidden) { showMenu(false); button.focus(); }
+    if (event.key !== 'Escape') return;
+    if (picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    } else if (!menu.hidden) {
+      showMenu(false);
+      menuButton.focus();
+    }
   });
   matchMedia('(min-width: 761px)').addEventListener('change', () => showMenu(false));
 }
 const footer = document.querySelector('#studio-footer');
 if (footer) {
   footer.innerHTML = `<div class="studio-foot"><a class="footer-mark" href="${localLink('/')}"><img src="/assets/wordmark.svg" width="317" height="84" alt="Mirséa"></a>
-    <p>${hy?'Ախալցխա, Վրաստան':'Akhaltsikhe, Georgia'}</p>
-    <nav aria-label="${hy?'Էջատակի հղումներ':'Footer'}">${navLink('/commission.html',commission)}${navLink('/track.html',track)}</nav></div>`;
+    <p>${copy.location}</p><nav aria-label="${copy.footer}">${navLink('/commission.html', copy.commission)}${navLink('/track.html', copy.track)}</nav></div>`;
 }
-if (hy) {
-  document.querySelectorAll('[data-hy]').forEach(el => { el.textContent=el.dataset.hy; });
-  document.querySelectorAll('[data-alt-hy]').forEach(el => { el.alt=el.dataset.altHy; });
-  document.querySelectorAll('[data-aria-hy]').forEach(el => { el.setAttribute('aria-label',el.dataset.ariaHy); });
-  document.querySelectorAll('main a[href^="/"]').forEach(a => { a.href=localLink(a.getAttribute('href')); });
-  if (url.pathname==='/') document.title='Mirséa · Պատվերով զարդեր Ախալցխայում';
+if (language !== 'en') {
+  for (const element of document.querySelectorAll('[data-' + language + ']')) {
+    element.textContent = element.dataset[language];
+  }
+  for (const attribute of ['alt', 'aria-label']) {
+    const source = 'data-' + (attribute === 'alt' ? 'alt' : 'aria') + '-' + language;
+    for (const element of document.querySelectorAll('[' + source + ']')) {
+      element.setAttribute(attribute, element.getAttribute(source));
+    }
+  }
+  for (const anchor of document.querySelectorAll('main a[href^="/"]')) {
+    anchor.href = localLink(anchor.getAttribute('href'));
+  }
 }

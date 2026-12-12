@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#faf6eb">
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/workshop/desk.css">
+  <title>Workshop desk · Mirséa</title>
+  <script type="module" src="/workshop/desk.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to desk</a>
+  <header class="bar">
+    <div class="bar-inner">
+      <div class="signature"><img src="/assets/wordmark.svg" width="115" height="31" alt="Mirséa"><span>Workshop desk</span></div>
+      <button id="lock" type="button" class="plain" hidden>Lock desk</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="gate" class="gate" aria-labelledby="login-title">
+      <img src="/assets/mark.svg" width="45" height="43" alt="">
+      <h1 id="login-title">Open the workshop desk</h1>
+      <form id="login" autocomplete="off">
+        <label for="key">Workshop access key</label>
+        <input id="key" type="password" required autocomplete="off" spellcheck="false" autocapitalize="none">
+        <button class="primary">Unlock desk</button>
+      </form>
+      <p id="gate-note" role="status">The desk locks when you leave or reload this page.</p>
+      <noscript>Enable JavaScript to unlock the desk.</noscript>
+    </section>
+    <div id="workspace" hidden>
+      <section id="inbox" aria-labelledby="inbox-heading">
+        <div class="section-head"><h1 id="inbox-heading" tabindex="-1">Inquiries</h1><button id="refresh" class="plain" type="button">Refresh</button></div>
+        <p class="sort-note">Newest received first</p>
+        <p id="list-message" class="message" role="status"></p>
+        <ul id="records"></ul>
+        <button id="more" class="secondary" hidden type="button">Load more inquiries</button>
+      </section>
+      <section id="review" aria-label="Inquiry details">
+        <button id="back" type="button" class="back plain" hidden>← All inquiries</button>
+        <p id="review-note" role="status">Select an inquiry to review its brief.</p>
+        <article id="sheet" hidden>
+          <div class="record-head">
+            <div class="reference-line"><span id="ref" class="mono"></span><span id="current-status" class="status"></span></div>
+            <h2 id="piece-title" tabindex="-1"></h2>
+            <div class="record-meta"><p id="received-at" class="small"></p><button id="reload" class="text-action" type="button">Refresh inquiry</button></div>
+          </div>
+          <section class="part"><h3>Customer brief</h3><p id="description"></p><dl id="specs"></dl>
+            <div class="tools">
+              <button id="contact-toggle" class="text-action" type="button" aria-expanded="false" aria-controls="contact">Show contact</button>
+              <button id="photo-toggle" class="text-action" type="button" aria-expanded="false" aria-controls="photo" hidden>Show reference image</button>
+            </div>
+            <div id="contact" class="private" hidden><strong id="contact-channel"></strong><span id="contact-value"></span></div>
+            <figure id="photo" hidden><img id="reference-image" alt="Private reference supplied with this inquiry"></figure>
+          </section>
+          <section class="part" id="actions" aria-labelledby="actions-title">
+            <div class="section-head"><h3 id="actions-title">Workshop action</h3><span id="quote-summary"></span></div>
+            <form id="quote" hidden>
+              <fieldset><legend id="quote-legend">Record a quote</legend>
+                <div class="form-row"><label>Amount<input id="amount" inputmode="decimal" pattern="[0-9]{1,10}([.][0-9]{1,2})?" maxlength="13" required placeholder="0.00"></label>
+                <label>Currency<input id="currency" pattern="[A-Za-z]{3}" maxlength="3" required value="GEL" autocomplete="off" autocapitalize="characters"></label>
+                <button id="save-quote" class="primary">Save quote</button></div>
+              </fieldset>
+            </form>
+            <form id="stage" hidden>
+              <fieldset><legend>Update milestone</legend>
+                <label for="next">Next milestone</label>
+                <select id="next" required><option value="">Choose a milestone</option></select>
+                <label id="carrier-label" hidden>Carrier tracking URL (optional)<input id="carrier" type="url" placeholder="https://" autocomplete="off"></label>
+                <p id="stage-hint" class="small"></p>
+                <button class="secondary">Record milestone</button>
+              </fieldset>
+            </form>
+            <p id="terminal" class="small" hidden>This inquiry has reached its final milestone.</p>
+          </section>
+          <p id="action-note" class="message" role="status"></p>
+          <section class="part history"><h3>Milestone history</h3><ol id="history"></ol>
+            <button id="tracking-toggle" class="text-action" type="button" aria-expanded="false" aria-controls="tracking">Show customer tracking link</button>
+            <div id="tracking" class="private" hidden><label>Private customer link<input id="tracking-url" type="text" readonly></label><button id="copy" class="secondary" type="button">Copy link</button></div>
+          </section>
+        </article>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

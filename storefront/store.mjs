@@ -43,6 +43,7 @@ export function openStore(dataDirectory) {
       status TEXT NOT NULL, at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS milestones_by_reference ON milestones(reference, id);
+    CREATE INDEX IF NOT EXISTS inquiries_by_date ON inquiries(created_at);
     CREATE TABLE IF NOT EXISTS notification_queue (
       reference TEXT PRIMARY KEY REFERENCES inquiries(reference), available_at INTEGER NOT NULL,
       attempts INTEGER NOT NULL DEFAULT 0, lease TEXT, sent_at INTEGER
@@ -64,11 +65,29 @@ export function openStore(dataDirectory) {
     }
   }
   const milestone = db.prepare('INSERT INTO milestones(reference,status,at) VALUES (?,?,?)');
+  const history = reference => db.prepare('SELECT status,at FROM milestones WHERE reference=? ORDER BY id').all(reference);
   return {
-    db, close: () => db.close(),
+    db, close: () => db.close(), history,
+    nextStatuses: status => nextStatuses[status].filter(item => item !== 'quoted'),
+    listInquiries(limit = -1, offset = 0) {
+      return db.prepare(`SELECT i.reference, i.status, i.created_at,
+        CASE WHEN n.sent_at IS NOT NULL THEN 'sent' WHEN n.attempts>0 THEN 'retrying' ELSE 'pending' END AS telegram
+        FROM inquiries i JOIN notification_queue n USING(reference)
+        ORDER BY i.created_at DESC,i.rowid DESC LIMIT ? OFFSET ?`).all(limit, offset);
+    },
+    getInquiry(reference) {
+      const row = db.prepare('SELECT reference,status,details,photo_type,created_at,quote_amount,quote_currency,carrier_url FROM inquiries WHERE reference=?').get(reference);
+      if (!row) throw new RequestError(404, 'Unknown inquiry reference.');
+      return {...row, details: JSON.parse(row.details)};
+    },
+    getPhoto(reference) {
+      const row = db.prepare('SELECT photo,photo_type FROM inquiries WHERE reference=?').get(reference);
+      if (!row?.photo) throw new RequestError(404, 'No reference photo available.');
+      return row;
+    },
     recoverTrackingCode(reference) {
       const record = db.prepare('SELECT tracking_hash FROM inquiries WHERE reference=?').get(reference ?? '');
-      if (!record) throw new Error('Unknown inquiry reference.');
+      if (!record) throw new RequestError(404, 'Unknown inquiry reference.');
       const code = trackingCode(reference);
       if (digest(code) !== record.tracking_hash) throw new Error('Restore the tracking secret from the matching database backup.');
       return code;
@@ -93,26 +112,29 @@ export function openStore(dataDirectory) {
     track(code) {
       const row = db.prepare('SELECT reference,status,carrier_url FROM inquiries WHERE tracking_hash=?').get(digest(code));
       if (!row) throw new RequestError(404, 'Tracking code not found.');
-      const history = db.prepare('SELECT status,at FROM milestones WHERE reference=? ORDER BY id').all(row.reference);
-      const result = { reference: row.reference, status: row.status, updatedAt: history.at(-1).at, history };
+      const milestones = history(row.reference);
+      const result = { reference: row.reference, status: row.status, updatedAt: milestones.at(-1).at, history: milestones };
       if (row.carrier_url && ['dispatched', 'delivered'].includes(row.status)) result.carrierUrl = row.carrier_url;
       return result;
     },
     advance(reference, status, { amount, currency, carrierUrl } = {}) {
       return transaction(() => {
         const record = db.prepare('SELECT status,quote_amount,quote_currency,carrier_url FROM inquiries WHERE reference=?').get(reference);
-        if (!record) throw new Error('Unknown inquiry reference.');
+        if (!record) throw new RequestError(404, 'Unknown inquiry reference.');
+        if (!Object.hasOwn(nextStatuses, status)) throw new RequestError(400, 'Choose a known milestone.');
         if (status === 'quoted' && (!/^\d{1,10}(\.\d{1,2})?$/.test(amount ?? '') || Number(amount) <= 0 || !/^[A-Z]{3}$/.test(currency ?? ''))) {
-          throw new Error('Use quote with a positive decimal amount and a three-letter currency.');
+          throw new RequestError(400, 'Use quote with a positive decimal amount and a three-letter currency.');
         }
         if (carrierUrl) {
-          const url = new URL(carrierUrl);
-          if (status !== 'dispatched' || url.protocol !== 'https:' || url.username || url.password) throw new Error('Use an HTTPS carrier tracking URL at dispatch.');
+          const url = URL.parse(carrierUrl);
+          if (status !== 'dispatched' || url?.protocol !== 'https:' || url.username || url.password || carrierUrl.length > 2048) {
+            throw new RequestError(400, 'Use an HTTPS carrier tracking URL at dispatch.');
+          }
         }
         if (record.status === status && (status !== 'quoted' || (record.quote_amount === amount && record.quote_currency === currency)) &&
             (!carrierUrl || record.carrier_url === carrierUrl)) return;
         if (!nextStatuses[record.status].includes(status) && !(record.status === status && ['quoted', 'dispatched'].includes(status))) {
-          throw new Error('This milestone cannot follow the current stage (' + record.status + ').');
+          throw new RequestError(409, 'This milestone cannot follow the current stage (' + record.status + ').');
         }
         db.prepare(`UPDATE inquiries SET status=?, quote_amount=coalesce(?,quote_amount),
           quote_currency=coalesce(?,quote_currency), carrier_url=coalesce(?,carrier_url) WHERE reference=?`)

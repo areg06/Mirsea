@@ -7,11 +7,11 @@ First planning cycle · Updated 12 December 2026 after the founder requested the
 | Understand the market and taste reference | Researcher | Sourced comparison map, local coverage limits, founder-confirmed Ti Amo handle and next interviews → brand manager | Initial desk research delivered |
 | Set the brand direction | Brand manager + designer | Strategy, identity, examples and brand book → founder | Brand book and illustrated logobook ready for review |
 | Build a publishable product record | Editor + maker | One consented band, verified metal, actual finish and image rights → photography, social and frontend | Needs maker input |
-| Approve multilingual terms | Editor + local reviewers | Signed-off Georgian and Armenian terms for metal, sizes, engraving and milestones | Needs native review |
+| Approve multilingual terms | Editor + local reviewers | Signed-off Georgian and Armenian terms for metal, sizes, engraving and milestones | Georgian and Armenian storefront copy implemented; native sign-off pending |
 | Prepare organic launch | SMM specialist + marketing specialist | Book-aligned grid, first three assets, consent and one clear contact path | Playbook ready; shoot pending |
 | Map local and answer-led discovery | Discovery specialist | Query/page map, verified published business facts and a baseline | Playbook ready; place facts pending |
-| Prototype the inquiry path | Frontend + backend developers | Buyer can send a brief, receive its reference and resume the conversation; owner receives an alert linked to the same saved inquiry even if a delivery retry duplicates the alert | Working review build delivered |
-| Verify before launch | QA engineer | Test phone and keyboard flows, Georgian and Armenian layouts, recovery from a failed notification and restricted tracking | API and operator integration tests passed; mobile and desktop purchase-inquiry flow checked |
+| Prototype the inquiry path | Frontend + backend developers | Buyer can send a brief, receive its reference and resume the conversation; owner receives an alert linked to the same saved inquiry even if a delivery retry duplicates the alert | Trilingual inquiry and tracking flow, private workshop desk and Telegram link implemented |
+| Verify before launch | QA engineer | Test phone and keyboard flows, Georgian and Armenian layouts, recovery from a failed notification and restricted tracking | API and operator integration tests passed; buyer-to-workshop handoff, private photo, quote and multilingual tracking checked with synthetic data |
 
 ## Handoffs for the first two working weeks
 

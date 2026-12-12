@@ -1,9 +1,9 @@
-import { hy, localLink } from './studio.js';
+import { language, localLink } from './studio.js';
 
 import { getStudies } from './studies.js';
 
-const text = (en, armenian) => hy ? armenian : en;
-const studies = getStudies(hy);
+const text = (en, hy, ka) => language === 'ka' ? ka : language === 'hy' ? hy : en;
+const studies = getStudies(language);
 function image(study, eager = false) {
   return `<img src="/assets/${study.id}.webp" width="724" height="724" loading="${eager?'eager':'lazy'}" alt="${study.alt}">`;
 }
@@ -21,27 +21,41 @@ if (grid) {
     for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
     for (const card of grid.children) card.hidden = filter !== 'all' && filter !== card.dataset.type;
     const count = grid.querySelectorAll('.piece-card:not([hidden])').length;
-    document.querySelector('#piece-count').textContent = text(count+' design studies shown', 'Ցուցադրվում է '+count+' էտյուդ');
+    document.querySelector('#piece-count').textContent = text(
+      count === 1 ? '1 design study shown' : count + ' design studies shown',
+      'Ցուցադրվում է ' + count + ' էտյուդ',
+      'ნაჩვენებია ' + count + ' ესკიზი'
+    );
   });
 }
 const detail = document.querySelector('#piece-detail');
 if (detail) {
-  const study = studies.find(s => s.id === new URL(location.href).searchParams.get('id'));
+  const page = new URL(location.href);
+  const study = studies.find(s => s.id === page.searchParams.get('id'));
   if (study) {
+    const metals = ['gold', 'silver'];
+    const requestedMetal = page.searchParams.get('material');
+    const selectedMetal = metals.includes(requestedMetal) ? requestedMetal : study.metal;
     document.title = study.name + ' · Mirséa';
-    detail.innerHTML = `<div class="piece-layout"><figure class="detail-photo">${image(study,true)}<figcaption class="image-key">${text('Design study','Դիզայնի էտյուդ')}</figcaption></figure>
-      <div class="piece-copy"><p class="eyebrow">${text('The collection','Հավաքածու')}</p><h1>${study.name}</h1>
-        <p>${study.body}</p><dl><dt>${text('Form','Ձև')}</dt><dd>${study.detail}</dd><dt>${text('Ordering','Պատվեր')}</dt><dd>${text('Individual quote after design review','Անհատական առաջարկ՝ մանրամասները քննարկելուց հետո')}</dd></dl>
-        <fieldset class="metal-choice"><legend>${text('Metal to discuss','Քննարկվող մետաղ')}</legend>
-          ${['gold','silver'].map(m=>`<label><input type="radio" name="metal" value="${m}" ${m===study.metal?'checked':''}><span>${m==='gold'?text('Gold','Ոսկի'):text('Silver','Արծաթ')}</span></label>`).join('')}</fieldset>
-        <a class="button dark" id="inquire" href="${localLink('/commission.html?piece='+study.id+'&material='+study.metal)}"><span>${text('Discuss this design','Քննարկել այս տարբերակը')}</span><span class="arrow-ne" aria-hidden="true"></span></a>
-        <p class="detail-note">${text('Concept illustration. Final dimensions, materials, cost and timing are agreed with the maker.','Պատկերը դիզայնի էտյուդ է։ Չափսերը, նյութը, արժեքն ու ժամկետները կհստակեցնենք վարպետի հետ։')}</p>
+    detail.innerHTML = `<div class="piece-layout"><figure class="detail-photo">${image(study,true)}<figcaption class="image-key">${text('Design study','Դիզայնի էտյուդ','დიზაინის ესკიზი')}</figcaption></figure>
+      <div class="piece-copy"><p class="eyebrow">${text('The collection','Հավաքածու','კოლექცია')}</p><h1>${study.name}</h1>
+        <p>${study.body}</p><dl><dt>${text('Form','Ձև','ფორმა')}</dt><dd>${study.detail}</dd><dt>${text('Ordering','Պատվեր','შეკვეთა')}</dt><dd>${text('Individual quote after design review','Անհատական առաջարկ՝ մանրամասները քննարկելուց հետո','ფასს დეტალების განხილვის შემდეგ შეგატყობინებთ')}</dd></dl>
+        <fieldset class="metal-choice"><legend>${text('Metal to discuss','Քննարկվող մետաղ','სასურველი ლითონი')}</legend>
+          ${metals.map(m=>`<label><input type="radio" name="metal" value="${m}" ${m===selectedMetal?'checked':''}><span>${m==='gold'?text('Gold','Ոսկի','ოქრო'):text('Silver','Արծաթ','ვერცხლი')}</span></label>`).join('')}</fieldset>
+        <a class="button dark" id="inquire" href="${localLink('/commission.html?piece='+study.id+'&material='+selectedMetal)}"><span>${text('Discuss this design','Քննարկել այս տարբերակը','ამ დიზაინის განხილვა')}</span><span class="arrow-ne" aria-hidden="true"></span></a>
+        <p class="detail-note">${text('Concept illustration. Final dimensions, materials, cost and timing are agreed with the maker.','Պատկերը դիզայնի էտյուդ է։ Չափսերը, նյութը, արժեքն ու ժամկետները կհստակեցնենք վարպետի հետ։','სურათზე დიზაინის ესკიზია. ზომებს, მასალას, ფასსა და დამზადების ვადას ოსტატთან შეათანხმებთ.')}</p>
       </div></div>`;
     detail.addEventListener('change', e => {
-      if (e.target.name === 'metal') document.querySelector('#inquire').href = localLink('/commission.html?piece='+study.id+'&material='+e.target.value);
+      if (e.target.name !== 'metal') return;
+      const metal = e.target.value;
+      document.querySelector('#inquire').href = localLink('/commission.html?piece=' + study.id + '&material=' + metal);
+      page.searchParams.set('material', metal);
+      for (const option of document.querySelectorAll('.language-option')) {
+        option.href = localLink(page, option.hreflang);
+      }
     });
   } else {
-    document.title=text('Study unavailable','Էտյուդը չի գտնվել')+' · Mirséa';
-    detail.innerHTML='<h1>'+text('Study unavailable','Էտյուդը չի գտնվել')+'</h1><p>'+text('Choose another design from the collection.','Ընտրեք մեկ այլ էտյուդ հավաքածուից։')+'</p>';
+    document.title=text('Study unavailable','Էտյուդը չի գտնվել','ესკიზი ვერ მოიძებნა')+' · Mirséa';
+    detail.innerHTML='<h1>'+text('Study unavailable','Էտյուդը չի գտնվել','ესკიზი ვერ მოიძებნა')+'</h1><p>'+text('Choose another design from the collection.','Ընտրեք մեկ այլ էտյուդ հավաքածուից։','აირჩიეთ სხვა ესკიზი კოლექციიდან.')+'</p>';
   }
 }

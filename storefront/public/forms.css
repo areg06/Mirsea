@@ -16,7 +16,7 @@
   margin: 0 0 1.3rem;
   text-wrap: balance;
 }
-:lang(hy) .request-intro h1 { line-height: 1.1; letter-spacing: -.035em; }
+:is(:lang(hy), :lang(ka)) .request-intro h1 { line-height: 1.1; letter-spacing: -.035em; }
 .request-lead { font-size: 1.075rem; line-height: 1.6; max-width: 34ch; margin: 0; }
 .request-study { position: relative; margin: 2rem 0 0; max-width: 26rem; }
 .request-study img { display: block; width: 100%; height: auto; aspect-ratio: 1.88; object-fit: cover; }
@@ -44,8 +44,11 @@
 .request-shell .request-hint { color: #4e5c60; font: 400 .82rem/1.5 var(--sans, sans-serif); margin: .4rem 0 0; }
 .request-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; margin-top: 1.2rem; }
 .request-upload { padding: 1rem 1.05rem; border: 1px dashed #89978e; margin-top: 1.2rem; }
-.request-upload input { display:block; max-width:100%; font: 400 .88rem/1.5 var(--sans, sans-serif); margin: .55rem 0; }
-.request-upload input::file-selector-button { font: inherit; background: var(--paper, #faf6eb); color: var(--ink); border: 1px solid #acb0a3; border-radius: 0; padding: .35rem .55rem; margin-right: .6rem; cursor: pointer; }
+.request-file-control { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; margin: .55rem 0; }
+.request-file-picker { position: relative; overflow: hidden; display: inline-block; padding: .5rem .75rem; border: 1px solid #acb0a3; background: var(--paper, #faf6eb); font-size: .88rem; cursor: pointer; }
+.request-file-picker:focus-within { outline: 2px solid #954119; outline-offset: 3px; }
+.request-file-picker input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.request-file-name { font-size: .82rem; overflow-wrap: anywhere; }
 .request-extras { border-block: 1px solid #d4d6ca; margin-top: 1.4rem; }
 .request-extras summary { cursor: pointer; padding: .9rem 0; font-size: .88rem; line-height: 1.5; }
 .request-extra-body { display: grid; gap: .9rem; padding: .2rem 0 1.2rem; }

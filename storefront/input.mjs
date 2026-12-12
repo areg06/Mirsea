@@ -1,9 +1,10 @@
 import sharp from 'sharp';
+import { supportedLanguages } from './public/locales.js';
 import { digest, RequestError } from './store.mjs';
 
 const maxImage = 5 * 1024 * 1024;
 const textLimits = { description: 2000, replyChannel: 16, contact: 254, name: 120,
-  piece: 120, material: 80, size: 80, engraving: 250, targetDate: 10, budget: 100 };
+  piece: 120, material: 80, size: 80, engraving: 250, targetDate: 10, budget: 100, language: 2 };
 
 export async function readBody(req, limit) {
   if (Number(req.headers['content-length']) > limit) {
@@ -35,6 +36,9 @@ export function jsonObject(buffer) {
 
 function validateFields(fields) {
   if (Object.keys(fields).some(key => !Object.hasOwn(textLimits, key))) throw new RequestError(400, 'Unrecognized inquiry field.');
+  if (Object.hasOwn(fields, 'language') && !supportedLanguages.includes(fields.language)) {
+    throw new RequestError(400, 'Choose a supported inquiry language.');
+  }
   const details = {};
   for (const [key, limit] of Object.entries(textLimits)) {
     const value = fields[key] ?? '';

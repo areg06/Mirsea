@@ -25,7 +25,7 @@
       </div>
     </div>
     <div class="request-sheet">
-      <noscript><p>Enable JavaScript to submit an inquiry. Հարցումն ուղարկելու համար միացրեք JavaScript-ը։</p></noscript>
+      <noscript><p>Enable JavaScript to submit an inquiry. <span lang="hy">Հարցումն ուղարկելու համար միացրեք JavaScript-ը։</span> <span lang="ka">განაცხადის გასაგზავნად ჩართეთ JavaScript.</span></p></noscript>
       <form id="commission-form" action="/api/inquiries" method="post" enctype="multipart/form-data">
         <fieldset>
           <legend data-t="projectTitle">Your piece</legend>
@@ -42,7 +42,10 @@
           </div>
           <div class="request-upload">
             <label class="request-file-label" for="reference" data-t="referenceLabel">Reference image (optional)</label>
-            <input id="reference" name="reference" type="file" accept="image/jpeg,image/png" aria-describedby="reference-help">
+            <div class="request-file-control">
+              <label class="request-file-picker"><span data-t="chooseFile">Choose image</span><input id="reference" name="reference" type="file" accept="image/jpeg,image/png" aria-describedby="reference-help"></label>
+              <span id="selected-name" class="request-file-name" dir="auto" aria-live="polite"></span>
+            </div>
             <p class="request-hint" id="reference-help" data-t="referenceHint">JPEG or PNG, up to 5 MiB. A photo or sketch you have permission to share.</p>
             <button type="button" id="remove-file" class="request-text-button" hidden data-t="remove">Remove image</button>
           </div>
