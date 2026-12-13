@@ -6,8 +6,10 @@ import { test } from 'node:test';
 import { buildPages } from '../build-pages.mjs';
 import { serviceDestination, validateServiceOrigin } from '../public/pages-service.js';
 import { supportedLanguages } from '../public/locales.js';
+import products from '../public/catalog-data/products.json' with {type: 'json'};
+import { catalogPageSize } from '../catalog-preview.mjs';
 import { getStudies } from '../public/studies.js';
-import { applyPagesRoute, catalogFile, pagesFile, toolFile } from '../public/pages-paths.js';
+import { applyPagesRoute, catalogFile, catalogIndexFile, catalogPageFile, pagesFile, productFile, toolFile } from '../public/pages-paths.js';
 
 const site = new URL('https://areg06.github.io/Mirsea/');
 const brandDownloads = ['brand/Mirsea-Brand-Book.pdf', 'brand/Mirsea-Logobook.pdf', 'brand/Mirsea-Brand-Files.zip'];
@@ -27,6 +29,7 @@ test('Pages export contains public catalog files and complete, localized share l
   await writeFile(join(output, 'stale-output.txt'), 'old generated artifact');
   await buildPages(output, {serviceOrigin: ''});
   const files = (await readdir(output, {recursive: true})).map(name => name.split(sep).join('/'));
+  const exported = new Set(files);
   const releaseEntries = files.filter(name => name.startsWith('social/') || name.startsWith('brand/'));
   const socialLocales = ['hy', 'ka', 'ru'].flatMap(code =>
     ['social/' + code + '.html', 'social/plan-' + code + '.html', 'social/captions-' + code + '.html']);
@@ -39,7 +42,7 @@ test('Pages export contains public catalog files and complete, localized share l
     for (const [, source] of script.matchAll(/\bfrom\s+['"](\.[^'"]+\.js)['"]/g)) {
       const url = new URL(source, new URL(name, site));
       assert.ok(url.pathname.startsWith(site.pathname), name + ' imports outside the project');
-      await access(join(output, url.pathname.slice(site.pathname.length)));
+      assert.ok(exported.has(url.pathname.slice(site.pathname.length)), name + ': missing ' + url.pathname);
     }
   }
   for (const restricted of ['workshop', 'forms.js', 'server.mjs', 'operator.mjs', '.git', '.env', 'stale-output.txt']) {
@@ -49,6 +52,11 @@ test('Pages export contains public catalog files and complete, localized share l
   const hubLinks = new Set();
   for (const name of files.filter(name => name.endsWith('.html'))) {
     const html = await readFile(join(output, name), 'utf8');
+    // The image CDN retains its technical hostname. Storefront text, accessible
+    // labels, metadata and navigation must not identify or link to a retailer.
+    const publicCopy = html.replace(/\bsrc="https:\/\/[^"]*"/gi, '')
+      .replace(/<meta\b[^>]*(?:(?:name|property)="(?:og:image|twitter:image)"|content="https:\/\/[^"]+\.(?:avif|webp|jpg|jpeg|png)")[^>]*>/gi, '');
+    assert.doesNotMatch(publicCopy, /ti[ -]?amo|sofiva|your[ -]?gold/i, name);
     if (!name.startsWith('social/') && !/^404[./]/.test(name)) assert.ok(html.includes('data-pages-base="/Mirsea/"'), name);
     for (const [, candidates] of html.matchAll(/\b(?:srcset|imagesrcset)="([^"]+)"/g)) {
       for (const candidate of candidates.split(',')) {
@@ -56,7 +64,7 @@ test('Pages export contains public catalog files and complete, localized share l
         const url = new URL(address, new URL(name, site));
         if (url.origin !== site.origin) continue;
         assert.ok(url.pathname.startsWith(site.pathname), name + ' loads an image outside the project: ' + address);
-        await access(join(output, url.pathname.slice(site.pathname.length)));
+        assert.ok(exported.has(url.pathname.slice(site.pathname.length)), name + ': missing ' + url.pathname);
       }
     }
     for (const [, , address] of html.matchAll(/\b(?:href|src|poster)=(["'])([^"']+)\1/g)) {
@@ -64,7 +72,7 @@ test('Pages export contains public catalog files and complete, localized share l
       if (url.origin !== site.origin) continue;
       assert.ok(url.pathname.startsWith(site.pathname), name + ' links outside the project: ' + address);
       const target = url.pathname.slice(site.pathname.length) + (url.pathname.endsWith('/') ? 'index.html' : '');
-      await access(join(output, target));
+      assert.ok(exported.has(target), name + ': missing ' + target);
       if (name.startsWith('social/')) {
         socialLinks.add(target);
         if (url.hash && target.endsWith('.html')) {
@@ -93,10 +101,16 @@ test('Pages export contains public catalog files and complete, localized share l
     assert.ok(socialLinks.has(publication), 'Campaign hub and documents have no link to ' + publication);
   }
   const canonicalPages = [];
-  assert.ok(!files.some(name => /^catalog-data(?:\/|$)/.test(name)), 'Retired product data was exported');
-  for (const name of files.filter(name => /\.(?:js|html|css|xml)$/.test(name))) {
-    const content = await readFile(join(output, name), 'utf8');
-    assert.doesNotMatch(content, /ti[ -]?amo(?:[-_]jewelry)?|sofiva|your[ -]?gold|catalog-data\//iu, name);
+  const manifest = JSON.parse(await readFile(join(output, 'catalog-data/index.json'), 'utf8'));
+  assert.equal(manifest.count, products.length);
+  assert.equal(products.length, 1726);
+  const images = new Set(products.flatMap(row => row.photos));
+  assert.equal(images.size, manifest.localImages + manifest.remoteImages);
+  for (const image of images) {
+    if (!image.startsWith('https://')) assert.ok(exported.has('catalog-data/' + image), image);
+  }
+  for (const former of ['sofiva.json', 'your-gold.json', 'tiamo.json']) {
+    assert.ok(!exported.has('catalog-data/' + former));
   }
   for (const language of supportedLanguages) {
     const catalogPath = catalogFile(language);
@@ -105,6 +119,18 @@ test('Pages export contains public catalog files and complete, localized share l
     assert.ok(catalog.includes('rel="canonical" href="' + catalogUrl + '"'));
     assert.ok(catalog.includes('lang="' + language + '"'));
     canonicalPages.push(catalogUrl);
+    assert.ok(exported.has(catalogIndexFile(language)));
+    const totalPages = Math.ceil((products.length + getStudies(language).length) / catalogPageSize);
+    for (let page = 2; page <= totalPages; page++) {
+      const path = catalogPageFile(language, page);
+      assert.ok(exported.has(path), path);
+      canonicalPages.push(new URL(path, site).href);
+    }
+    for (const row of products) {
+      const path = productFile(row.id, language);
+      assert.ok(exported.has(path), path);
+      canonicalPages.push(new URL(path, site).href);
+    }
     for (const item of getStudies(language)) {
       assert.ok(catalog.includes(item.name));
       assert.ok(catalog.includes('/assets/' + item.id + '.webp'));
@@ -158,7 +184,7 @@ test('Pages export contains public catalog files and complete, localized share l
   }
   const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.equal(locations.length, 28);
+  assert.equal(new Set(locations).size, locations.length);
   assert.deepEqual(locations.sort(), canonicalPages.sort());
   assert.deepEqual(files.filter(name => name.startsWith('admin/')).sort(), [
     'admin/admin-preview-copy.js', 'admin/admin-preview.css', 'admin/admin-preview.js',

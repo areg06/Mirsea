@@ -238,6 +238,27 @@ test('multipart submissions accept private image references and reject invalid f
   assert.equal(JSON.stringify(state).includes('drawing.png'), false);
 });
 
+test('a historical product bookmark opens the preserved local detail in the requested language', async t => {
+  const app = await workshop(t, {PUBLIC_ORIGIN: 'https://studio.example'});
+  const legacy = await app.request('/catalog.html?item=tiamo%2F212&lang=hy', {redirect: 'manual'});
+  assert.equal(legacy.status, 302);
+  const path = '/product.html?id=m-c00c25df3e5054bb91f3&lang=hy';
+  assert.equal(legacy.headers.get('location'), path);
+  const response = await app.request(path);
+  assert.equal(response.headers.get('content-language'), 'hy');
+  const html = await response.text();
+  assert.ok(html.includes('TR3068'));
+  assert.ok(html.includes('/catalog-data/photos/60/135798f398303878738b5e.webp'));
+  assert.doesNotMatch(html, /ti[ -]?amo|sofiva|your[ -]?gold/i);
+  const head = await app.request(path, {method: 'HEAD'});
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get('content-length'), response.headers.get('content-length'));
+  assert.equal(await head.text(), '');
+  const unknown = await app.request('/product.html?id=unknown&lang=hy', {headers: {accept: 'text/html'}});
+  assert.equal(unknown.status, 404);
+  assert.equal(unknown.headers.get('content-language'), 'hy');
+});
+
 test('static storefront is available and private records, source and invalid requests stay out of public responses', async t => {
   const app = await workshop(t);
   const home = await app.request('/');

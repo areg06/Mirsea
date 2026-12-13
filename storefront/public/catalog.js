@@ -1,113 +1,165 @@
 import { assetUrl, language, localLink } from './studio.js';
-import { catalogCards, catalogCopy, catalogCount, catalogFilters, catalogLink, catalogOptions, catalogSelection } from './catalog-copy.js';
+import { catalogIndexFile, catalogPageFile } from './pages-paths.js';
+import { catalogCards, catalogCopy, catalogCount, catalogFilters, catalogLink, catalogOptions, catalogSelection,
+  pagination } from './catalog-copy.js';
 
 const copy = catalogCopy[language], base = localLink('/catalog.html');
-const panel = document.getElementById('catalog-search-box'), search = document.getElementById('catalog-search');
-const form = document.getElementById('catalog-form'), searchKind = document.getElementById('search-kind');
-const refinements = document.getElementById('catalog-refinements'), metal = document.getElementById('catalog-metal');
-const designForm = document.getElementById('catalog-form-factor'), item = document.getElementById('search-item');
-const types = document.getElementById('catalog-kind'), reset = document.getElementById('catalog-reset');
-const grid = document.getElementById('catalog-grid'), status = document.getElementById('catalog-status');
-let selection, editingSearch = false;
+const pages = Boolean(document.documentElement.dataset.pagesBase);
+const el = id => document.getElementById(id);
+const panel = el('catalog-search-box'), search = el('catalog-search'), form = el('catalog-form');
+const fields = {metal: el('catalog-metal'), stone: el('catalog-stone'), form: el('catalog-form-factor')};
+const refinements = el('catalog-refinements'), types = el('catalog-kind'), reset = el('catalog-reset');
+const grid = el('catalog-grid'), pager = el('catalog-pagination'), error = el('catalog-error');
+let products, selection, editingSearch = false;
+const destinations = {
+  studyLink: id => localLink('/piece.html?id=' + encodeURIComponent(id)),
+  productLink: id => localLink('/product.html?id=' + encodeURIComponent(id)),
+  imageLink: assetUrl, copy
+};
 
-document.title = copy.title + ' · Mirséa';
-document.querySelector('meta[name="description"]').content = copy.description;
-for (const element of document.querySelectorAll('[data-c]')) element.textContent = copy[element.dataset.c];
-types.setAttribute('aria-label', copy.type);
-search.placeholder = copy.hint;
-
+function currentPage() {
+  const match = pages && /\/catalog\/pages\/[a-z]+\/(\d+)\.html$/.exec(location.pathname);
+  return match ? Number(match[1]) : 1;
+}
+function address(values, destinationLanguage = language, hash = '') {
+  const filtered = Boolean(values.q || values.item || values.kind || values.metal || values.stone || values.form);
+  if (pages && !filtered && values.page > 1) return localLink('/' + catalogPageFile(destinationLanguage, values.page), destinationLanguage) + hash;
+  return catalogLink(localLink('/catalog.html', destinationLanguage), values, hash);
+}
 function syncLanguageLinks() {
-  const hash = ['#catalog-search', '#kind-all', '#kind-ring', '#kind-pendant'].includes(location.hash) ? location.hash : '';
-  for (const option of document.querySelectorAll('.language-option')) {
-    option.href = catalogLink(localLink('/catalog.html', option.hreflang), selection, hash);
-  }
+  const hash = location.hash === '#catalog-search' ? location.hash : '';
+  for (const option of document.querySelectorAll('.language-option')) option.href = address(selection, option.hreflang, hash);
 }
 function openSearch() {
   if (location.hash !== '#catalog-search') return;
-  panel.open = true;
-  search.focus();
+  panel.open = true; search.focus();
 }
+function unavailableImages() {
+  for (const img of grid.querySelectorAll('.catalog-product-frame img')) {
+    if (img.complete && !img.naturalWidth) markMissing(img);
+  }
+}
+function markMissing(img) {
+  const caption = img.closest('.catalog-product-frame')?.querySelector('.catalog-missing');
+  if (caption) { caption.hidden = false; img.hidden = true; }
+}
+grid.addEventListener('error', event => { if (event.target instanceof HTMLImageElement) markMissing(event.target); }, true);
+unavailableImages();
 
 function render(preserveSearch = false) {
-  const params = new URLSearchParams(location.search);
-  selection = catalogSelection(language, params);
+  selection = catalogSelection(language, new URLSearchParams(location.search), products, currentPage());
   if (!preserveSearch) search.value = selection.q;
-  searchKind.value = selection.kind; searchKind.disabled = !selection.kind;
-  item.value = selection.item; item.disabled = !selection.item;
-  metal.innerHTML = catalogOptions(copy, selection, 'metal', language);
-  designForm.innerHTML = catalogOptions(copy, selection, 'form', language);
-  const advanced = Number(Boolean(selection.metal)) + Number(Boolean(selection.form));
-  document.getElementById('catalog-active').textContent = advanced ? ' (' + advanced + ')' : '';
-  reset.hidden = !selection.q && !selection.kind && !selection.item && !advanced;
-  reset.href = base;
-  if (selection.q) panel.open = true;
-  // Update navigation in place so keyboard focus stays on the selected type.
-  if (!types.children.length) types.innerHTML = catalogFilters(copy, selection, base);
-  for (const a of types.children) {
-    const kind = a.dataset.kind;
-    a.href = catalogLink(base, {...selection, kind});
-    if (kind === selection.kind) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
-    const n = document.createElement('span'); n.className = 'facet-count'; n.textContent = selection.counts.kind[kind];
-    a.replaceChildren(document.createTextNode((kind ? copy[kind] : copy.all) + ' '), n);
+  for (const [key, hidden] of [['kind', el('search-kind')], ['item', el('search-item')]]) {
+    hidden.value = selection[key]; hidden.disabled = !selection[key];
   }
-  grid.innerHTML = catalogCards(selection.results,
-    id => localLink('/piece.html?id=' + id), id => assetUrl('assets/' + id + '.webp'));
-  status.textContent = selection.results.length ? '' : copy.empty;
-  document.getElementById('catalog-count').textContent = catalogCount(language, selection.results.length);
+  for (const [key, control] of Object.entries(fields)) control.innerHTML = catalogOptions(copy, selection, key, language);
+  const advanced = Object.keys(fields).filter(key => selection[key]).length;
+  el('catalog-active').textContent = advanced ? ' (' + advanced + ')' : '';
+  reset.hidden = !selection.filtered; reset.href = base;
+  if (selection.q) panel.open = true;
+  const previousType = types.contains(document.activeElement) ? document.activeElement.dataset.kind : null;
+  types.innerHTML = catalogFilters(copy, selection, base);
+  if (previousType != null) Array.from(types.children).find(link => link.dataset.kind === previousType)?.focus({preventScroll:true});
+  grid.innerHTML = catalogCards(selection.visible, destinations);
+  el('catalog-status').textContent = selection.results.length ? '' : copy.empty;
+  el('catalog-count').textContent = catalogCount(language, selection.results.length);
+  pager.innerHTML = pagination(copy, selection, page => address({...selection, page}), language);
   syncLanguageLinks();
 }
-function changeFilters(values, preserveSearch = false) {
-  const target = catalogLink(base, values);
-  if (new URL(target, location.href).href !== location.href) {
-    if (preserveSearch && editingSearch) history.replaceState(null, '', target);
-    else history.pushState(null, '', target);
+function change(values, typing = false) {
+  const href = address(values);
+  if (new URL(href, location.href).href !== location.href) {
+    if (typing && editingSearch) history.replaceState(null, '', href);
+    else history.pushState(null, '', href);
   }
-  editingSearch = preserveSearch;
-  render(preserveSearch);
+  editingSearch = typing; render(typing);
+}
+function normalClick(event) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 form.addEventListener('submit', event => {
-  event.preventDefault(); changeFilters({...selection, q: search.value, metal: metal.value, form: designForm.value});
+  if (!selection) return;
+  event.preventDefault();
+  const values = Object.fromEntries(Object.entries(fields).map(([key, control]) => [key, control.value]));
+  change({...selection, ...values, q: search.value, page: 1});
   if (event.submitter?.closest('#catalog-refinements')) {
-    refinements.open = false;
-    refinements.querySelector('summary').focus();
+    refinements.open = false; refinements.querySelector('summary').focus();
   }
 });
-search.addEventListener('input', () => {
-  // Leave the native editing selection and any unfinished composition alone.
-  changeFilters({...selection, q: search.value}, true);
-});
+search.addEventListener('input', () => { if (selection) change({...selection, q: search.value, page: 1}, true); });
 search.addEventListener('blur', () => { editingSearch = false; });
-for (const field of [metal, designForm]) {
-  field.addEventListener('change', () => changeFilters({...selection, metal: metal.value, form: designForm.value}));
+for (const [key, field] of Object.entries(fields)) {
+  field.addEventListener('change', () => { if (selection) change({...selection, [key]: field.value, page: 1}); });
 }
 types.addEventListener('click', event => {
   const link = event.target.closest('a[data-kind]');
-  if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault(); changeFilters({...selection, kind: link.dataset.kind});
+  if (!link || !selection || !normalClick(event)) return;
+  event.preventDefault(); change({...selection, kind: link.dataset.kind, page: 1});
 });
 reset.addEventListener('click', event => {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault(); changeFilters({});
-  types.querySelector('a').focus();
+  if (!selection || !normalClick(event)) return;
+  event.preventDefault(); change({}); types.querySelector('a').focus();
+});
+pager.addEventListener('click', event => {
+  const link = event.target.closest('a[data-page]');
+  if (!selection || !link || !normalClick(event)) return;
+  event.preventDefault(); change({...selection, page: Number(link.dataset.page)});
+  el('catalog-results-title').focus(); grid.scrollIntoView({block: 'start'});
 });
 panel.addEventListener('toggle', () => { if (panel.open) search.focus(); });
 panel.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    event.preventDefault(); panel.open = false; panel.querySelector('summary').focus();
-  }
+  if (event.key === 'Escape') { event.preventDefault(); panel.open = false; panel.querySelector('summary').focus(); }
 });
-document.getElementById('studio-header').addEventListener('click', event => {
+el('studio-header').addEventListener('click', event => {
   const link = event.target.closest('a[href]');
-  if (!link || link.hash !== '#catalog-search' || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (link?.hash !== '#catalog-search' || !normalClick(event)) return;
   event.preventDefault();
-  history.replaceState(history.state, '', catalogLink(base, selection, '#catalog-search'));
-  syncLanguageLinks(); openSearch();
+  const target = new URL(location.href); target.hash = 'catalog-search';
+  history.replaceState(history.state, '', target); if (selection) syncLanguageLinks(); openSearch();
 });
 function restore() {
-  editingSearch = false; render();
-  refinements.open = Boolean(selection.metal || selection.form);
-  openSearch();
+  if (!products) return;
+  editingSearch = false; render(); refinements.open = Object.keys(fields).some(key => selection[key]); openSearch();
 }
 window.addEventListener('popstate', restore);
-window.addEventListener('hashchange', () => { syncLanguageLinks(); openSearch(); });
-restore();
+window.addEventListener('hashchange', () => { if (selection) syncLanguageLinks(); openSearch(); });
+
+async function readCatalogFile(file) {
+  const response = await fetch(new URL('catalog-data/' + file, import.meta.url));
+  if (!response.ok) throw new Error('Catalog data is unavailable.');
+  return response.json();
+}
+async function restoreLegacyProduct() {
+  const key = new URLSearchParams(location.search).get('item');
+  if (!key?.includes('/') || key.length > 160 || !globalThis.crypto?.subtle) return false;
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+    const hashed = Array.from(new Uint8Array(digest).subarray(0, 12), item => item.toString(16).padStart(2, '0')).join('');
+    const aliases = await readCatalogFile('aliases.json');
+    if (!/^m-[a-f\d]+$/.test(aliases[hashed])) return false;
+    location.replace(destinations.productLink(aliases[hashed])); return true;
+  } catch { return false; }
+}
+async function load() {
+  error.hidden = true;
+  try {
+    if (await restoreLegacyProduct()) return;
+    const initialQuery = search.value;
+    const records = await readCatalogFile('products.json');
+    if (!Array.isArray(records)) throw new Error('The catalog must contain product records.');
+    products = records;
+    const typed = search.value; restore();
+    if (typed !== initialQuery) { search.value = typed; change({...selection, q: typed, page: 1}, true); }
+  } catch {
+    // Keep native SSR cards and pagination reachable if the client fetch fails.
+    error.hidden = false;
+    const native = error.querySelector('a');
+    if (native && pages) { native.href = localLink('/' + catalogIndexFile(language)); native.hidden = false; }
+  }
+}
+el('catalog-retry').addEventListener('click', load);
+document.title = copy.title + ' · Mirséa';
+document.querySelector('meta[name="description"]').content = copy.description;
+for (const element of document.querySelectorAll('[data-c]')) element.textContent = copy[element.dataset.c];
+types.setAttribute('aria-label', copy.type); pager.setAttribute('aria-label', copy.pagination);
+search.placeholder = copy.hint; openSearch(); load();

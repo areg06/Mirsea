@@ -3,11 +3,13 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getStudies } from './public/studies.js';
 import { supportedLanguages } from './public/locales.js';
-import { applyPagesRoute, catalogFile, guideFile, pagesFile, toolFile } from './public/pages-paths.js';
+import { applyPagesRoute, catalogFile, catalogIndexFile, catalogPageFile, guideFile, pagesFile, productFile, toolFile } from './public/pages-paths.js';
 import { serviceDestination, validateServiceOrigin } from './public/pages-service.js';
 import { renderSharePage } from './share.mjs';
-import { renderCatalogPreview } from './catalog-preview.mjs';
+import { catalogPageSize, renderCatalogPreview } from './catalog-preview.mjs';
 
+import products from './public/catalog-data/products.json' with {type: 'json'};
+import { renderProductPage } from './public/product-detail.js';
 import { renderBandPreview } from './band-preview.mjs';
 import { renderBuyerPage } from './buyer-page.mjs';
 import { renderAdminPage } from './admin-page.mjs';
@@ -23,7 +25,7 @@ const sharedFiles = [
   'guide.css', 'home.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
   'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js',
   'ring-geometry.js', 'ring-stl.js', 'photo-relief.js', 'photo-relief.css', 'ring-photo-fit.js',
-  'catalog.js', 'catalog-copy.js', 'catalog.css', 'admin-locale.js'
+  'catalog.js', 'catalog-copy.js', 'catalog.css', 'product-copy.js', 'product-terms.js', 'product-gallery.js', 'product-detail.css', 'admin-locale.js'
 ];
 const brandBooks = ['Mirsea-Brand-Book.pdf', 'Mirsea-Logobook.pdf'];
 const campaignFiles = [
@@ -109,6 +111,12 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
     await copyPublications('channels/launch', join(stage, 'brand'), ['Mirsea-Brand-Files.zip']);
     await copyPublications('channels/launch', join(stage, 'social'), campaignFiles);
     await copyAssets(join(publicDir, 'assets'), join(stage, 'assets'));
+    const dataSource = join(publicDir, 'catalog-data');
+    const dataOutput = join(stage, 'catalog-data');
+    await copyAssets(join(dataSource, 'photos'), join(dataOutput, 'photos'));
+    for (const file of ['index.json', 'products.json', 'aliases.json']) {
+      await copyFile(join(dataSource, file), join(dataOutput, file));
+    }
     const catalogTemplate = await readFile(join(publicDir, 'catalog.html'), 'utf8');
     for (const name of sharedFiles) await cp(join(publicDir, name), join(stage, name));
     for (const directory of ['admin', 'studio', 'commission', 'track', '404']) {
@@ -167,15 +175,25 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
         const html = renderSocialPage(template, {language, page, staticPages: true, baseUrl: new URL('social/', site).href});
         await writeFile(join(stage, 'social', socialPageFilename(page, language)), html);
       }
-      const path = catalogFile(language);
-      const siteUrl = new URL(path, site).href;
-      const html = renderCatalogPreview(catalogTemplate, {
-        language, siteUrl, studyLink: id => posix.relative(posix.dirname(path), pagesFile(id, language)),
-        assetOrigin: site.href.slice(0, -1), catalogOnly: !serviceOrigin,
-        languageLink: code => posix.relative(posix.dirname(path), catalogFile(code))
-      });
-      await writeFile(join(stage, path), pagesHtml(html, language, null, serviceOrigin));
-      canonicalPages.push(siteUrl);
+      const pageCount = Math.ceil((products.length + getStudies(language).length) / catalogPageSize);
+      await mkdir(join(stage, 'catalog/pages', language), {recursive: true});
+      for (let page = 1; page <= pageCount + 1; page++) {
+        const nativeIndex = page > pageCount;
+        const localeFile = code => nativeIndex ? catalogIndexFile(code) : catalogPageFile(code, page);
+        const file = localeFile(language);
+        const siteUrl = new URL(file, site).href;
+        const html = renderCatalogPreview(catalogTemplate, {
+          products, language, siteUrl, nativeIndex, staticPage: nativeIndex ? 1 : page,
+          studyLink: (id, code = language) => '/' + pagesFile(id, code),
+          productLink: (id, code = language) => '/' + productFile(id, code),
+          pageLink: (index, code = language) => '/' + catalogPageFile(code, index),
+          browseLink: (code = language) => '/' + catalogIndexFile(code),
+          assetOrigin: site.href.slice(0, -1), catalogOnly: !serviceOrigin,
+          languageLink: code => posix.relative(posix.dirname(file), localeFile(code))
+        });
+        await writeFile(join(stage, file), pagesHtml(html, language, null, serviceOrigin));
+        if (!nativeIndex) canonicalPages.push(siteUrl);
+      }
       const guideUrl = new URL('/guide.html?lang=' + language, site);
       const guide = renderSharePage(guideUrl, renderOptions);
       canonicalPages.push(address(null, language, 'guide'));
@@ -189,6 +207,22 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
         const file = join(stage, pagesFile(study?.id, language) || 'index.html');
         await mkdir(dirname(file), {recursive: true});
         await writeFile(file, pagesHtml(html, language, study, serviceOrigin));
+      }
+    }
+    for (const product of products) {
+      await mkdir(join(stage, 'products', product.id), {recursive: true});
+      for (const language of supportedLanguages) {
+        const file = productFile(product.id, language);
+        const alternate = code => new URL(productFile(product.id, code), site).href;
+        const languageLink = code => './' + code + '.html';
+        const html = renderProductPage(product, {
+          language, catalogUrl: '/' + catalogFile(language), canonical: alternate(language), alternate,
+          assetUrl: path => path.startsWith('https://') ? path : '/' + path.replace(/^\/+/, ''),
+          assetOrigin: site.href.slice(0, -1),
+          navigation: {link: path => path, logoUrl: '/assets/wordmark.svg', catalogOnly: !serviceOrigin, languageLink}
+        });
+        await writeFile(join(stage, file), pagesHtml(html, language, null, serviceOrigin));
+        canonicalPages.push(alternate(language));
       }
     }
     // Existing query-style detail links continue to resolve via the catalog client.

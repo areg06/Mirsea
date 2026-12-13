@@ -1,4 +1,7 @@
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+import products from './public/catalog-data/products.json' with {type: 'json'};
+import { renderProductPage } from './public/product-detail.js';
 import { createReadStream } from 'node:fs';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
@@ -32,6 +35,29 @@ function localizedUrl(path, language) {
   return target.pathname + target.search + target.hash;
 }
 
+const productsById = new Map(products.map(row => [row.id, row]));
+
+function sendHtml(req, res, html, language) {
+  res.writeHead(200, {'content-type': 'text/html; charset=utf-8', 'content-language': language,
+    'content-length': Buffer.byteLength(html), 'cache-control': res.getHeader('cache-control') || 'no-cache'});
+  res.end(req.method === 'HEAD' ? undefined : html);
+}
+
+function serveProduct(req, res, url) {
+  const row = productsById.get(url.searchParams.get('id'));
+  if (!row) throw unknown();
+  const language = normalizeLanguage(url.searchParams.get('lang'));
+  const languageLink = code => localizedUrl('/product.html?id=' + row.id, code);
+  const navigation = {link: path => localizedUrl(path, language), languageLink, catalogOnly: false, logoUrl: '/assets/wordmark.svg'};
+  const html = renderProductPage(row, {
+    language, navigation, assetOrigin: publicOrigin,
+    assetUrl: path => path.startsWith('https://') ? path : '/' + path.replace(/^\/+/, ''),
+    catalogUrl: navigation.link('/catalog.html'), canonical: publicOrigin ? publicOrigin + languageLink(language) : undefined,
+    alternate: publicOrigin ? code => publicOrigin + languageLink(code) : undefined
+  });
+  sendHtml(req, res, html, language);
+}
+
 async function serveStudioPage(req, res, url, page) {
   const language = normalizeLanguage(url.searchParams.get('lang'));
   const canonicalPath = code => localizedUrl(url.pathname, code);
@@ -42,7 +68,18 @@ async function serveStudioPage(req, res, url, page) {
   const canonical = publicOrigin ? publicOrigin + canonicalPath(language) : undefined;
   let html;
   if (page === 'catalog') {
-    html = renderCatalogPreview(template, {language, params: url.searchParams, siteUrl: canonical, assetOrigin: publicOrigin});
+    const oldKey = url.searchParams.get('item');
+    if (oldKey?.includes('/')) {
+      const {default: aliases} = await import('./public/catalog-data/aliases.json', {with: {type: 'json'}});
+      const alias = createHash('sha256').update(oldKey).digest('hex').slice(0, 24);
+      const id = aliases[alias];
+      if (productsById.has(id)) {
+        res.writeHead(302, {location: localizedUrl('/product.html?id=' + id, language)});
+        return res.end();
+      }
+    }
+    html = renderCatalogPreview(template, {products, language, params: url.searchParams, siteUrl: canonical,
+      assetOrigin: publicOrigin, productLink: (id, code = language) => localizedUrl('/product.html?id=' + id, code)});
   } else if (page === 'band-studio') {
     html = renderBandPreview(template, {...navigation, language, params: url.searchParams, canonical,
       alternate: publicOrigin ? code => publicOrigin + canonicalPath(code) : undefined, assetOrigin: publicOrigin});
@@ -51,9 +88,7 @@ async function serveStudioPage(req, res, url, page) {
   } else {
     html = renderBuyerPage(template, {language, page, navigation, params: url.searchParams});
   }
-  res.writeHead(200, {'content-type': 'text/html; charset=utf-8', 'content-language': language,
-    'content-length': Buffer.byteLength(html), 'cache-control': res.getHeader('cache-control') || 'no-cache'});
-  res.end(req.method === 'HEAD' ? undefined : html);
+  sendHtml(req, res, html, language);
 }
 const counters = new Map();
 const limitWindow = 60 * 1000;
@@ -140,6 +175,7 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
         throw new RequestError(405, 'Use GET or HEAD.');
       }
       if (pathname === '/' || pathname === '/index.html' || pathname === '/piece.html' || pathname === '/guide.html') return serveSharePage(req, res, url);
+      if (pathname === '/product.html') return serveProduct(req, res, url);
       if (adminPage || pathname === '/workshop/' || pathname === '/workshop/index.html') return await serveStudioPage(req, res, url, 'admin');
       if (['/catalog.html', '/band-studio.html', '/commission.html', '/track.html'].includes(pathname)) {
         return await serveStudioPage(req, res, url, pathname.slice(1, -5));

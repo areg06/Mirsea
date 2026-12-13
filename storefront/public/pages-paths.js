@@ -8,6 +8,18 @@ export function catalogFile(language) {
   return language === 'en' ? 'catalog.html' : 'catalog/' + language + '.html';
 }
 
+export function catalogPageFile(language, page) {
+  return page === 1 ? catalogFile(language) : 'catalog/pages/' + language + '/' + page + '.html';
+}
+
+export function catalogIndexFile(language) {
+  return 'catalog/browse-' + language + '.html';
+}
+
+export function productFile(id, language) {
+  return 'products/' + id + '/' + language + '.html';
+}
+
 const toolPaths = {
   studio: 'band-studio.html',
   commission: 'commission.html',
@@ -33,6 +45,20 @@ export function pagesFile(study, language) {
 export function applyPagesRoute(target, base, language) {
   if (!target.pathname.startsWith(base)) return;
   const relative = target.pathname.slice(base.length);
+  const product = /^products\/(m-[0-9a-f]{20})\/(?:en|hy|ka|ru)\.html$/.exec(relative);
+  const productId = product?.[1] || (relative === 'product.html' && target.searchParams.get('id'));
+  if (productId && /^m-[0-9a-f]{20}$/.test(productId)) {
+    target.pathname = base + productFile(productId, language);
+    target.searchParams.delete('lang');
+    target.searchParams.delete('id');
+    return;
+  }
+  const catalogPage = /^catalog\/pages\/(?:en|hy|ka|ru)\/(\d+)\.html$/.exec(relative);
+  if (catalogPage || /^catalog\/browse-(?:en|hy|ka|ru)\.html$/.test(relative)) {
+    target.pathname = base + (catalogPage ? catalogPageFile(language, Number(catalogPage[1])) : catalogIndexFile(language));
+    target.searchParams.delete('lang');
+    return;
+  }
   const tool = toolRoute(relative);
   if (tool) {
     target.pathname = base + toolFile(tool, language);

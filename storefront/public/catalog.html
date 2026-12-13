@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf9f6">
-  <title>Design studies · Mirséa</title>
-  <meta name="description" content="Explore Mirséa’s original ring and pendant designs.">
+  <title>Jewelry collection · Mirséa</title>
+  <meta name="description" content="Browse rings, earrings, pendants, necklaces and bracelets by material and gemstone.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/catalog.css">
@@ -15,12 +15,12 @@
   <header id="studio-header"></header>
   <main id="main" class="catalog-page section-wrap">
     <header class="catalog-heading">
-      <h1 data-c="title">Design studies</h1>
+      <h1 data-c="title">Jewelry collection</h1>
       <details id="catalog-search-box">
         <summary><span class="catalog-search-icon" aria-hidden="true"></span><span data-c="search">Search</span></summary>
         <form id="catalog-form" method="get" role="search">
           <label for="catalog-search" class="visually-hidden" data-c="search">Search</label>
-          <input type="search" name="q" id="catalog-search" maxlength="160" placeholder="Name, metal or finish">
+          <input type="search" name="q" id="catalog-search" maxlength="160" placeholder="Name, reference, metal or stone">
           <input type="hidden" name="kind" id="search-kind" disabled>
           <input type="hidden" name="item" id="search-item" disabled>
           <input type="hidden" name="lang" id="search-language" disabled>
@@ -34,8 +34,9 @@
       <details id="catalog-refinements">
         <summary><span data-c="filters">Filters</span><span id="catalog-active"></span></summary>
         <div class="catalog-facets">
-          <label><span data-c="metal">Pictured metal</span><select id="catalog-metal" name="metal" form="catalog-form"></select></label>
-          <label><span data-c="form">Design form</span><select id="catalog-form-factor" name="form" form="catalog-form"></select></label>
+          <label><span data-c="metal">Metal or pictured tone</span><select id="catalog-metal" name="metal" form="catalog-form"></select></label>
+          <label><span data-c="stone">Gemstone</span><select id="catalog-stone" name="stone" form="catalog-form"></select></label>
+          <label><span data-c="form">Studio study form</span><select id="catalog-form-factor" name="form" form="catalog-form"></select></label>
           <button type="submit" form="catalog-form" data-c="apply">Apply filters</button>
         </div>
       </details>
@@ -46,9 +47,11 @@
       <a id="catalog-reset" href="/catalog.html" hidden data-c="reset">Clear filters</a>
     </div>
     <section class="catalog-results" aria-labelledby="catalog-results-title">
-      <h2 class="visually-hidden" id="catalog-results-title" data-c="results">Design studies</h2>
+      <h2 class="visually-hidden" id="catalog-results-title" tabindex="-1" data-c="results">Jewelry collection</h2>
       <p id="catalog-status" role="status"></p>
       <ul id="catalog-grid" class="catalog-grid"></ul>
+      <nav id="catalog-pagination" class="catalog-pagination" aria-label="Collection pages"></nav>
+      <div id="catalog-error" hidden><p data-c="failed">Interactive search could not load.</p><a hidden data-c="browse">Filter the complete collection</a><button id="catalog-retry" type="button" data-c="retry">Try again</button></div>
     </section>
   </main>
   <footer id="studio-footer"></footer>

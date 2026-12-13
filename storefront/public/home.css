@@ -89,6 +89,20 @@
 .campaign-studio:focus-visible, .campaign-links .home-button:focus-visible { outline-color: #fff; }
 .home-section-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 24px; margin-bottom: clamp(20px, 2.7vw, 44px); }
 .home-link { gap: 10px; color: var(--home-ink); }
+.category-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.45vw, 28px); list-style: none; padding: 0; margin: 0; }
+.category-list li, .category-choice { display: block; min-width: 0; }
+.category-choice img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: .93;
+  object-fit: contain;
+  padding: clamp(12px, 1.5vw, 26px) 4px;
+  background: #f6f7f0;
+}
+.category-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; font: 400 clamp(1.25rem, 2.1vw, 2.25rem)/1.15 var(--serif); overflow-wrap: anywhere; }
+.category-name .arrow-ne { font-size: .85rem; }
+.category-choice:hover .category-name > span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .studio-feature {
   display: grid;
   grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
@@ -144,6 +158,10 @@
   .home-wrap { padding-block: 48px; }
   .home-page h2 { font-size: clamp(2rem, 8vw, 3rem); }
   .home-section-head { margin-bottom: 16px; }
+  .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+  .category-choice img { padding: 8px 2px; aspect-ratio: 1.04; }
+  .category-name { padding-top: 8px; font-size: clamp(1.18rem, 5.2vw, 1.65rem); }
+  .category-name .arrow-ne { font-size: .72rem; }
   .studio-feature { grid-template-columns: minmax(0, 1fr); }
   .feature-plate { min-height: 0; }
   .feature-plate img { aspect-ratio: 1.42; max-height: 420px; }
