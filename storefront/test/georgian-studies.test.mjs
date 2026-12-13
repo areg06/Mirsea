@@ -81,7 +81,7 @@ test('Russian share responses expose localized titles, descriptions and fallback
   assert.equal(home.headers['content-language'], 'ru');
   assert.match(home.body, /<html lang="ru">/);
   assert.match(home.body, /property="og:title" content="Mirséa · Украшения на заказ в Ахалцихе"/);
-  assert.match(home.body, /property="og:description" content="Посмотрите эскизы/);
+  assert.match(home.body, /property="og:description" content="Откройте коллекцию колец/);
   const study = render('/piece.html?id=soft-edge&lang=ru');
   assert.match(study.body, /<title>Мягкая грань · Mirséa<\/title>/);
   assert.match(study.body, /property="og:image:alt" content="[^"]*\p{Script=Cyrillic}/u);

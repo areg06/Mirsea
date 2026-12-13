@@ -1,31 +1,27 @@
+:root { --paper: #fbf9f6; --ink: #241e20; --availability-accent: #591b2b; background: var(--paper); color: var(--ink); }
 .availability {
-  margin-block: clamp(2.5rem, 6.5vw, 7rem);
-  display: grid;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-  gap: clamp(2rem, 6vw, 6rem);
-  align-items: center;
+  width: min(100%, 1440px); margin: clamp(32px, 5.4vw, 82px) auto clamp(52px, 8vw, 120px);
+  display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 6vw, 96px); align-items: center;
 }
-.availability-copy { max-width: 38rem; }
-.availability h1 {
-  font-size: clamp(3.25rem, 6.2vw, 6.25rem);
-  line-height: 1.03;
-  letter-spacing: -.054em;
-  text-wrap: balance;
-}
-.availability h1 + p {
-  max-width: 43ch;
-  margin-top: 1.3rem;
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  line-height: 1.6;
-}
-.availability-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.6rem; margin-top: 2rem; }
-.availability-selection { margin-top: 1.6rem; padding: 1.2rem 0 0; border-top: 1px solid var(--rule); }
-.availability-selection h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); margin: .7rem 0 .3rem; }
-.availability-selection p:last-child { font-size: .88rem; }
-.availability-figure { position: relative; }
-.availability-figure img { display: block; aspect-ratio: 1.23; width: 100%; height: auto; object-fit: cover; }
-@media(max-width: 760px) {
-  .availability { grid-template-columns: 1fr; gap: 1.8rem; }
-  .availability h1 { font-size: clamp(2.6rem, 9vw, 4.2rem); }
-  .availability-figure img { aspect-ratio: 1.6; }
+.availability-copy { min-width: 0; }
+.availability h1 { font-size: clamp(3.4rem, 6.2vw, 6.6rem); line-height: .99; letter-spacing: -.054em; text-wrap: balance; overflow-wrap: anywhere; }
+.availability h1 + p { max-width: 41ch; margin-top: 1.15rem; font-size: clamp(1rem, 1.4vw, 1.18rem); line-height: 1.65; color: #605656; }
+.availability-selection { max-width: 30rem; border-block: 1px solid #d6cdc6; padding: 1rem 0; margin-top: 1.45rem; }
+.availability-selection .eyebrow { color: #645a5a; font: 500 .78rem/1.5 var(--sans); letter-spacing: .025em; text-transform: none; }
+.availability-selection h2 { margin: .24rem 0; font-size: clamp(1.65rem, 2.5vw, 2.3rem); }
+.availability-selection p:last-child { color: #645a5a; font-size: .86rem; line-height: 1.5; }
+.availability-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.3rem; margin-top: 1.65rem; }
+.availability-actions :is(.button,.line-link) { min-height: 44px; font: 500 .92rem/1.4 var(--sans); }
+.availability-actions .button { background: var(--availability-accent); color: #fffaf7; border: 1px solid var(--availability-accent); border-radius: 3px; padding: .62rem 1.15rem; }
+.availability-actions .button:hover { background: #401321; }
+.availability-actions .line-link { color: var(--availability-accent); }
+.availability-figure { min-width: 0; margin: 0; }
+.availability-figure img { display: block; width: 100%; height: auto; aspect-ratio: 1.15; object-fit: cover; background: #eee7e1; }
+.availability-figure figcaption { position: static; padding: .5rem 0 0; background: none; color: #645a5a; font: 400 .77rem/1.5 var(--sans); letter-spacing: 0; text-transform: none; }
+:where(:lang(hy),:lang(ka)) .availability h1 { line-height: 1.12; letter-spacing: -.035em; }
+@media (max-width: 760px) {
+  .availability { max-width: 650px; grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .availability h1 { font-size: clamp(2.7rem, 9vw, 4rem); }
+  .availability-figure img { aspect-ratio: 1.62; }
 }

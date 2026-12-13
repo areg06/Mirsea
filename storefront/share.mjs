@@ -68,19 +68,14 @@ export function renderSharePage(url, {address = pageAddress, languageAddress = a
   const study = piecePage && studies.find(piece => piece.id === url.searchParams.get('id'));
   const missing = piecePage && !study;
   const homeTitle = text('Mirséa · Custom jewelry in Akhaltsikhe', 'Mirséa · Պատվերով զարդեր Ախալցխայում', 'Mirséa · შეკვეთით დამზადებული სამკაულები ახალციხეში', 'Mirséa · Украшения на заказ в Ахалцихе');
-  const homeDescription = text('Explore Mirséa jewelry design studies and discuss a custom wedding band, engraving or pendant with the workshop in Akhaltsikhe, Georgia.',
-    'Դիտեք Mirséa-ի զարդերի դիզայնի էտյուդները և Ախալցխայի արհեստանոցի հետ քննարկեք պատվերով ամուսնական մատանին, փորագրությունը կամ կախազարդը։',
-    'დაათვალიერეთ Mirséa-ს სამკაულების ესკიზები და ახალციხის სახელოსნოსთან განიხილეთ საქორწინო ბეჭდის, გრავიურის ან გულსაკიდის შეკვეთა.',
-    'Посмотрите эскизы Mirséa и обсудите с мастерской в Ахалцихе обручальные кольца, гравировку или подвеску на заказ.');
+  const homeDescription = text('Explore rings, earrings, pendants and bracelets, or design a ring in the Mirséa studio in Akhaltsikhe, Georgia.',
+    'Բացահայտեք մատանիներ, ականջօղեր, կախազարդեր ու ապարանջաններ կամ ստեղծեք ձեր մատանին Ախալցխայի Mirséa ստուդիայում։',
+    'აღმოაჩინეთ ბეჭდები, საყურეები, გულსაკიდები და სამაჯურები ან შექმენით საკუთარი ბეჭედი Mirséa-ს სტუდიაში, ახალციხეში.',
+    'Откройте коллекцию колец, серёг, подвесок и браслетов или создайте своё кольцо в студии Mirséa в Ахалцихе.');
   const missingTitle = text('Study unavailable', 'Էտյուդը չի գտնվել', 'ესკიზი ვერ მოიძებნა', 'Эскиз не найден');
   const missingDescription = text('Choose another design from the collection.', 'Ընտրեք մեկ այլ էտյուդ հավաքածուից։', 'აირჩიეთ სხვა ესკიზი კოლექციიდან.', 'Выберите другой эскиз из коллекции.');
   let title = homeTitle;
-  let description = catalogOnly ? text(
-    'Explore wedding band, engraving and pendant design studies from the Mirséa workshop in Akhaltsikhe, Georgia.',
-    'Դիտեք Ախալցխայի Mirséa արհեստանոցի ամուսնական մատանիների, փորագրության և կախազարդերի դիզայնի էտյուդները։',
-    'დაათვალიერეთ ახალციხის Mirséa-ს სახელოსნოს საქორწინო ბეჭდების, გრავიურისა და გულსაკიდების დიზაინის ესკიზები.',
-    'Эскизы обручальных колец, гравировки и подвесок ювелирной мастерской Mirséa в Ахалцихе, Грузия.'
-  ) : homeDescription;
+  let description = homeDescription;
   const guide = guidePage ? getGuideMeta(language) : null;
   let html = guidePage ? renderGuide(language) : localizeStaticContent(piecePage ? pages.piece : pages.home, language, catalogOnly);
   if (guide) {
@@ -121,12 +116,12 @@ export function renderSharePage(url, {address = pageAddress, languageAddress = a
   if (missing) {
     meta.push('<meta name="robots" content="noindex">');
   } else {
-    const image = guide?.image || (study ? '/assets/' + study.id + '.webp' : '/assets/home-hero.webp');
+    const image = guide?.image || (study ? '/assets/' + study.id + '.webp' : '/assets/campaign-desktop.webp');
     const canonical = address(study, language, page);
     const properties = {
       'og:type': guidePage ? 'article' : 'website', 'og:site_name': 'Mirséa', 'og:title': title, 'og:description': description,
       'og:url': canonical, 'og:image': assetOrigin + image, 'og:image:type': 'image/webp',
-      'og:image:alt': guide?.alt || study?.alt || text('Design study of a hand wearing a brushed gold band and a slim silver band', 'Ձեռքին՝ անփայլ ոսկեգույն և նուրբ արծաթագույն մատանիներ․ դիզայնի էսքիզ', 'დიზაინის ესკიზი — ხელზე ოქროსფერი და ვერცხლისფერი ბეჭდებია', 'Эскиз двух колец на руке, золотистого и серебристого')
+      'og:image:alt': guide?.alt || study?.alt || text('Campaign study of a sculptural gold hoop against burgundy knitwear', 'Գինեգույն գործվածքի ֆոնին՝ ոսկեգույն օղաձև ականջօղ․ պատկերային էսքիզ', 'კამპანიის ესკიზი — ოქროსფერი საყურე ღვინისფერი ნაქსოვი ქსოვილის ფონზე', 'Визуальный этюд — объёмная золотистая серьга на фоне бордового трикотажа')
     };
     meta.push('<link rel="canonical" href="' + escapeHtml(canonical) + '">');
     for (const code of [...supportedLanguages, 'x-default']) {

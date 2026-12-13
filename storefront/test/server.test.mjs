@@ -315,7 +315,7 @@ test('shared study links expose localized metadata and use the studio’s config
   assert.match(english, /property="og:title" content="Fold Pendant · Mirséa"/);
   const home = await (await app.request('/?lang=hy')).text();
   assert.match(home, /property="og:title" content="Mirséa · Պատվերով զարդեր Ախալցխայում"/);
-  assert.ok(home.includes('property="og:image" content="' + origin + '/assets/home-hero.webp"'));
+  assert.ok(home.includes('property="og:image" content="' + origin + '/assets/campaign-desktop.webp"'));
   const unavailable = await app.request('/piece.html?id=unknown-study&lang=hy');
   assert.equal(unavailable.status, 404);
   assert.match(await unavailable.text(), /href="\/\?lang=hy#collection"/);

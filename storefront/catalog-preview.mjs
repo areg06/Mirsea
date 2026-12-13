@@ -89,9 +89,11 @@ function previewCard(card, language, assetBase) {
   const sellers = card.listings.map(item => '<a href="' + escapeHtml(item.url) + '">' + escapeHtml(item.name) + '</a>');
   const prices = new Set(card.listings.map(row => JSON.stringify([row.currency || row.currencySymbol || '', formatCatalogPrice(row, language)])));
   const price = prices.size === 1 ? formatCatalogPrice(primary, language) : '';
+  const caption = '<div class="catalog-card-caption"><h3>' + escapeHtml(card.title) + '</h3>' +
+    (price ? '<p class="catalog-price">' + escapeHtml(price) + '</p>' : '') + '</div>';
   return '<li data-catalog-preview><div class="catalog-card"><a href="' + escapeHtml(primary.url) + '">' + stage +
-    '<h3>' + escapeHtml(card.title) + '</h3></a><p class="catalog-source-name">' + escapeHtml(copy.source) + ' · ' +
-    sellers.join(' · ') + '</p>' + (price ? '<p class="catalog-price">' + escapeHtml(price) + '</p>' : '') + '</div></li>';
+    caption + '</a><p class="catalog-source-name">' + escapeHtml(copy.source) + ' · ' +
+    sellers.join(' · ') + '</p></div></li>';
 }
 
 function localizedPath(path, language) {
@@ -114,7 +116,7 @@ export function renderCatalogPreview(template, {catalogData = [], language = 'en
   const metadata = [
     '<meta property="og:type" content="website">',
     '<meta property="og:title" content="' + escapeHtml(title) + '">',
-    '<meta property="og:description" content="' + escapeHtml(copy.intro) + '">'
+    '<meta property="og:description" content="' + escapeHtml(copy.description) + '">'
   ];
   if (siteUrl) {
     metadata.push('<link rel="canonical" href="' + escapeHtml(siteUrl) + '">', '<meta property="og:url" content="' + escapeHtml(siteUrl) + '">');
@@ -132,8 +134,10 @@ export function renderCatalogPreview(template, {catalogData = [], language = 'en
   }
   return template.replace(/<html lang="[^"]*"/, '<html lang="' + language + '"')
     .replace(/<title>[^<]*<\/title>/, () => '<title>' + escapeHtml(title) + '</title>')
-    .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="' + escapeHtml(copy.intro) + '">')
+    .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="' + escapeHtml(copy.description) + '">')
     .replace(/(\bdata-c="(\w+)"[^>]*>)([^<]*)/g, (match, opening, key) => Object.hasOwn(copy, key) ? opening + escapeHtml(copy[key]) : match)
+    .replace(/<[^<>]+\bdata-aria-c="(\w+)"[^<>]*>/g, (tag, key) => Object.hasOwn(copy, key)
+      ? tag.replace(/\baria-label="[^"]*"/, () => 'aria-label="' + escapeHtml(copy[key]) + '"') : tag)
     .replace(/<noscript><p>[^<]*<\/p><\/noscript>/, () => '<noscript><p>' + fallback + '</p></noscript>')
     .replace('<header id="studio-header"></header>', () => '<header id="studio-header">' + renderStudioHeader(language, navigation) + '</header>')
     .replace('<footer id="studio-footer"></footer>', () => '<footer id="studio-footer">' + renderStudioFooter(language, navigation) + '</footer>')

@@ -3,71 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#faf6eb">
-  <meta name="description" content="Explore wedding band, engraving and pendant design studies from the Mirséa workshop in Akhaltsikhe, Georgia.">
-  <title>Mirséa · Custom jewelry in Akhaltsikhe</title>
+  <meta name="theme-color" content="#351119">
+  <meta name="description" content="Explore fine jewelry from Ti Amo, SofiVa and Your Gold, or design a ring with Mirséa in Akhaltsikhe.">
+  <title>Mirséa · Jewelry and ring studio</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/home.css">
   <script type="module" src="/studio.js"></script>
   <script type="module" src="/collection.js"></script>
 </head>
-<body>
+<body class="home-page">
   <header id="studio-header"></header>
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <figure class="hero-plate">
+    <section class="hero home-campaign" aria-labelledby="hero-title">
+      <figure class="campaign-plate">
         <picture>
-          <source media="(max-width: 760px)" srcset="/assets/hero-mobile.webp" width="760" height="848">
-          <img class="hero-image" src="/assets/home-hero.webp" width="1672" height="941" fetchpriority="high" alt="A hand wearing a brushed gold band beside a slender silver band." data-alt-hy="Ձեռքին՝ կողք կողքի անփայլ ոսկեգույն և նուրբ արծաթագույն մատանիներ։" data-alt-ka="ხელზე, მეზობელ თითებზე, მქრქალი ოქროსფერი და წვრილი ვერცხლისფერი ბეჭდებია." data-alt-ru="На соседних пальцах матовое золотистое кольцо и тонкое серебристое.">
+          <source media="(max-width: 700px)" srcset="/assets/campaign-mobile.webp" width="735" height="941">
+          <img class="hero-image" src="/assets/campaign-desktop.webp" width="1672" height="941" fetchpriority="high" alt="A folded gold hoop above a burgundy sweater, with a hand resting at the neck." data-alt-hy="Քանդակային ոսկեգույն օղաձև ականջօղ՝ գինեգույն գործվածքի կողքին։" data-alt-ka="სკულპტურული ფორმის ოქროსფერი საყურე შინდისფერი ნაქსოვი სამოსის ფონზე." data-alt-ru="Объёмная золотистая серьга-кольцо на ухе рядом с бордовым трикотажем.">
         </picture>
-        <figcaption data-hy="Դիզայնի էսքիզ" data-ka="დიზაინის ესკიზი" data-ru="Эскиз украшения">Design study</figcaption>
+        <figcaption data-hy="Mirséa · պատկերային էսքիզ" data-ka="Mirséa · განწყობის ესკიზი" data-ru="Mirséa · визуальный этюд">Mirséa · campaign study</figcaption>
       </figure>
-      <div class="hero-copy">
-        <h1 id="hero-title" data-hy="Մատանիներ պատվերով" data-ka="ბეჭდები შეკვეთით" data-ru="Кольца на заказ">Rings made to order</h1>
-        <a class="line-link hero-action" href="/band-studio.html"><span data-hy="Ստեղծել իմ մատանին" data-ka="შექმენით თქვენი ბეჭედი" data-ru="Создать своё кольцо">Design your ring</span><span class="arrow-ne" aria-hidden="true"></span></a>
+      <div class="campaign-title">
+        <h1 id="hero-title" data-hy="Նրբաճաշակ զարդեր" data-ka="საიუველირო კოლექცია" data-ru="Ювелирная коллекция">Fine jewelry</h1>
+        <div class="campaign-links">
+          <a class="home-button catalog-link" href="/catalog.html" data-hy="Դիտել զարդերը" data-ka="ნახეთ სამკაული" data-ru="Смотреть украшения">Shop jewelry</a>
+          <a class="campaign-studio" href="/band-studio.html" data-hy="Ստեղծել մատանի" data-ka="შექმენით ბეჭედი" data-ru="Создать кольцо">Design a ring</a>
+        </div>
       </div>
     </section>
 
-    <section id="collection" class="section-wrap collection" aria-labelledby="collection-title">
-      <div class="collection-title">
-        <h2 id="collection-title" data-hy="Արհեստանոցի էսքիզներ" data-ka="სახელოსნოს ესკიზები" data-ru="Эскизы мастерской">Workshop designs</h2>
-        <a class="line-link catalog-link" href="/catalog.html"><span data-hy="Բացել կատալոգը" data-ka="კატალოგის ნახვა" data-ru="Открыть каталог">Explore the catalog</span><span class="arrow-ne" aria-hidden="true"></span></a>
+    <section class="home-categories home-wrap" aria-labelledby="categories-title">
+      <div class="home-section-head">
+        <h2 id="categories-title" data-hy="Զարդերի տեսակներ" data-ka="სამკაულის სახეობები" data-ru="Виды украшений">Shop by category</h2>
+        <a class="home-link" href="/catalog.html"><span data-hy="Ամբողջ կատալոգը" data-ka="მთელი კატალოგი" data-ru="Весь каталог">View all jewelry</span><span class="arrow-ne" aria-hidden="true"></span></a>
       </div>
-      <div class="filters" role="group" aria-label="Filter design studies" data-aria-hy="Էտյուդների զտում" data-aria-ka="ესკიზების გაფილტვრა" data-aria-ru="Фильтр эскизов по типу украшения">
-        <button type="button" data-filter="all" aria-pressed="true" data-hy="Բոլորը" data-ka="ყველა სამკაული" data-ru="Все украшения">All pieces</button>
+      <ul class="category-list">
+        <li>
+          <a class="category-choice" href="/catalog.html?kind=ring">
+            <img src="/catalog-data/photos/91/43220986a341e50842c3d8.webp" width="600" height="750" loading="lazy" alt="Ti Amo Eleganza ring with a blue center stone" data-alt-hy="Ti Amo-ի Eleganza մատանին՝ կենտրոնում կապույտ քարով" data-alt-ka="Ti Amo-ს Eleganza ბეჭედი ლურჯი ცენტრალური ქვით" data-alt-ru="Кольцо Eleganza от Ti Amo с синим камнем в центре">
+            <span class="category-name"><span data-hy="Մատանիներ" data-ka="ბეჭდები" data-ru="Кольца">Rings</span><span class="arrow-ne" aria-hidden="true"></span></span>
+          </a>
+        </li>
+        <li>
+          <a class="category-choice" href="/catalog.html?kind=earrings">
+            <img src="/catalog-data/photos/17/cc2576f379d4f159fc9f6a.webp" width="600" height="750" loading="lazy" alt="Ti Amo Passion gold hoop earrings with heart details" data-alt-hy="Ti Amo-ի Passion ոսկեգույն օղաձև ականջօղերը՝ սրտաձև մանրամասներով" data-alt-ka="Ti Amo-ს Passion ოქროსფერი რგოლი საყურეები გულის დეტალით" data-alt-ru="Золотистые серьги-кольца Passion от Ti Amo с деталями в форме сердца">
+            <span class="category-name"><span data-hy="Ականջօղեր" data-ka="საყურეები" data-ru="Серьги">Earrings</span><span class="arrow-ne" aria-hidden="true"></span></span>
+          </a>
+        </li>
+        <li>
+          <a class="category-choice" href="/catalog.html?kind=pendant">
+            <img src="/catalog-data/photos/82/0f1e279360f20e33c19a9c.webp" width="600" height="750" loading="lazy" alt="Ti Amo Eleganza pendant with an amber-coloured centre" data-alt-hy="Ti Amo-ի Eleganza կախազարդը՝ սաթագույն կենտրոնով" data-alt-ka="Ti Amo-ს Eleganza გულსაკიდი ქარვისფერი ცენტრით" data-alt-ru="Подвеска Eleganza от Ti Amo с камнем янтарного оттенка">
+            <span class="category-name"><span data-hy="Կախազարդեր" data-ka="გულსაკიდები" data-ru="Подвески">Pendants</span><span class="arrow-ne" aria-hidden="true"></span></span>
+          </a>
+        </li>
+        <li>
+          <a class="category-choice" href="/catalog.html?kind=bracelet">
+            <img src="/catalog-data/photos/57/19b0a54e20e2dfa156261f.webp" width="600" height="750" loading="lazy" alt="Ti Amo Tango open bangle with green stones at the ends" data-alt-hy="Ti Amo-ի Tango բաց ապարանջանը՝ ծայրերին կանաչ քարերով" data-alt-ka="Ti Amo-ს Tango ღია სამაჯური ბოლოებზე მწვანე ქვებით" data-alt-ru="Разомкнутый браслет Tango от Ti Amo с зелёными камнями на концах">
+            <span class="category-name"><span data-hy="Ապարանջաններ" data-ka="სამაჯურები" data-ru="Браслеты">Bracelets</span><span class="arrow-ne" aria-hidden="true"></span></span>
+          </a>
+        </li>
+      </ul>
+      <p class="home-credit" data-hy="Լուսանկարները՝ Ti Amo-ի" data-ka="ფოტოები — Ti Amo" data-ru="Фотографии Ti Amo">Photography by Ti Amo</p>
+    </section>
+
+    <section class="studio-feature" id="workshop" aria-labelledby="workshop-title">
+      <figure class="feature-plate">
+        <img src="/assets/studio-feature.webp" width="1280" height="853" loading="lazy" alt="A blue wax signet and its gold counterpart beside a pencil drawing." data-alt-hy="Կապույտ մոմե կնիք-մատանին ու դրա ոսկեգույն տարբերակը՝ մատիտով արված գծագրի կողքին։" data-alt-ka="ლურჯი ცვილის საბეჭდავი ბეჭედი და მისი ოქროსფერი ვარიანტი ფანქრით შესრულებულ ჩანახატთან." data-alt-ru="Синяя восковая печатка и её золотистый вариант рядом с карандашным эскизом.">
+        <figcaption data-hy="Արհեստանոցի էսքիզ" data-ka="სახელოსნოს ესკიზი" data-ru="Этюд мастерской">Workshop study</figcaption>
+      </figure>
+      <div class="feature-copy">
+        <h2 id="workshop-title" data-hy="Մատանու ստուդիա" data-ka="ბეჭდის სტუდია" data-ru="Студия колец">The ring studio</h2>
+        <p data-hy="Օղա՞կ, կնիք-մատանի՞, թե՞ միաքար։ Փորձեք ձևերը 3D-ում։" data-ka="სადა, საბეჭდავი თუ ერთთვლიანი? მოსინჯეთ ფორმები 3D-ში." data-ru="Ободок, печатка или солитер? Примерьте формы в 3D.">Band, signet or solitaire? Try the forms in 3D.</p>
+        <a class="home-button" href="/band-studio.html" data-hy="Բացել ստուդիան" data-ka="სტუდიის გახსნა" data-ru="Открыть студию">Open the studio</a>
+        <div class="width-starts">
+          <span data-hy="Փորձել լայնությունը" data-ka="მოსინჯეთ სიგანე" data-ru="Выбрать ширину">Try a width</span>
+          <a href="/band-studio.html?design=band-v1&amp;profile=rounded&amp;width=2&amp;material=gold" data-hy="2 մմ" data-ka="2 მმ" data-ru="2 мм">2 mm</a>
+          <a href="/band-studio.html?design=band-v1&amp;profile=rounded&amp;width=8&amp;material=gold" data-hy="8 մմ" data-ka="8 მმ" data-ru="8 мм">8 mm</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection" class="home-studies home-wrap" aria-labelledby="collection-title">
+      <div class="home-section-head">
+        <h2 id="collection-title" data-hy="Արհեստանոցի էսքիզներ" data-ka="სახელოსნოს ესკიზები" data-ru="Эскизы мастерской">Workshop studies</h2>
+        <a class="home-link" href="/commission.html"><span data-hy="Պատվերների մասին" data-ka="შეკვეთების შესახებ" data-ru="О заказах" data-service-en="Commission a piece" data-service-hy="Պատվիրել զարդ" data-service-ka="სამკაულის შეკვეთა" data-service-ru="Заказать украшение">About commissions</span><span class="arrow-ne" aria-hidden="true"></span></a>
+      </div>
+      <div class="filters" role="group" aria-label="Filter design studies" data-aria-hy="Էսքիզների զտում" data-aria-ka="ესკიზების გაფილტვრა" data-aria-ru="Фильтр эскизов по типу украшения">
+        <button type="button" data-filter="all" aria-pressed="true" data-hy="Բոլորը" data-ka="ყველა" data-ru="Все">All</button>
         <button type="button" data-filter="ring" aria-pressed="false" data-hy="Մատանիներ" data-ka="ბეჭდები" data-ru="Кольца">Rings</button>
         <button type="button" data-filter="pendant" aria-pressed="false" data-hy="Կախազարդեր" data-ka="გულსაკიდები" data-ru="Подвески">Pendants</button>
       </div>
       <div class="pieces" id="piece-grid"></div>
       <p class="visually-hidden" id="piece-count" aria-live="polite"></p>
-    </section>
-
-    <section class="section-wrap comparison" aria-labelledby="comparison-title">
-      <div class="comparison-panel">
-        <div class="comparison-copy">
-          <h2 id="comparison-title" data-hy="Համեմատեք մատանիների լայնությունը" data-ka="შეადარეთ ბეჭდების სიგანე" data-ru="Сравните ширину колец">Compare band widths</h2>
-          <a class="line-link" href="/guide.html"><span data-hy="Ամուսնական մատանու ուղեցույց" data-ka="საქორწინო ბეჭდის გზამკვლევი" data-ru="Гид по обручальным кольцам">Wedding band guide</span><span class="arrow-ne" aria-hidden="true"></span></a>
-        </div>
-        <div class="band-pair">
-          <a class="band-option" href="/band-studio.html?design=band-v1&amp;profile=rounded&amp;width=2&amp;material=gold" aria-label="Open the 2 mm band in the ring studio" data-aria-hy="Բացել 2 մմ լայնությամբ մատանին ստուդիայում" data-aria-ka="გახსენით 2 მმ სიგანის ბეჭედი სტუდიაში" data-aria-ru="Открыть кольцо шириной 2 мм в студии">
-            <img src="/assets/home-band-narrow.webp" alt="" loading="lazy" width="589" height="523">
-            <span class="band-caption"><span data-hy="2 մմ" data-ka="2 მმ" data-ru="2 мм">2 mm</span><span class="arrow-ne" aria-hidden="true"></span></span>
-          </a>
-          <a class="band-option" href="/band-studio.html?design=band-v1&amp;profile=rounded&amp;width=8&amp;material=gold" aria-label="Open the 8 mm band in the ring studio" data-aria-hy="Բացել 8 մմ լայնությամբ մատանին ստուդիայում" data-aria-ka="გახსენით 8 მმ სიგანის ბეჭედი სტუდიაში" data-aria-ru="Открыть кольцо шириной 8 мм в студии">
-            <img src="/assets/home-band-wide.webp" alt="" loading="lazy" width="589" height="523">
-            <span class="band-caption"><span data-hy="8 մմ" data-ka="8 მმ" data-ru="8 мм">8 mm</span><span class="arrow-ne" aria-hidden="true"></span></span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section id="workshop" class="section-wrap workshop" aria-labelledby="workshop-title">
-      <figure><img src="/assets/bench-study.webp" loading="lazy" width="1200" height="800" alt="A wax model beside a metal band on drawing paper" data-alt-hy="Մոմե մոդելն ու մետաղե մատանին գծագրի վրա" data-alt-ka="ცვილის მოდელი და ლითონის ბეჭედი სახაზავ ქაღალდზე" data-alt-ru="Восковая модель и металлическое кольцо на листе с чертежом"><figcaption class="image-key" data-hy="Արհեստանոցի պատկերային էտյուդ" data-ka="სახელოსნოს ეტიუდი" data-ru="Эскиз мастерской">Workshop study</figcaption></figure>
-      <div class="workshop-copy">
-        <h2 id="workshop-title" data-hy="Մոմից մինչև մետաղ" data-ka="ცვილიდან ლითონამდე" data-ru="От воска к металлу">From wax to metal</h2>
-        <a class="line-link" href="/commission.html"><span data-hy="Պատվերների մասին" data-ka="შეკვეთების შესახებ" data-ru="О заказах" data-service-en="Bring us your idea" data-service-hy="Պատմել գաղափարի մասին" data-service-ka="გაგვიზიარეთ თქვენი იდეა" data-service-ru="Рассказать о своей идее">About commissions</span><span class="arrow-ne" aria-hidden="true"></span></a>
-      </div>
+      <a class="home-link study-guide" href="/guide.html"><span data-hy="Ամուսնական մատանու ուղեցույց" data-ka="საქორწინო ბეჭდის გზამკვლევი" data-ru="Гид по обручальным кольцам">Wedding band guide</span><span class="arrow-ne" aria-hidden="true"></span></a>
     </section>
   </main>
   <footer id="studio-footer"></footer>
-</body></html>
+</body>
+</html>

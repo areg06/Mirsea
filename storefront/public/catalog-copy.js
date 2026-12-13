@@ -11,6 +11,7 @@ export function formatCatalogPrice(row, language) {
 
 export const catalogCopy = {
   en: {
+    allJewelry: 'All jewelry', partners: 'Partners', images: 'Gallery', viewAt: 'View at {name}',
     title: 'Jewelry catalog', intro: 'Ti Amo · SofiVa · Your Gold',
     description: 'Explore jewelry from Ti Amo, SofiVa and Your Gold and visit the original listings.',
     specs: 'Specifications', ceramic: 'Ceramic', diamonds: 'Diamonds', gemstones: 'Gemstones',
@@ -28,6 +29,7 @@ export const catalogCopy = {
     results: 'Catalog results', noPhoto: 'See photos in the original listing', categoryDetail: 'Category'
   },
   hy: {
+    allJewelry: 'Բոլոր զարդերը', partners: 'Գործընկերներ', images: 'Լուսանկարներ', viewAt: 'Դիտել {name}-ի կայքում',
     title: 'Զարդերի կատալոգ', intro: 'Ti Amo · SofiVa · Your Gold',
     description: 'Բացահայտեք Ti Amo-ի, SofiVa-ի և Your Gold-ի զարդերն ու այցելեք դրանց էջերը։',
     specs: 'Բնութագրեր', ceramic: 'Կերամիկա', diamonds: 'Ադամանդներ', gemstones: 'Թանկարժեք քարեր',
@@ -45,6 +47,7 @@ export const catalogCopy = {
     results: 'Որոնման արդյունքներ', noPhoto: 'Դիտեք լուսանկարները զարդի սկզբնաղբյուր էջում', categoryDetail: 'Տեսակ'
   },
   ka: {
+    allJewelry: 'ყველა სამკაული', partners: 'პარტნიორები', images: 'ფოტოები', viewAt: 'ნახეთ {name}-ის საიტზე',
     title: 'სამკაულების კატალოგი', intro: 'Ti Amo · SofiVa · Your Gold',
     description: 'დაათვალიერეთ Ti Amo-ს, SofiVa-სა და Your Gold-ის სამკაულები და ეწვიეთ მათ გვერდებს.',
     specs: 'მახასიათებლები', ceramic: 'კერამიკა', diamonds: 'ბრილიანტები', gemstones: 'ძვირფასი ქვები',
@@ -62,6 +65,7 @@ export const catalogCopy = {
     results: 'ძიების შედეგები', noPhoto: 'ფოტოები იხილეთ სამკაულის თავდაპირველ გვერდზე', categoryDetail: 'კატეგორია'
   },
   ru: {
+    allJewelry: 'Все украшения', partners: 'Партнёры', images: 'Фотографии', viewAt: 'Смотреть на сайте {name}',
     title: 'Каталог украшений', intro: 'Ti Amo · SofiVa · Your Gold',
     description: 'Рассмотрите украшения Ti Amo, SofiVa и Your Gold и откройте их страницы в магазинах.',
     specs: 'Характеристики', ceramic: 'Керамика', diamonds: 'Бриллианты', gemstones: 'Драгоценные камни',

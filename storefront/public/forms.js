@@ -1,6 +1,6 @@
 import { bandCopy } from './band-copy.js';
 import { bandParameters, readBandDesign } from './band-design.js';
-import { language, localLink } from './studio.js';
+import { assetUrl, language, localLink } from './studio.js';
 import { getStudies } from './studies.js';
 
 const pageUrl = new URL(location.href);
@@ -177,11 +177,19 @@ function setupCommission() {
   const error = find('commission-error');
   let previousBody = [];
   let idempotencyKey = '';
-  const studyNames = Object.fromEntries(getStudies(language).map(study => [study.id, study.name]));
+  const studies = getStudies(language);
+  const studyNames = Object.fromEntries(studies.map(study => [study.id, study.name]));
   const piece = find('piece');
   const params = pageUrl.searchParams;
   const requested = params.getAll('piece').length === 1 ? params.get('piece') : '';
-  if (Object.hasOwn(studyNames, requested)) piece.value = studyNames[requested];
+  const selectedStudy = studies.find(item => item.id === requested);
+  if (selectedStudy) {
+    piece.value = selectedStudy.name;
+    const photo = find('commission-study-image');
+    photo.src = assetUrl('assets/' + selectedStudy.id + '.webp');
+    photo.alt = selectedStudy.alt;
+    find('commission-study-caption').textContent = selectedStudy.name + ' · ' + selectedStudy.spec;
+  }
   for (const name of Object.values(studyNames)) {
     const option = document.createElement('option');
     option.value = name;

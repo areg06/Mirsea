@@ -80,7 +80,9 @@ function showRecord(order, moveToDetail) {
   }
   byId('reference').textContent = order.reference;
   byId('piece-name').textContent = order.title;
-  byId('current-stage').textContent = stages[status(order)];
+  const stage = status(order);
+  byId('current-stage').textContent = stages[stage];
+  byId('current-stage').dataset.stage = stage;
   byId('piece-image').src = '../assets/' + order.image + '.webp';
   byId('brief').textContent = order.brief;
   byId('metal').textContent = order.metal;
@@ -94,7 +96,9 @@ function showRecord(order, moveToDetail) {
   const alerts = [['Inquiry received', order.inquiryAlert], ['Order confirmed', confirmation]];
   byId('alerts').replaceChildren(...alerts.map(([trigger, delivery]) => {
     const row = element('div');
-    row.append(element('dt', trigger), element('dd', delivery));
+    const state = element('dd', delivery);
+    if (delivery === 'Retrying delivery') state.dataset.state = 'retry';
+    row.append(element('dt', trigger), state);
     return row;
   }));
   byId('announcement').textContent = 'Showing ' + order.reference + ', ' + order.title + '.';
@@ -115,7 +119,10 @@ function filterQueue(filter) {
     button.setAttribute('aria-controls', 'record');
     const meta = element('span', undefined, 'record-meta');
     meta.append(element('span', order.reference, 'record-label'), dateNode(order.history[0][1]));
-    button.append(meta, element('span', order.title, 'record-name'), element('span', stages[status(order)], 'record-stage'));
+    const stage = status(order);
+    const statusLabel = element('span', stages[stage], 'record-stage');
+    statusLabel.dataset.stage = stage;
+    button.append(meta, element('span', order.title, 'record-name'), statusLabel);
     button.addEventListener('click', () => showRecord(order, true));
     row.append(button);
     return row;

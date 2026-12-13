@@ -51,7 +51,7 @@ function galleryCopy(study, language) {
     pan: t('Scroll or use the arrow keys to inspect the enlarged image.', 'Տեղաշարժեք պատկերը մատով կամ սլաքների ստեղներով՝ մանրամասն դիտելու համար։',
       'გადიდებული გამოსახულების დასათვალიერებლად გადაადგილეთ იგი თითით ან ისრიანი ღილაკებით.',
       'Перемещайте увеличенное изображение пальцем или клавишами со стрелками.'),
-    related: t('Another study', 'Մեկ այլ էտյուդ', 'სხვა ესკიზი', 'Другой эскиз'),
+    related: t('More design studies', 'Այլ դիզայնի էտյուդներ', 'სხვა დიზაინის ესკიზები', 'Другие эскизы'),
   };
 }
 
@@ -71,19 +71,18 @@ export function renderStudyDetail(study, options = {}) {
   const selectedMetal = metals.includes(material) ? material : study.metal;
   const src = escapeHtml(assetUrl('assets/' + study.id + '.webp'));
   const macro = escapeHtml(assetUrl('assets/' + study.id + '-detail.webp'));
-  const related = getStudies(language).find(item => item.id === (study.id === 'soft-edge' ? 'parallel-bands' : 'soft-edge'));
+  const related = getStudies(language).filter(item => item.id !== study.id);
   const viewTitle = {full: copy.full.name, close: copy.closeView + ' · ' + copy.close.name};
 
   const switches = ['full', 'close'].map(view => {
     const picture = view === 'full' ? src : macro;
     return `<a class="study-view-choice" href="${picture}" type="image/webp" data-study-view="${view}"${view === 'full' ? ' aria-current="true"' : ''}>
-      <img width="52" height="52" src="${picture}" alt=""><span>${escapeHtml(viewTitle[view])}</span></a>`;
+      <img width="74" height="74" src="${picture}" alt=""><span>${escapeHtml(viewTitle[view])}</span></a>`;
   }).join('');
   const gallery = `<section class="study-visuals" aria-label="${escapeHtml(copy.gallery)}">
     <figure class="study-figure"><a class="study-image-open" id="study-open" href="${src}" type="image/webp" aria-haspopup="dialog" aria-controls="study-inspector"
       aria-label="${escapeHtml(copy.enlarge + ' · ' + study.name)}">
       <img id="study-photo" width="724" height="724" src="${src}" alt="${escapeHtml(copy.full.alt)}" fetchpriority="high">
-      <span class="study-type">${escapeHtml(copy.concept)}</span>
       <span class="study-enlarge"><span class="study-plus" aria-hidden="true"></span>${escapeHtml(copy.enlarge)}</span></a>
       <figcaption id="study-caption" aria-live="polite">${escapeHtml(copy.full.caption)}</figcaption></figure>
     <nav class="study-choices" aria-label="${escapeHtml(copy.gallery)}">${switches}</nav></section>`;
@@ -98,20 +97,24 @@ export function renderStudyDetail(study, options = {}) {
       <button type="button" data-inspect-view="close" aria-pressed="false">${escapeHtml(viewTitle.close)}</button></div>
       <button type="button" id="study-zoom" aria-pressed="false">${escapeHtml(copy.zoom)}</button></div>
     <p id="study-dialog-caption" aria-live="polite"></p><p id="study-pan" class="study-pan" hidden>${escapeHtml(copy.pan)}</p></dialog>`;
-  return `<div class="piece-layout" data-rendered-study="${escapeHtml(study.id)}" data-gallery-lang="${language}" data-gallery-metal="${selectedMetal}" data-catalog="${catalogOnly}">${gallery}<div class="piece-copy"><p class="eyebrow">${text('The collection','Հավաքածու','კოლექცია','Коллекция')}</p><h1>${escapeHtml(study.name)}</h1>
-        <p>${escapeHtml(study.body)}</p><dl><dt>${text('Form','Ձև','ფორმა','Форма')}</dt><dd>${escapeHtml(study.detail)}</dd><dt>${text('Ordering','Պատվեր','შეკვეთა','Заказ')}</dt><dd>${text('Individual quote after design review','Անհատական առաջարկ՝ մանրամասները քննարկելուց հետո','ფასს დეტალების განხილვის შემდეგ შეგატყობინებთ','Мастер рассчитает стоимость после обсуждения деталей')}</dd></dl>
+  const relatedLinks = related.map(item => `<a href="${escapeHtml(localLink('/piece.html?id=' + item.id))}">
+    <img width="132" height="132" src="${escapeHtml(assetUrl('assets/' + item.id + '.webp'))}" alt="" loading="lazy">
+    <span><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.spec)}</small></span><span class="arrow-ne" aria-hidden="true"></span></a>`).join('');
+  return `<header class="study-heading"><div><span class="study-type">${escapeHtml(copy.concept)}</span><h1>${escapeHtml(study.name)}</h1></div>
+      <p>${escapeHtml(study.body)}</p></header>
+    <div class="piece-layout" data-rendered-study="${escapeHtml(study.id)}" data-gallery-lang="${language}" data-gallery-metal="${selectedMetal}" data-catalog="${catalogOnly}">${gallery}
+      <div class="piece-copy"><h2>${text('Design details','Դիզայնի մանրամասները','დიზაინის დეტალები','Детали дизайна')}</h2>
+        <dl><div><dt>${text('Form','Ձև','ფორმა','Форма')}</dt><dd>${escapeHtml(study.detail)}</dd></div>
+        <div><dt>${text('Ordering','Պատվեր','შეკვეთა','Заказ')}</dt><dd>${text('Individual quote after design review','Անհատական առաջարկ՝ մանրամասները քննարկելուց հետո','ფასს დეტალების განხილვის შემდეგ შეგატყობინებთ','Мастер рассчитает стоимость после обсуждения деталей')}</dd></div></dl>
         <fieldset class="metal-choice"><legend>${text('Metal to discuss','Քննարկվող մետաղ','სასურველი ლითონი','Какой металл вам ближе?')}</legend>
-          ${metals.map(m=>`<label><input type="radio" name="metal" value="${m}" ${m===selectedMetal?'checked':''}><span>${m==='gold'?text('Gold','Ոսկի','ოქრო','Золото'):text('Silver','Արծաթ','ვერცხლი','Серебро')}</span></label>`).join('')}</fieldset>
+          ${metals.map(m=>`<label><input type="radio" name="metal" value="${m}" ${m===selectedMetal?'checked':''}><span><i class="study-metal study-metal-${m}" aria-hidden="true"></i>${m==='gold'?text('Gold','Ոսկի','ოქრო','Золото'):text('Silver','Արծաթ','ვერცხლი','Серебро')}</span></label>`).join('')}</fieldset>
         <div class="piece-actions">
           ${study.type === 'ring' ? `<a class="button dark" id="customize-ring" href="${escapeHtml(localLink('/band-studio.html?piece='+study.id+'&material='+selectedMetal))}"><span>${text('Customize this ring','Փոփոխել մատանու դիզայնը','შეცვალეთ ამ ბეჭდის დიზაინი','Изменить дизайн кольца')}</span><span class="arrow-ne" aria-hidden="true"></span></a>` : ''}
           <a class="${study.type === 'ring' ? 'line-link' : 'button dark'}" id="inquire" href="${escapeHtml(localLink('/commission.html?piece='+study.id+'&material='+selectedMetal))}"><span>${catalogOnly ? text('About commissions','Պատվերների մասին','შეკვეთების შესახებ','О заказах') : text('Discuss this design','Քննարկել այս տարբերակը','ამ დიზაინის განხილვა','Обсудить этот эскиз')}</span><span class="arrow-ne" aria-hidden="true"></span></a>
         </div>
         <p class="detail-note">${text('Concept illustration. Final dimensions, materials, cost and timing are agreed with the maker.','Պատկերը դիզայնի էտյուդ է։ Չափսերը, նյութը, արժեքն ու ժամկետները կհստակեցնենք վարպետի հետ։','სურათზე დიზაინის ესკიზია. ზომებს, მასალას, ფასსა და დამზადების ვადას ოსტატთან შეათანხმებთ.','На иллюстрации показан эскиз. Размеры, материал, стоимость и срок изготовления вы согласуете с мастером.')}</p>
       </div></div>
-    <aside class="study-related"><a href="${escapeHtml(localLink('/piece.html?id=' + related.id))}">
-      <img width="88" height="88" src="${escapeHtml(assetUrl('assets/' + related.id + '.webp'))}" alt="" loading="lazy">
-      <span><small>${escapeHtml(copy.related)}</small><strong>${escapeHtml(related.name)}</strong></span>
-      <span class="arrow-ne" aria-hidden="true"></span></a></aside>${inspector}`;
+    <aside class="study-related"><h2>${escapeHtml(copy.related)}</h2><div class="study-related-list">${relatedLinks}</div></aside>${inspector}`;
 }
 
 export function enhanceStudyGallery(root, study, language, assetUrl) {

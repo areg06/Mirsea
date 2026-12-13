@@ -44,7 +44,54 @@ let shareAttempt = 0;
 document.title = copy.title + ' · Mirséa';
 document.querySelector('meta[name="description"]').content = copy.intro;
 for (const element of document.querySelectorAll('[data-copy]')) element.textContent = copy[element.dataset.copy];
-document.getElementById('collection-link').href = localLink('/#collection');
+document.getElementById('collection-link').href = localLink('/catalog.html');
+const tablist = document.getElementById('editor-tabs');
+const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+tablist.setAttribute('aria-label', copy.editorLabel);
+
+function showPanel(id) {
+  for (const tab of tabs) {
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    const current = panel.id === id;
+    panel.hidden = !current;
+    tab.setAttribute('aria-selected', String(current));
+    tab.tabIndex = current ? 0 : -1;
+  }
+  syncLanguageLinks();
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener('click', () => showPanel(tab.getAttribute('aria-controls')));
+  tab.addEventListener('keydown', event => {
+    const next = {ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const nextTab = tabs[(next + tabs.length) % tabs.length];
+    nextTab.focus();
+    nextTab.click();
+  });
+}
+for (const link of document.querySelectorAll('[data-open-panel]')) {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    const panel = document.getElementById(link.dataset.openPanel);
+    showPanel(panel.id);
+    tablist.querySelector('[aria-selected="true"]').focus({preventScroll: true});
+    tablist.scrollIntoView({block: 'nearest'});
+  });
+}
+
+function openPanelForFragment() {
+  const target = document.getElementById(location.hash.slice(1));
+  const panel = target?.closest('.editor-panel');
+  if (panel) {
+    showPanel(panel.id);
+    requestAnimationFrame(() => target.scrollIntoView({block: 'start'}));
+  }
+}
+openPanelForFragment();
+window.addEventListener('hashchange', openPanelForFragment);
+
 function syncControls() {
   for (const field of ['style', 'metal', 'profile', 'finish', 'stone']) {
     controls.elements.namedItem(field).value = design[field];
@@ -73,12 +120,21 @@ function designLink(path, locale = language) {
   return localLink(path + '?' + bandParameters(choices, piece), locale);
 }
 
+function syncLanguageLinks() {
+  const panelId = tablist.querySelector('[aria-selected="true"]').getAttribute('aria-controls');
+  const fragment = panelId === 'design-editor' ? '' : '#' + panelId;
+  for (const option of document.querySelectorAll('.language-option')) {
+    option.href = designLink('/band-studio.html', option.hreflang) + fragment;
+  }
+}
+
 function activeRelief(variant) {
   return variant.style === 'signet' ? variant.relief : null;
 }
 
-function designSummary(variant) {
-  const parts = [copy[variant.style], copy[variant.metal], copy[variant.finish], copy[variant.profile], variant.width + ' ' + copy.unit];
+function designSummary(variant, includeStyle = true) {
+  const parts = [copy[variant.metal], copy[variant.finish], copy[variant.profile], variant.width + ' ' + copy.unit];
+  if (includeStyle) parts.unshift(copy[variant.style]);
   if (variant.style === 'solitaire') parts.push(copy[variant.stone]);
   if (activeRelief(variant)) parts.push(copy.reliefIncluded);
   return parts.join(' · ');
@@ -93,15 +149,15 @@ const reliefTool = initPhotoRelief(document.getElementById('relief-tool'), {
 function renderChoices() {
   const width = design.width + ' ' + copy.unit;
   const summary = designSummary(design);
-  caption.textContent = study ? study.name + ' — ' + summary : summary;
+  document.getElementById('model-name').textContent = study ? study.name : copy[design.style];
+  caption.textContent = designSummary(design, Boolean(study));
+  document.getElementById('save-summary').textContent = study ? study.name + ' · ' + summary : summary;
   canvas.setAttribute('aria-label', copy.model + ' · ' + summary);
   widthValue.value = width;
   controls.elements.width.setAttribute('aria-valuetext', width);
   commission.href = designLink('/commission.html');
   commission.hidden = catalogOnly;
-  for (const option of document.querySelectorAll('.language-option')) {
-    option.href = designLink('/band-studio.html', option.hreflang);
-  }
+  syncLanguageLinks();
   if (designA) {
     document.getElementById('summary-b').textContent = summary;
     comparisonViewB?.set(design);
@@ -136,6 +192,7 @@ startCompare.addEventListener('click', () => {
     title.focus();
     return;
   }
+  showPanel('design-editor');
   designA = { ...design };
   singleView.hidden = true;
   comparison.hidden = false;

@@ -1,19 +1,17 @@
 import { escapeHtml } from './public/html.js';
 import { bandParameters } from './public/band-design.js';
-import { normalizeLanguage } from './public/locales.js';
+import { normalizeLanguage, selectCopy } from './public/locales.js';
 
 const copy = {
   en: {
     title: 'Wedding band guide', metaTitle: 'Wedding band guide · Width, profile, engraving and fit · Mirséa',
     description: 'Compare 2, 5 and 8 mm wedding bands, see how the outer profile changes a ring, and prepare the engraving and sizing details for the maker.',
-    lead: 'Two bands can belong together and still look different on each hand. Start by comparing their shapes. Then decide which details you want to share.',
-    back: 'Back to the collection', topics: 'In this guide', model: 'Open in the ring studio', start: 'Try the 5 mm band',
-    heroCaption: 'Design study · Gold tone, rounded profile, 5 mm',
+    lead: 'Compare the rings for each hand, then choose the details you’d like them to share.',
+    back: 'Back to the collection', topics: 'In this guide', model: 'Open in the ring studio',
     heroAlt: 'A gold-tone band with a rounded outer surface, shown at an angle.',
     width: {
       label: 'Width', title: 'How wide should the band be?',
-      body: 'Band width is the distance from one edge to the other along your finger. Compare these two gold-tone models with the same rounded profile. If you wear another ring on the same finger, consider how much space the pair will take up together.',
-      narrow: '2 mm · A narrow band', wide: '8 mm · A broad band',
+      body: 'Band width is the distance from one edge to the other along your finger. The three gold-tone studies share the same rounded profile and scale. If you wear another ring on the same finger, consider how much space the pair will take up together.',
       narrowAlt: 'A narrow 2 mm gold-tone band with a rounded edge.', wideAlt: 'The same rounded profile on a broad 8 mm gold-tone band.'
     },
     profile: {
@@ -44,14 +42,12 @@ const copy = {
   hy: {
     title: 'Ամուսնական մատանու ընտրություն', metaTitle: 'Ամուսնական մատանու ընտրություն · Լայնություն, ձև, փորագրություն և չափ · Mirséa',
     description: 'Համեմատեք 2, 5 և 8 մմ լայնությամբ ամուսնական մատանիները, ընտրեք արտաքին ձևը և նախապատրաստեք փորագրության ու չափի մանրամասները վարպետի համար։',
-    lead: 'Զույգ մատանիները կարող են լրացնել միմյանց և ամեն մեկի ձեռքին տարբեր տեսք ունենալ։ Սկսեք ձևերի համեմատությունից, հետո որոշեք՝ որ մանրուքներն եք ուզում ընդհանուր պահել։',
-    back: 'Վերադառնալ հավաքածուին', topics: 'Այս ուղեցույցում', model: 'Բացել մատանիների ստուդիայում', start: 'Փորձել 5 մմ տարբերակը',
-    heroCaption: 'Դիզայնի էտյուդ · Ոսկեգույն, կլորավուն մակերես, 5 մմ',
+    lead: 'Համեմատեք զույգի մատանիները և որոշեք՝ որ մանրուքներն եք ուզում ընդհանուր պահել։',
+    back: 'Վերադառնալ հավաքածուին', topics: 'Այս ուղեցույցում', model: 'Բացել մատանիների ստուդիայում',
     heroAlt: 'Կլորավուն արտաքին մակերեսով ոսկեգույն մատանի՝ թեք դիրքով։',
     width: {
       label: 'Լայնություն', title: 'Որքա՞ն լայն մատանի ընտրել',
-      body: 'Լայնությունը մատանու մի եզրից մյուսն ընկած հեռավորությունն է՝ մատի երկայնքով։ Համեմատեք նույն կլորավուն ձևով այս երկու ոսկեգույն մոդելները։ Եթե նույն մատին մեկ այլ մատանի էլ եք կրում, նկատի ունեցեք, թե երկուսը միասին որքան տեղ կզբաղեցնեն։',
-      narrow: '2 մմ · Նեղ մատանի', wide: '8 մմ · Լայն մատանի',
+      body: 'Լայնությունը մատանու մի եզրից մյուսն ընկած հեռավորությունն է՝ մատի երկայնքով։ Երեք ոսկեգույն մոդելներն ունեն նույն կլորավուն ձևը և պատկերված են նույն մասշտաբով։ Եթե նույն մատին մեկ այլ մատանի էլ եք կրում, նկատի ունեցեք, թե երկուսը միասին որքան տեղ կզբաղեցնեն։',
       narrowAlt: 'Կլորավուն եզրով նեղ ոսկեգույն մատանի՝ 2 մմ լայնությամբ։', wideAlt: 'Նույն կլորավուն ձևը՝ 8 մմ լայնությամբ ոսկեգույն մատանու վրա։'
     },
     profile: {
@@ -82,14 +78,12 @@ const copy = {
   ka: {
     title: 'როგორ ავირჩიოთ საქორწინო ბეჭდები', metaTitle: 'საქორწინო ბეჭდის გზამკვლევი · სიგანე, ფორმა, გრავიურა და ზომა · Mirséa',
     description: 'შეადარეთ 2, 5 და 8 მმ სიგანის საქორწინო ბეჭდები, შეარჩიეთ გარეთა პროფილი და მოამზადეთ გრავიურისა და ზომის დეტალები ოსტატთან განსახილველად.',
-    lead: 'წყვილის ბეჭდები შეიძლება ერთმანეთს უხდებოდეს და თითოეულ ხელზე განსხვავებულად გამოიყურებოდეს. ჯერ ფორმები შეადარეთ, შემდეგ გადაწყვიტეთ, რომელი დეტალი გექნებათ საერთო.',
-    back: 'კოლექციაში დაბრუნება', topics: 'გზამკვლევის თემები', model: 'ბეჭდის სტუდიაში გახსნა', start: 'სცადეთ 5 მმ სიგანის ბეჭედი',
-    heroCaption: 'დიზაინის ესკიზი · ოქროსფერი, მომრგვალებული პროფილი, 5 მმ',
+    lead: 'შეადარეთ ბეჭდები და გადაწყვიტეთ, რომელი დეტალი ექნება ორივეს საერთო.',
+    back: 'კოლექციაში დაბრუნება', topics: 'გზამკვლევის თემები', model: 'ბეჭდის სტუდიაში გახსნა',
     heroAlt: 'კუთხით დანახული ოქროსფერი ბეჭედი მომრგვალებული გარეთა ზედაპირით.',
     width: {
       label: 'სიგანე', title: 'რა სიგანის ბეჭედი ავირჩიოთ?',
-      body: 'სიგანე არის თითის გასწვრივ გაზომილი მანძილი ბეჭდის ერთი კიდიდან მეორემდე. ამ ორ ოქროსფერ მოდელს ერთნაირი მომრგვალებული პროფილი აქვს. თუ იმავე თითზე კიდევ ერთ ბეჭედს ატარებთ, გაითვალისწინეთ, რამდენ ადგილს დაიკავებს ორივე ერთად.',
-      narrow: '2 მმ · ვიწრო ბეჭედი', wide: '8 მმ · განიერი ბეჭედი',
+      body: 'სიგანე არის თითის გასწვრივ გაზომილი მანძილი ბეჭდის ერთი კიდიდან მეორემდე. სამივე ოქროსფერ მოდელს ერთნაირი მომრგვალებული პროფილი აქვს და ერთი მასშტაბითაა გამოსახული. თუ იმავე თითზე კიდევ ერთ ბეჭედს ატარებთ, გაითვალისწინეთ, რამდენ ადგილს დაიკავებს ორივე ერთად.',
       narrowAlt: 'ვიწრო, 2 მმ სიგანის ოქროსფერი ბეჭედი მომრგვალებული კიდით.', wideAlt: 'იმავე მომრგვალებული პროფილის განიერი, 8 მმ სიგანის ოქროსფერი ბეჭედი.'
     },
     profile: {
@@ -120,14 +114,12 @@ const copy = {
   ru: {
     title: 'Как выбрать обручальные кольца', metaTitle: 'Как выбрать обручальные кольца · Ширина, профиль, гравировка и размер · Mirséa',
     description: 'Сравните обручальные кольца шириной 2, 5 и 8 мм, выберите наружный профиль и подготовьте пожелания по гравировке и размеру для ювелира.',
-    lead: 'Парные кольца могут сочетаться и при этом выглядеть по-разному на ваших руках. Для начала сравните формы, а потом решите, какие детали у вас будут общими.',
-    back: 'Вернуться к коллекции', topics: 'В этом руководстве', model: 'Открыть в студии колец', start: 'Открыть модель шириной 5 мм',
-    heroCaption: 'Дизайн-этюд · Золотистый оттенок, округлый профиль, 5 мм',
+    lead: 'Сравните кольца для каждого из вас и решите, какие детали будут общими.',
+    back: 'Вернуться к коллекции', topics: 'В этом руководстве', model: 'Открыть в студии колец',
     heroAlt: 'Золотистое кольцо с округлой внешней поверхностью, вид под углом.',
     width: {
       label: 'Ширина', title: 'Какую ширину выбрать?',
-      body: 'Ширину измеряют от одного края ободка до другого вдоль пальца. У двух золотистых моделей ниже одинаковый округлый профиль. Если вы носите на этом пальце ещё одно кольцо, подумайте, сколько места они займут вместе.',
-      narrow: '2 мм · Узкое кольцо', wide: '8 мм · Широкое кольцо',
+      body: 'Ширину измеряют от одного края ободка до другого вдоль пальца. Все три золотистых модели показаны в одном масштабе и имеют один и тот же округлый профиль. Если вы носите на этом пальце ещё одно кольцо, подумайте, сколько места они займут вместе.',
       narrowAlt: 'Узкое золотистое кольцо шириной 2 мм с округлым краем.', wideAlt: 'Широкое золотистое кольцо шириной 8 мм с тем же округлым профилем.'
     },
     profile: {
@@ -177,48 +169,49 @@ export function renderGuide(language) {
     const piece = metal === 'silver' ? 'parallel-bands' : 'soft-edge';
     return link('/band-studio.html', bandParameters({width, profile, metal}, piece));
   }
-  function specimen(file, alt, title, href, ratio) {
-    return `<figure class="guide-specimen">
-      <div class="guide-object"><img class="object-${file}" loading="lazy" src="${art}${file}.webp" ${ratio} alt="${escapeHtml(alt)}"></div>
-      <figcaption><h3>${escapeHtml(title)}</h3><a class="line-link" href="${href}" aria-label="${escapeHtml(text.model + ' · ' + title)}">${escapeHtml(text.model)}<span class="arrow-ne" aria-hidden="true"></span></a></figcaption>
-    </figure>`;
+  const t = selectCopy.bind(null, language);
+  const widthUnit = t('mm', 'մմ', 'მმ', 'мм');
+  const widthNames = [
+    [2, t('Narrow', 'Նեղ', 'ვიწრო', 'Узкое'), text.width.narrowAlt, 747, 557],
+    [5, t('Medium', 'Միջին', 'საშუალო', 'Среднее'), text.heroAlt, 760, 619],
+    [8, t('Broad', 'Լայն', 'განიერი', 'Широкое'), text.width.wideAlt, 782, 694]
+  ];
+  const openWidth = t('Choose a study to open in 3D', 'Ընտրեք էտյուդը և բացեք 3D տեսքը', 'აირჩიეთ ესკიზი 3D-ში სანახავად', 'Выберите эскиз для просмотра в 3D');
+  function profile(file, alt, name, href, width, height) {
+    return `<a class="guide-profile-choice" href="${href}" aria-label="${escapeHtml(text.model + ' · ' + name)}">
+      <span class="guide-profile-object"><img loading="lazy" src="${art}${file}.webp" width="${width}" height="${height}" alt="${escapeHtml(alt)}"></span>
+      <span class="guide-profile-name">${escapeHtml(name)}<span class="arrow-ne" aria-hidden="true"></span></span></a>`;
   }
   return `<!doctype html>
 <html lang="${language}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf6eb">
+  <meta name="theme-color" content="#fbf9f6">
   <title>${escapeHtml(meta.title)}</title>
   <meta name="description" content="${escapeHtml(meta.description)}">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/guide.css">
   <script type="module" src="/studio.js"></script>
-</head>
-<body>
-  <header id="studio-header"></header>
+</head><body><header id="studio-header"></header>
   <main id="main" class="band-guide section-wrap">
-    <div class="guide-cover">
-      <div class="cover-copy">
-        <a class="guide-back" href="${link('/', undefined, '#collection')}">${escapeHtml(text.back)}</a>
-        <h1>${escapeHtml(text.title)}</h1>
-        <p>${escapeHtml(text.lead)}</p>
-        <a class="button dark" href="${model(5)}">${escapeHtml(text.start)}<span class="arrow-ne" aria-hidden="true"></span></a>
-      </div>
-      <figure class="guide-hero-art"><img src="${art}gold-rounded-5.webp" alt="${escapeHtml(text.heroAlt)}" width="760" height="619" fetchpriority="high"><figcaption>${escapeHtml(text.heroCaption)}</figcaption></figure>
-    </div>
-    <nav class="guide-contents" aria-label="${escapeHtml(text.topics)}">${topics.map(id => `<a href="#${id}">${escapeHtml(text[id].label)}</a>`).join('')}</nav>
-    <section id="width" class="guide-section guide-compare" aria-labelledby="width-title">
-      <div class="guide-intro"><h2 id="width-title">${escapeHtml(text.width.title)}</h2><p>${escapeHtml(text.width.body)}</p></div>
-      <div class="guide-pair">
-        ${specimen('gold-rounded-2', text.width.narrowAlt, text.width.narrow, model(2), 'width="747" height="557"')}
-        ${specimen('gold-rounded-8', text.width.wideAlt, text.width.wide, model(8), 'width="782" height="694"')}
-      </div>
+    <header class="guide-cover"><a class="guide-back" href="${link('/', undefined, '#collection')}"><span aria-hidden="true">←</span> ${escapeHtml(text.back)}</a>
+      <div class="guide-heading"><h1>${escapeHtml(text.title)}</h1><p>${escapeHtml(text.lead)}</p></div>
+      <nav class="guide-contents" aria-label="${escapeHtml(text.topics)}">${topics.map(id => `<a href="#${id}">${escapeHtml(text[id].label)}</a>`).join('')}</nav>
+    </header>
+    <section id="width" class="guide-width" aria-labelledby="width-title">
+      <div class="guide-width-heading"><h2 id="width-title">${escapeHtml(text.width.title)}</h2>
+        <span>${escapeHtml(openWidth)}</span></div>
+      <div class="guide-widths">${widthNames.map(([width, name, alt, pixels, height]) => `<a class="guide-width-choice" href="${model(width)}" aria-label="${escapeHtml(text.model + ' · ' + width + ' ' + widthUnit + ' · ' + name)}">
+        <span class="guide-width-object"><img class="object-width-${width}" src="${art}gold-rounded-${width}.webp" width="${pixels}" height="${height}" alt="${escapeHtml(alt)}"></span>
+        <span class="guide-width-caption"><span class="guide-measure">${width} <small>${widthUnit}</small></span>
+        <span class="guide-width-name">${escapeHtml(name)}</span><span class="arrow-ne" aria-hidden="true"></span></span></a>`).join('')}</div>
+      <p class="guide-compare-note">${escapeHtml(text.width.body)}</p>
     </section>
-    <section id="profile" class="guide-section guide-compare" aria-labelledby="profile-title">
+    <section id="profile" class="guide-section guide-profiles" aria-labelledby="profile-title">
       <div class="guide-intro"><h2 id="profile-title">${escapeHtml(text.profile.title)}</h2><p>${escapeHtml(text.profile.body)}</p></div>
-      <div class="guide-pair">
-        ${specimen('gold-rounded-5', text.heroAlt, text.profile.rounded, model(5), 'width="760" height="619"')}
-        ${specimen('gold-flat-5', text.profile.flatAlt, text.profile.flat, model(5, 'flat'), 'width="766" height="635"')}
+      <div class="guide-profile-pair">
+        ${profile('gold-rounded-5', text.heroAlt, text.profile.rounded, model(5), 760, 619)}
+        ${profile('gold-flat-5', text.profile.flatAlt, text.profile.flat, model(5, 'flat'), 766, 635)}
       </div>
     </section>
     <section id="engraving" class="guide-section guide-engraving" aria-labelledby="engraving-title">
@@ -234,7 +227,5 @@ export function renderGuide(language) {
         <a class="line-link" href="${link('/piece.html', new URLSearchParams({id: 'parallel-bands'}))}">${escapeHtml(text.brief.study)}</a></div>
       </div><img loading="lazy" src="${art}silver-rounded-5.webp" width="760" height="619" alt="${escapeHtml(text.brief.alt)}">
     </section>
-  </main>
-  <footer id="studio-footer"></footer>
-</body></html>`;
+  </main><footer id="studio-footer"></footer></body></html>`;
 }

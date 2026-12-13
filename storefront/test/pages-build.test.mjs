@@ -139,7 +139,7 @@ test('Pages export contains public catalog files and complete, localized share l
       assert.ok(html.includes('rel="canonical" href="' + canonical + '"'));
       assert.ok(html.includes('property="og:url" content="' + canonical + '"'));
       assert.ok(html.includes('rel="alternate" hreflang="ru" href="' + new URL(pagesFile(study?.id, 'ru'), site).href + '"'));
-      assert.ok(html.includes('property="og:image" content="' + new URL('assets/' + (study?.id || 'home-hero') + '.webp', site).href + '"'));
+      assert.ok(html.includes('property="og:image" content="' + new URL('assets/' + (study?.id || 'campaign-desktop') + '.webp', site).href + '"'));
       if (study) {
         assert.ok(html.includes('data-study="' + study.id + '"'));
         assert.ok(html.includes('<h1>' + study.name + '</h1>'));
@@ -149,7 +149,11 @@ test('Pages export contains public catalog files and complete, localized share l
       } else {
         assert.ok(html.includes('href="/Mirsea/' + guidePath + '"'));
         assert.ok(html.includes('href="/Mirsea/' + catalogPath + '"'));
-        assert.match(html, /<source\b[^>]*srcset="\/Mirsea\/assets\/hero-mobile\.webp"/);
+        assert.ok(html.includes('href="/Mirsea/' + catalogPath + '#catalog-search"'));
+        for (const type of ['ring', 'earrings', 'pendant', 'bracelet']) {
+          assert.ok(html.includes('href="/Mirsea/' + catalogPath + '?kind=' + type + '"'));
+        }
+        assert.match(html, /<source\b[^>]*srcset="\/Mirsea\/assets\/campaign-mobile\.webp"/);
         const cards = [...html.matchAll(/<a class="piece-card"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
         assert.deepEqual(cards.map(card => card[1]), getStudies(language).map(item => '/Mirsea/' + pagesFile(item.id, language)));
         for (const [index, item] of getStudies(language).entries()) {

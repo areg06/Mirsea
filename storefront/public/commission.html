@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Start a custom jewellery inquiry with Mirséa. Describe a piece, share an optional reference and choose how to receive a reply.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#faf6eb">
+  <meta name="theme-color" content="#fbf9f6">
   <title>Commission a piece · Mirséa</title>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/forms.css">
@@ -15,15 +15,15 @@
 <body>
   <header id="studio-header"></header>
   <main class="request-shell" id="main">
-    <div class="request-intro">
+    <header class="request-intro">
       <h1 data-t="commissionTitle">Commission a piece</h1>
       <p class="request-lead" data-t="commissionLead">A ring, an engraving, an idea on paper. Tell us what you have in mind.</p>
-      <figure class="request-study"><img src="/assets/bench-study.webp" width="800" height="460" alt="" decoding="async"><figcaption data-t="designStudy">Design study · Wax and metal</figcaption></figure>
-      <div class="request-note">
+      <figure class="request-study"><img id="commission-study-image" src="/assets/bench-study.webp" width="1200" height="800" alt="" decoding="async"><figcaption id="commission-study-caption" data-t="designStudy">Design study · Wax and metal</figcaption></figure>
+    </header>
+    <aside class="request-note">
         <h2 data-t="afterTitle">After you send your brief</h2>
         <p data-t="afterCopy">You’ll receive a private tracking code. The workshop reviews your idea and uses your chosen contact to discuss the design and quote.</p>
-      </div>
-    </div>
+    </aside>
     <div class="request-sheet">
       <noscript><p>Enable JavaScript to submit an inquiry. <span lang="hy">Հարցումն ուղարկելու համար միացրեք JavaScript-ը։</span> <span lang="ka">განაცხადის გასაგზავნად ჩართეთ JavaScript.</span> <span lang="ru">Чтобы отправить заявку, включите JavaScript.</span></p></noscript>
       <form id="commission-form" action="/api/inquiries" method="post" enctype="multipart/form-data">
@@ -41,6 +41,7 @@
             </label>
           </div>
           <fieldset id="band-fields" disabled hidden>
+            <legend data-hy="Ձեր մատանու դիզայնը" data-ka="თქვენი ბეჭდის დიზაინი" data-ru="Ваш эскиз кольца">Your ring design</legend>
             <div class="request-pair">
               <label class="request-field"><span data-band-copy="style">Ring style</span>
                 <select name="bandStyle"><option value="" data-t="undecided">Undecided</option><option value="band" data-band-copy="band">Band</option><option value="signet" data-band-copy="signet">Signet</option><option value="solitaire" data-band-copy="solitaire">Solitaire</option></select>

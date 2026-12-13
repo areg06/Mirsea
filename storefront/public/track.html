@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#faf6eb">
+  <meta name="theme-color" content="#fbf9f6">
   <title>Track a request · Mirséa</title>
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/forms.css">
@@ -16,20 +16,21 @@
 <body>
   <header id="studio-header"></header>
   <main class="request-shell track-shell" id="main">
-    <div class="request-intro">
+    <header class="request-intro">
       <h1 data-t="trackTitle">Track a request</h1>
       <p class="request-lead" data-t="trackLead">Follow your piece from the first inquiry through its latest workshop update.</p>
-      <div class="request-note">
+      <figure class="request-study"><img src="/assets/fold-pendant.webp" width="724" height="724" alt="" decoding="async"><figcaption data-hy="Դիզայնի էտյուդ" data-ka="დიზაინის ესკიზი" data-ru="Эскиз украшения">Design study</figcaption></figure>
+    </header>
+    <aside class="request-note">
         <h2 data-t="whereTitle">Where to find your code</h2>
         <p data-t="whereCopy">Use the private tracking code on your inquiry receipt. It appears below the reference number after you submit your request.</p>
-      </div>
-    </div>
+    </aside>
     <div class="request-sheet">
       <noscript><p>Enable JavaScript to check your request. <span lang="hy">Հայտի ընթացքը ստուգելու համար միացրեք JavaScript-ը։</span> <span lang="ka">განაცხადის მიმდინარეობის სანახავად ჩართეთ JavaScript.</span> <span lang="ru">Чтобы проверить статус заявки, включите JavaScript.</span></p></noscript>
       <form id="track-form" action="/api/track" method="post">
         <fieldset>
           <legend data-t="lookupTitle">Workshop updates</legend>
-          <label class="request-field"><span data-t="trackingCode">Private tracking code</span><input id="tracking-code" name="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" required></label>
+          <label class="request-field"><span data-t="trackingCode">Private tracking code</span><input id="tracking-code" name="code" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" required></label>
         </fieldset>
         <p id="track-error" class="request-error" role="alert" hidden></p>
         <div class="request-submit"><button type="submit" class="request-primary" id="track-submit" data-t="checkStatus" disabled>Check progress</button></div>

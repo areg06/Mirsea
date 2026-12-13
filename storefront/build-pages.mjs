@@ -13,7 +13,7 @@ const site = new URL('https://areg06.github.io/Mirsea/');
 const output = resolve(here, '../dist/pages');
 const sharedFiles = [
   'studio.js', 'studio-nav.js', 'collection.js', 'locales.js', 'studies.js', 'pages-paths.js', 'pages-service.js', 'site.css',
-  'guide.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
+  'guide.css', 'home.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
   'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js',
   'ring-geometry.js', 'ring-stl.js', 'photo-relief.js', 'photo-relief.css', 'ring-photo-fit.js',
   'catalog.js', 'catalog-copy.js', 'catalog.css'
