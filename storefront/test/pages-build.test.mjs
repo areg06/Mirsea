@@ -7,7 +7,7 @@ import { buildPages } from '../build-pages.mjs';
 import { serviceDestination, validateServiceOrigin } from '../public/pages-service.js';
 import { supportedLanguages } from '../public/locales.js';
 import { getStudies } from '../public/studies.js';
-import { applyPagesRoute, catalogFile, pagesFile } from '../public/pages-paths.js';
+import { applyPagesRoute, catalogFile, pagesFile, toolFile } from '../public/pages-paths.js';
 
 const site = new URL('https://areg06.github.io/Mirsea/');
 const brandDownloads = ['brand/Mirsea-Brand-Book.pdf', 'brand/Mirsea-Logobook.pdf', 'brand/Mirsea-Brand-Files.zip'];
@@ -28,7 +28,9 @@ test('Pages export contains public catalog files and complete, localized share l
   await buildPages(output, {serviceOrigin: ''});
   const files = (await readdir(output, {recursive: true})).map(name => name.split(sep).join('/'));
   const releaseEntries = files.filter(name => name.startsWith('social/') || name.startsWith('brand/'));
-  assert.deepEqual(releaseEntries.sort(), [...brandDownloads, ...campaign, 'social/feed', 'social/vertical'].sort());
+  const socialLocales = ['hy', 'ka', 'ru'].flatMap(code =>
+    ['social/' + code + '.html', 'social/plan-' + code + '.html', 'social/captions-' + code + '.html']);
+  assert.deepEqual(releaseEntries.sort(), [...brandDownloads, ...campaign, ...socialLocales, 'social/feed', 'social/vertical'].sort());
   for (const name of ['band-studio.html', 'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js', 'ru.html']) {
     assert.ok(files.includes(name), 'Pages export is missing ' + name);
   }
@@ -47,7 +49,7 @@ test('Pages export contains public catalog files and complete, localized share l
   const hubLinks = new Set();
   for (const name of files.filter(name => name.endsWith('.html'))) {
     const html = await readFile(join(output, name), 'utf8');
-    if (!name.startsWith('social/') && name !== 'admin/index.html') assert.ok(html.includes('data-pages-base="/Mirsea/"'), name);
+    if (!name.startsWith('social/') && !/^404[./]/.test(name)) assert.ok(html.includes('data-pages-base="/Mirsea/"'), name);
     for (const [, candidates] of html.matchAll(/\b(?:srcset|imagesrcset)="([^"]+)"/g)) {
       for (const candidate of candidates.split(',')) {
         const [address] = candidate.trim().split(/\s+/);
@@ -91,26 +93,11 @@ test('Pages export contains public catalog files and complete, localized share l
     assert.ok(socialLinks.has(publication), 'Campaign hub and documents have no link to ' + publication);
   }
   const canonicalPages = [];
-  const manifest = JSON.parse(await readFile(join(output, 'catalog-data/index.json'), 'utf8'));
-  const groups = new Set(), gallery = new Set(), localPhotos = new Set();
-  for (const source of manifest.sources) {
-    const rows = JSON.parse(await readFile(join(output, 'catalog-data', source.file), 'utf8'));
-    assert.equal(rows.length, source.count);
-    for (const row of rows) {
-      assert.ok(row.source === source.id && row.title && row.url.startsWith('https://'));
-      assert.ok(row.photos.length && row.photos.length === row.images.length);
-      groups.add(row.group);
-      for (const image of row.images) gallery.add(image);
-      for (const photo of row.photos) {
-        if (!photo.startsWith('https://')) localPhotos.add('catalog-data/' + photo);
-      }
-    }
+  assert.ok(!files.some(name => /^catalog-data(?:\/|$)/.test(name)), 'Retired product data was exported');
+  for (const name of files.filter(name => /\.(?:js|html|css|xml)$/.test(name))) {
+    const content = await readFile(join(output, name), 'utf8');
+    assert.doesNotMatch(content, /ti[ -]?amo(?:[-_]jewelry)?|sofiva|your[ -]?gold|catalog-data\//iu, name);
   }
-  const filesInExport = new Set(files);
-  for (const file of localPhotos) assert.ok(filesInExport.has(file), file);
-  assert.equal(groups.size, manifest.designs);
-  assert.equal(gallery.size, manifest.images);
-  assert.equal(localPhotos.size, manifest.localImages);
   for (const language of supportedLanguages) {
     const catalogPath = catalogFile(language);
     const catalogUrl = new URL(catalogPath, site).href;
@@ -118,6 +105,15 @@ test('Pages export contains public catalog files and complete, localized share l
     assert.ok(catalog.includes('rel="canonical" href="' + catalogUrl + '"'));
     assert.ok(catalog.includes('lang="' + language + '"'));
     canonicalPages.push(catalogUrl);
+    for (const item of getStudies(language)) {
+      assert.ok(catalog.includes(item.name));
+      assert.ok(catalog.includes('/assets/' + item.id + '.webp'));
+    }
+    for (const tool of ['studio', 'commission', 'track', 'admin']) {
+      const html = await readFile(join(output, toolFile(tool, language)), 'utf8');
+      assert.ok(html.includes('lang="' + language + '"'), tool + ' ' + language);
+    }
+    canonicalPages.push(new URL(toolFile('studio', language), site).href);
     const guidePath = 'guide/' + language + '.html';
     const guideUrl = new URL(guidePath, site).href;
     canonicalPages.push(guideUrl);
@@ -150,9 +146,6 @@ test('Pages export contains public catalog files and complete, localized share l
         assert.ok(html.includes('href="/Mirsea/' + guidePath + '"'));
         assert.ok(html.includes('href="/Mirsea/' + catalogPath + '"'));
         assert.ok(html.includes('href="/Mirsea/' + catalogPath + '#catalog-search"'));
-        for (const type of ['ring', 'earrings', 'pendant', 'bracelet']) {
-          assert.ok(html.includes('href="/Mirsea/' + catalogPath + '?kind=' + type + '"'));
-        }
         assert.match(html, /<source\b[^>]*srcset="\/Mirsea\/assets\/campaign-mobile\.webp"/);
         const cards = [...html.matchAll(/<a class="piece-card"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
         assert.deepEqual(cards.map(card => card[1]), getStudies(language).map(item => '/Mirsea/' + pagesFile(item.id, language)));
@@ -165,10 +158,11 @@ test('Pages export contains public catalog files and complete, localized share l
   }
   const sitemap = await readFile(join(output, 'sitemap.xml'), 'utf8');
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.equal(locations.length, 24);
+  assert.equal(locations.length, 28);
   assert.deepEqual(locations.sort(), canonicalPages.sort());
   assert.deepEqual(files.filter(name => name.startsWith('admin/')).sort(), [
-    'admin/admin-preview.css', 'admin/admin-preview.js', 'admin/index.html'
+    'admin/admin-preview-copy.js', 'admin/admin-preview.css', 'admin/admin-preview.js',
+    ...supportedLanguages.map(code => toolFile('admin', code)).sort()
   ]);
   assert.ok(!files.includes('service-forward.js'));
   for (const name of ['commission.html', 'track.html']) {
@@ -194,14 +188,14 @@ test('catalog navigation preserves piece, language, material and section under t
   assert.equal(address.href, 'https://areg06.github.io/Mirsea/studies/soft-edge/ka.html?material=silver');
   const tool = new URL('band-studio.html?lang=ru', site);
   applyPagesRoute(tool, site.pathname, 'ru');
-  assert.equal(tool.href, 'https://areg06.github.io/Mirsea/band-studio.html?lang=ru');
+  assert.equal(tool.href, 'https://areg06.github.io/Mirsea/studio/ru.html');
   const guide = new URL('guide.html?lang=hy#sizing', site);
-  const catalog = new URL('catalog.html?lang=hy&source=tiamo', site);
+  const catalog = new URL('catalog.html?lang=hy&kind=ring', site);
   for (const language of supportedLanguages) {
     applyPagesRoute(guide, site.pathname, language);
     assert.equal(guide.href, site.href + 'guide/' + language + '.html#sizing');
     applyPagesRoute(catalog, site.pathname, language);
-    assert.equal(catalog.href, new URL(catalogFile(language) + '?source=tiamo', site).href);
+    assert.equal(catalog.href, new URL(catalogFile(language) + '?kind=ring', site).href);
   }
 });
 
@@ -252,7 +246,7 @@ test('a connected Pages build advertises the service and replaces preview routes
     const html = await readFile(join(temp, pagesFile(null, language) || 'index.html'), 'utf8');
     assert.ok(html.includes('data-service-origin="' + origin + '"'));
     assert.ok(html.includes('href="' + origin + '/commission.html' + (language === 'en' ? '' : '?lang=' + language) + '"'));
-    assert.ok(html.includes('href="/Mirsea/band-studio.html'));
+    assert.ok(html.includes('href="/Mirsea/' + toolFile('studio', language)));
   }
   for (const [file, path] of [['commission.html', '/commission.html'], ['track.html', '/track.html'], ['admin/index.html', '/admin/']]) {
     const html = await readFile(join(temp, file), 'utf8');

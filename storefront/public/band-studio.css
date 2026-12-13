@@ -397,3 +397,8 @@ body { background: var(--paper); color: var(--ink); }
   .shape-options input:checked + span, .band-options input:checked + span { outline: 2px solid Highlight; }
   .editor-tabs button[aria-selected="true"] { text-decoration: underline; }
 }
+
+.studio-noscript { margin-block: 2rem 4rem; }
+@media (scripting: none) {
+  .band-layout, .band-intro-tools .photo-jump { display: none; }
+}

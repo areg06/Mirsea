@@ -30,6 +30,12 @@ if (selection) {
     specification.textContent = choices.join(' · ');
     selection.hidden = false;
   }
+  if (!design && !study && metal) {
+    title.textContent = label[metal];
+    specification.hidden = true;
+    briefLink.href = localLink('/band-studio.html?material=' + metal);
+    selection.hidden = false;
+  }
 
   if (study) {
     const detailParams = new URLSearchParams({id: study.id});

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf9f6">
-  <title>Jewelry catalog · Mirséa</title>
-  <meta name="description" content="Explore jewelry from Mirséa’s partners and visit their original listings.">
+  <title>Design studies · Mirséa</title>
+  <meta name="description" content="Explore Mirséa’s original ring and pendant designs.">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/catalog.css">
@@ -15,59 +15,41 @@
   <header id="studio-header"></header>
   <main id="main" class="catalog-page section-wrap">
     <header class="catalog-heading">
-      <h1 data-c="title">Jewelry catalog</h1>
-      <div id="catalog-actions" class="catalog-actions" hidden>
-        <button id="search-toggle" type="button" aria-expanded="false" aria-controls="search-panel">
-          <i class="catalog-search-icon" aria-hidden="true"></i><span id="search-label" data-c="search">Search</span>
-        </button>
-        <button id="source-toggle" type="button" aria-expanded="false" aria-controls="source-panel">
-          <i class="catalog-refine-icon" aria-hidden="true"></i><span id="source-label" data-c="partners">Partners</span>
-        </button>
-      </div>
+      <h1 data-c="title">Design studies</h1>
+      <details id="catalog-search-box">
+        <summary><span class="catalog-search-icon" aria-hidden="true"></span><span data-c="search">Search</span></summary>
+        <form id="catalog-form" method="get" role="search">
+          <label for="catalog-search" class="visually-hidden" data-c="search">Search</label>
+          <input type="search" name="q" id="catalog-search" maxlength="160" placeholder="Name, metal or finish">
+          <input type="hidden" name="kind" id="search-kind" disabled>
+          <input type="hidden" name="item" id="search-item" disabled>
+          <input type="hidden" name="lang" id="search-language" disabled>
+          <button type="submit" data-c="search">Search</button>
+        </form>
+        <!--static-search-fallback-->
+      </details>
     </header>
-    <form id="catalog-filters" autocomplete="off" hidden>
-      <div class="catalog-panel" id="search-panel" hidden>
-        <label class="visually-hidden" for="catalog-search" data-c="search">Search</label>
-        <i class="catalog-search-icon" aria-hidden="true"></i><input type="search" id="catalog-search" maxlength="200">
-      </div>
-      <div class="catalog-panel source-panel" id="source-panel" hidden>
-        <fieldset><legend class="visually-hidden" data-c="source">Listed by</legend><div id="catalog-source"></div></fieldset>
-      </div>
-      <div class="catalog-index">
-        <nav class="catalog-types" id="catalog-kind" data-aria-c="category" aria-label="Jewelry type"></nav>
-        <button class="catalog-reset" type="button" id="catalog-reset" data-c="reset" hidden>Clear filters</button>
-      </div>
-    </form>
-    <noscript><p>Open a piece below to visit its original listing. Enable JavaScript to search and filter the full catalog.</p></noscript>
+    <div class="catalog-index">
+      <nav id="catalog-kind" aria-label="Jewelry type"></nav>
+      <details id="catalog-refinements">
+        <summary><span data-c="filters">Filters</span><span id="catalog-active"></span></summary>
+        <div class="catalog-facets">
+          <label><span data-c="metal">Pictured metal</span><select id="catalog-metal" name="metal" form="catalog-form"></select></label>
+          <label><span data-c="form">Design form</span><select id="catalog-form-factor" name="form" form="catalog-form"></select></label>
+          <button type="submit" form="catalog-form" data-c="apply">Apply filters</button>
+        </div>
+      </details>
+    </div>
+    <!--static-filter-fallback-->
+    <div class="catalog-meta">
+      <p id="catalog-count" role="status"></p>
+      <a id="catalog-reset" href="/catalog.html" hidden data-c="reset">Clear filters</a>
+    </div>
     <section class="catalog-results" aria-labelledby="catalog-results-title">
-      <h2 class="visually-hidden" id="catalog-results-title" data-c="results">Catalog results</h2>
-      <div class="catalog-status"><p id="catalog-message" role="status"></p><button class="catalog-text" type="button" id="catalog-retry" data-c="retry" hidden>Try again</button></div>
+      <h2 class="visually-hidden" id="catalog-results-title" data-c="results">Design studies</h2>
+      <p id="catalog-status" role="status"></p>
       <ul id="catalog-grid" class="catalog-grid"></ul>
-      <div class="catalog-pagination"><p id="catalog-count" role="status"></p><button id="catalog-more" class="catalog-button" type="button" data-c="more" hidden>Show more</button></div>
     </section>
-    <dialog id="catalog-detail" class="catalog-detail" aria-labelledby="catalog-item-title">
-      <button class="catalog-close" id="catalog-close" type="button" autofocus><span class="visually-hidden" data-c="close">Close</span><span aria-hidden="true">×</span></button>
-      <div class="catalog-detail-body">
-        <section id="detail-gallery" aria-label="Gallery" data-aria-c="images">
-          <div id="detail-picture" class="catalog-stage"></div>
-          <div class="gallery-bar">
-            <div id="detail-gallery-tools">
-              <button type="button" id="gallery-prev"><span aria-hidden="true">←</span><span class="visually-hidden" data-c="previous">Previous image</span></button>
-              <span id="gallery-count" role="status"></span>
-              <button type="button" id="gallery-next"><span aria-hidden="true">→</span><span class="visually-hidden" data-c="next">Next image</span></button>
-            </div>
-            <a id="gallery-original" class="catalog-text" target="_blank" rel="noopener noreferrer"><span data-c="original">Open original image</span><span class="catalog-external" aria-hidden="true"></span></a>
-          </div>
-          <div id="gallery-thumbs" class="gallery-thumbs"></div>
-        </section>
-        <section class="catalog-detail-copy" aria-labelledby="catalog-item-title">
-          <p id="detail-credit"></p><h2 id="catalog-item-title"></h2>
-          <dl id="detail-facts"></dl>
-          <details id="detail-specifications" hidden><summary data-c="specs">Specifications</summary><p id="spec-source"></p><dl id="spec-facts"></dl></details>
-          <h3 id="detail-sellers-title" data-c="gallery">Original listings</h3><ul id="detail-sellers"></ul>
-        </section>
-      </div>
-    </dialog>
   </main>
   <footer id="studio-footer"></footer>
 </body>

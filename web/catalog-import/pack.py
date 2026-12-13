@@ -19,8 +19,7 @@ from PIL import AvifImagePlugin, Image, ImageChops, ImageDraw, ImageFilter, Imag
 
 AvifImagePlugin.DEFAULT_MAX_THREADS = 1
 
-ROOT = Path(__file__).resolve().parents[2]
-GALLERY = ROOT / 'storefront' / 'public' / 'catalog-data'
+GALLERY = Path('/tmp/mirsea-imports/catalog-archive')
 SOURCES = {'tiamo': 'Ti Amo', 'sofiva': 'SofiVa', 'your-gold': 'Your Gold'}
 HOSTS = {'tiamo-jewelry.com', 'www.tiamo-jewelry.com', 'sofiva-products.hb.ru-msk.vkcloud-storage.ru'}
 PAPER = (247, 245, 240)

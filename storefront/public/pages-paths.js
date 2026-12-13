@@ -8,6 +8,22 @@ export function catalogFile(language) {
   return language === 'en' ? 'catalog.html' : 'catalog/' + language + '.html';
 }
 
+const toolPaths = {
+  studio: 'band-studio.html',
+  commission: 'commission.html',
+  track: 'track.html',
+  admin: 'admin/index.html'
+};
+
+export function toolFile(tool, language) {
+  return language === 'en' ? toolPaths[tool] : tool + '/' + language + '.html';
+}
+
+export function toolRoute(path) {
+  if (path === 'admin/') return 'admin';
+  return Object.keys(toolPaths).find(tool => supportedLanguages.some(code => toolFile(tool, code) === path));
+}
+
 // GitHub Pages serves a file per language and study so shared links have the right preview.
 export function pagesFile(study, language) {
   if (study) return 'studies/' + study + '/' + language + '.html';
@@ -17,6 +33,12 @@ export function pagesFile(study, language) {
 export function applyPagesRoute(target, base, language) {
   if (!target.pathname.startsWith(base)) return;
   const relative = target.pathname.slice(base.length);
+  const tool = toolRoute(relative);
+  if (tool) {
+    target.pathname = base + toolFile(tool, language);
+    target.searchParams.delete('lang');
+    return;
+  }
   if (supportedLanguages.some(code => relative === catalogFile(code))) {
     target.pathname = base + catalogFile(language);
     target.searchParams.delete('lang');

@@ -126,3 +126,11 @@ legend { padding: 0 0 5px; font-size: 14px; }
   #specs { grid-template-columns: 1fr; }
 }
 @media print { body>* { display: none!important; } }
+.desk-tools { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+#admin-language { width: auto; max-width: 100%; margin: 0; font-size: .86rem; }
+.order-counts button, .gate h1, .section-head h1 { overflow-wrap: anywhere; }
+@media(max-width: 650px) {
+  .bar-inner { flex-wrap: wrap; }
+  .signature { min-width: 0; }
+  .order-counts { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}

@@ -7,9 +7,14 @@ import { openStore, RequestError } from './store.mjs';
 import { readInquiry, readBody, jsonObject } from './input.mjs';
 import { processNextNotification } from './telegram.mjs';
 import { publicOrigin, serveSharePage } from './share.mjs';
-import { loadCatalogPreview, renderCatalogPreview } from './catalog-preview.mjs';
+import { renderCatalogPreview } from './catalog-preview.mjs';
 import { normalizeLanguage } from './public/locales.js';
 import { protectWorkshopResponse, serveWorkshop, workshopEnabled } from './workshop.mjs';
+
+import { renderBandPreview } from './band-preview.mjs';
+import { renderBuyerPage } from './buyer-page.mjs';
+import { renderNotFound } from './not-found.mjs';
+import { renderAdminPage } from './admin-page.mjs';
 
 process.umask(0o077);
 const store = openStore(dataDirectory);
@@ -20,23 +25,34 @@ const media = {
   '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.avif': 'image/avif'
 };
 const unknown = () => new RequestError(404, 'Page not found.');
-let catalogSnapshot;
+function localizedUrl(path, language) {
+  const target = new URL(path, 'http://localhost');
+  if (language === 'en') target.searchParams.delete('lang');
+  else target.searchParams.set('lang', language);
+  return target.pathname + target.search + target.hash;
+}
 
-async function serveCatalog(req, res, url) {
-  // A service may start before partner data is published. Retry on later
-  // requests until the first complete snapshot can be cached.
-  catalogSnapshot ??= loadCatalogPreview(resolve(publicRoot, 'catalog-data')).catch(() => []);
-  const [catalogData, template] = await Promise.all([
-    catalogSnapshot, readFile(resolve(publicRoot, 'catalog.html'), 'utf8')
-  ]);
-  if (!catalogData.length) catalogSnapshot = undefined;
+async function serveStudioPage(req, res, url, page) {
   const language = normalizeLanguage(url.searchParams.get('lang'));
-  const canonical = '/catalog.html' + (language === 'en' ? '' : '?lang=' + language);
-  const html = renderCatalogPreview(template, {
-    catalogData, language, params: url.searchParams, siteUrl: publicOrigin ? publicOrigin + canonical : undefined, assetOrigin: publicOrigin
-  });
+  const canonicalPath = code => localizedUrl(url.pathname, code);
+  const languageLink = code => localizedUrl(url, code);
+  const navigation = {link: path => localizedUrl(path, language), logoUrl: '/assets/wordmark.svg',
+    catalogOnly: false, languageLink};
+  const template = await readFile(resolve(publicRoot, page === 'admin' ? 'workshop/index.html' : page + '.html'), 'utf8');
+  const canonical = publicOrigin ? publicOrigin + canonicalPath(language) : undefined;
+  let html;
+  if (page === 'catalog') {
+    html = renderCatalogPreview(template, {language, params: url.searchParams, siteUrl: canonical, assetOrigin: publicOrigin});
+  } else if (page === 'band-studio') {
+    html = renderBandPreview(template, {...navigation, language, params: url.searchParams, canonical,
+      alternate: publicOrigin ? code => publicOrigin + canonicalPath(code) : undefined, assetOrigin: publicOrigin});
+  } else if (page === 'admin') {
+    html = renderAdminPage(template, {language, languageLink: canonicalPath});
+  } else {
+    html = renderBuyerPage(template, {language, page, navigation, params: url.searchParams});
+  }
   res.writeHead(200, {'content-type': 'text/html; charset=utf-8', 'content-language': language,
-    'content-length': Buffer.byteLength(html), 'cache-control': 'no-cache'});
+    'content-length': Buffer.byteLength(html), 'cache-control': res.getHeader('cache-control') || 'no-cache'});
   res.end(req.method === 'HEAD' ? undefined : html);
 }
 const counters = new Map();
@@ -114,7 +130,7 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
         });
       }
       if (pathname === '/workshop' || pathname === '/admin') {
-        res.writeHead(308, {location: pathname + '/'});
+        res.writeHead(308, {location: localizedUrl(pathname + '/', normalizeLanguage(url.searchParams.get('lang')))});
         return res.end();
       }
     }
@@ -124,8 +140,11 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
         throw new RequestError(405, 'Use GET or HEAD.');
       }
       if (pathname === '/' || pathname === '/index.html' || pathname === '/piece.html' || pathname === '/guide.html') return serveSharePage(req, res, url);
-      if (pathname === '/catalog.html') return await serveCatalog(req, res, url);
-      return await serveFile(req, res, adminPage ? '/workshop/index.html' : pathname);
+      if (adminPage || pathname === '/workshop/' || pathname === '/workshop/index.html') return await serveStudioPage(req, res, url, 'admin');
+      if (['/catalog.html', '/band-studio.html', '/commission.html', '/track.html'].includes(pathname)) {
+        return await serveStudioPage(req, res, url, pathname.slice(1, -5));
+      }
+      return await serveFile(req, res, pathname);
     }
     if (!['/api/inquiries', '/api/track'].includes(pathname)) throw unknown();
     if (req.method !== 'POST') {
@@ -152,6 +171,14 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
     } finally { receiving--; }
   } catch (err) {
     if (res.headersSent || res.destroyed) return;
+    if (err.status === 404 && ['HEAD', 'GET'].includes(req.method) &&
+        !req.url?.startsWith('/api/') && req.headers.accept?.includes('text/html')) {
+      const language = normalizeLanguage(new URL(req.url, 'http://localhost').searchParams.get('lang'));
+      const html = renderNotFound({language});
+      res.writeHead(404, {'content-type': 'text/html; charset=utf-8', 'content-language': language,
+        'content-length': Buffer.byteLength(html), 'cache-control': 'no-cache'});
+      return res.end(req.method === 'HEAD' ? undefined : html);
+    }
     if (err.status === 429 || err.status === 503) res.setHeader('retry-after', '60');
     if (!(err instanceof RequestError)) console.error('Request failed:', err.name);
     json(res, err instanceof RequestError ? err.status : 500,

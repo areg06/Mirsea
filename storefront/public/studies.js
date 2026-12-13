@@ -5,7 +5,7 @@ export function getStudies(language = 'en') {
   const text = selectCopy.bind(null, language === true ? 'hy' : language);
   return [
     {
-      id: 'soft-edge', type: 'ring', metal: 'gold',
+      id: 'soft-edge', designForm: 'single-band', type: 'ring', metal: 'gold',
       name: text('Soft Edge', 'Մեղմ եզր', 'მომრგვალებული კიდე', 'Мягкая грань'),
       spec: text('Satin surface · Band study', 'Ատլասե մակերես · Մատանու էտյուդ', 'ატლასისებრი ზედაპირი · ბეჭდის ესკიზი', 'Сатиновая поверхность · Эскиз кольца'),
       alt: text('Rounded gold-tone band resting on a limestone block', 'Կլորավուն եզրերով ոսկեգույն մատանի՝ կրաքարի վրա', 'მომრგვალებული ოქროსფერი ბეჭედი კირქვის ფილაზე', 'Золотистое кольцо со скруглённым краем лежит на куске известняка'),
@@ -13,7 +13,7 @@ export function getStudies(language = 'en') {
       detail: text('Rounded profile with a satin surface', 'Կլորավուն եզր և ատլասե մակերես', 'მომრგვალებული კიდე და ატლასისებრი ზედაპირი', 'Скруглённый профиль и сатиновая поверхность')
     },
     {
-      id: 'parallel-bands', type: 'ring', metal: 'silver',
+      id: 'parallel-bands', designForm: 'pair', type: 'ring', metal: 'silver',
       name: text('Parallel Bands', 'Զուգահեռ մատանիներ', 'პარალელური ბეჭდები', 'Параллельные кольца'),
       spec: text('Brushed surface · Pair study', 'Խոզանակված մակերես · Զույգի էտյուդ', 'წვრილხაზოვანი მქრქალი ზედაპირი · წყვილის ესკიზი', 'Матовая шлифовка · Эскиз пары колец'),
       alt: text('Two overlapping silver-tone bands on blue-gray paper', 'Երկու արծաթագույն մատանի՝ կապտամոխրագույն թղթի վրա', 'ორი ვერცხლისფერი ბეჭედი ნაწილობრივ ფარავს ერთმანეთს მოლურჯო ნაცრისფერ ქაღალდზე', 'Два серебристых кольца лежат внахлёст на серо-голубой бумаге'),
@@ -21,7 +21,7 @@ export function getStudies(language = 'en') {
       detail: text('Two widths with a brushed finish', 'Երկու լայնություն և խոզանակված մակերես', 'ორი სხვადასხვა სიგანის ბეჭედი წვრილხაზოვანი მქრქალი ზედაპირით', 'Два кольца разной ширины с матовой шлифовкой')
     },
     {
-      id: 'fold-pendant', type: 'pendant', metal: 'gold',
+      id: 'fold-pendant', designForm: 'fold', type: 'pendant', metal: 'gold',
       name: text('Fold Pendant', 'Ծալք', 'ნაკეციანი გულსაკიდი', 'Подвеска «Складка»'),
       spec: text('Folded profile · Pendant study', 'Ծալված ձև · Կախազարդի էտյուդ', 'ნაკეციანი ფორმა · გულსაკიდის ესკიზი', 'Форма со сгибом · Эскиз подвески'),
       alt: text('Folded gold-tone pendant on a fine chain against burgundy velvet', 'Ծալված ոսկեգույն կախազարդ՝ բարակ շղթայով, բորդո թավիշի վրա', 'ნაკეციანი ოქროსფერი გულსაკიდი წვრილ ჯაჭვზე, ბორდოსფერი ხავერდის ფონზე', 'Золотистая подвеска со сгибом на тонкой цепочке на фоне бордового бархата'),

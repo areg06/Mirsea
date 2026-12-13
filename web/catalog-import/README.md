@@ -1,4 +1,4 @@
-# Partner catalog
+# Archived partner catalog research
 
 The 13 December 2026 catalog contains 1,726 distinct designs from 2,631 partner listings. Mirséa’s owner confirmed permission to publish the partners’ product photographs. Public records preserve the shop, original product page, source gallery URLs and source-language specifications. Prices are dated catalog information.
 
@@ -14,7 +14,7 @@ Ti Amo photographs use local 600 × 750 WebP plates with the original aspect rat
 
 ## Refresh
 
-Run the Python importers from the repository root with `lxml`, `httpx` and an AVIF-capable `Pillow` installed. Keep the intermediate catalog and HTML caches outside the public directory. The website and Pages builds use the checked-in snapshot and require no source-store network access.
+Run the Python importers from the repository root with `lxml`, `httpx` and an AVIF-capable `Pillow` installed. Keep the intermediate catalog and HTML caches outside the public directory. The packer writes to a temporary research directory. The Mirséa storefront uses its own workshop studies.
 
 ```sh
 mkdir -p /tmp/mirsea-imports
@@ -23,7 +23,6 @@ python web/catalog-import/sofiva.py --output /tmp/mirsea-imports/sofiva.json
 python web/catalog-import/your_gold.py --output /tmp/mirsea-imports/your-gold.json
 python web/catalog-import/pack.py /tmp/mirsea-imports
 python -m unittest discover -s web/catalog-import -p 'test*.py'
-npm run build:pages
 ```
 
-Review the importer coverage reports, the catalog manifest, a pale or transparent piece and a worn photograph before publishing an updated snapshot. The original image and source listing are linked from each gallery.
+Research snapshots and coverage reports belong outside the storefront.

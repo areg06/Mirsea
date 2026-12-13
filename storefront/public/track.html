@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check the progress of your Mirséa inquiry using the private code from your receipt.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -19,14 +20,14 @@
     <header class="request-intro">
       <h1 data-t="trackTitle">Track a request</h1>
       <p class="request-lead" data-t="trackLead">Follow your piece from the first inquiry through its latest workshop update.</p>
-      <figure class="request-study"><img src="/assets/fold-pendant.webp" width="724" height="724" alt="" decoding="async"><figcaption data-hy="Դիզայնի էտյուդ" data-ka="დიზაინის ესკიზი" data-ru="Эскиз украшения">Design study</figcaption></figure>
+      <figure class="request-study"><img src="/assets/fold-pendant.webp" width="724" height="724" alt="" decoding="async"><figcaption data-t="photoCaption">Design study</figcaption></figure>
     </header>
     <aside class="request-note">
         <h2 data-t="whereTitle">Where to find your code</h2>
         <p data-t="whereCopy">Use the private tracking code on your inquiry receipt. It appears below the reference number after you submit your request.</p>
     </aside>
     <div class="request-sheet">
-      <noscript><p>Enable JavaScript to check your request. <span lang="hy">Հայտի ընթացքը ստուգելու համար միացրեք JavaScript-ը։</span> <span lang="ka">განაცხადის მიმდინარეობის სანახავად ჩართეთ JavaScript.</span> <span lang="ru">Чтобы проверить статус заявки, включите JavaScript.</span></p></noscript>
+      <noscript><p data-t="trackNoScript">Enable JavaScript to check the progress of your request.</p></noscript>
       <form id="track-form" action="/api/track" method="post">
         <fieldset>
           <legend data-t="lookupTitle">Workshop updates</legend>

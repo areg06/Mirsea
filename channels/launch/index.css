@@ -57,3 +57,28 @@ footer { border-top: 1px solid var(--rule); padding-block: 20px; justify-content
 }
 @media (max-width: 470px) { .mast { align-items: center; flex-wrap: wrap; padding-block: 12px; gap: 9px; } .mast nav a { font-size: .8rem; } .mast nav { gap: 10px; } }
 @media print { .mast nav, footer, .primary { display: none; } .reading { padding: 0; max-width: none; } .reading h2, .reading h3 { break-after: avoid; } .reading tr { break-inside: avoid; } }
+
+.mast { flex-wrap: wrap; padding-block: 10px; }
+.mast > nav { margin-left: auto; }
+.social-languages { position: relative; z-index: 1; }
+.social-languages summary { min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px; font-size: .9rem; cursor: pointer; list-style: none; }
+.social-languages summary::-webkit-details-marker { display: none; }
+.social-languages summary::after { content: ""; border: solid currentColor; border-width: 0 1px 1px 0; width: 6px; height: 6px; transform: rotate(45deg); }
+.social-languages[open] summary::after { transform: rotate(225deg); }
+.social-languages summary:focus-visible { outline: 3px solid var(--wax); outline-offset: 2px; }
+.mast .social-languages nav { position: absolute; right: 0; top: 100%; display: grid; gap: 0; min-width: 144px; padding: 4px; border: 1px solid var(--rule); background: var(--paper); }
+.social-languages a { min-height: 44px; padding: 8px 10px; display: flex; align-items: center; }
+.social-languages a[aria-current="page"] { background: #eae5d7; font-weight: 600; }
+.opening-copy, .plan-section > div, .brand-section > div, .media-strip figure, .mast nav { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .mast > nav { order: 2; flex-basis: 100%; margin: 0; }
+  .social-languages { margin-left: auto; }
+}
+@media print { .social-languages { display: none; } }
+
+@font-face { font-family: "Noto Serif Georgian"; src: url(../assets/fonts/noto-serif-georgian.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+:lang(ka) { --serif: "Noto Serif Georgian", Spectral, Georgia, serif; }
+:lang(hy) .opening h1, :lang(ka) .opening h1 { font-size: clamp(2.1rem, 4vw, 4.2rem); line-height: 1.14; letter-spacing: -.025em; }
+@media (max-width: 740px) {
+  :lang(hy) .opening h1, :lang(ka) .opening h1 { font-size: clamp(2.1rem, 8.5vw, 3.1rem); }
+}

@@ -98,6 +98,7 @@ function paintRelief(canvas, relief) {
 function reliefCopy(language) {
   const t = selectCopy.bind(null, language);
   return {
+    noCanvas: t('Image relief is unavailable in this browser. You can still choose the ring details and download a brief.', 'Այս դիտարկիչում պատկերից ռելիեֆ ստեղծել հնարավոր չէ։ Կարող եք ընտրել մատանու մանրամասներն ու ներբեռնել էսքիզը։', 'ამ ბრაუზერში გამოსახულებიდან რელიეფის შექმნა შეუძლებელია. ბეჭდის დეტალების შერჩევა და ესკიზის ჩამოტვირთვა კვლავ შეგიძლიათ.', 'В этом браузере недоступно создание рельефа по изображению. Вы можете выбрать параметры кольца и скачать эскиз.'),
     title: t('Create a relief from an image', 'Պատկերից ռելիեֆ ստեղծել', 'რელიეფის შექმნა გამოსახულებიდან', 'Создать рельеф по изображению'),
     help: t('Draw a bold motif on plain paper and photograph it straight on in even light. Dark marks will rise above the signet face.',
       'Միագույն թղթի վրա հստակ գծերով նախշ նկարեք։ Լուսանկարեք ուղիղ վերևից՝ հավասար լուսավորությամբ։ Մուգ գծերը կբարձրանան մատանու հարթակի մակերեսից։',
@@ -140,9 +141,11 @@ function reliefCopy(language) {
 
 export function initPhotoRelief(container, {language, onApply, onClear}) {
   const copy = reliefCopy(language);
+  const formatter = new Intl.NumberFormat(language, {style: 'percent', maximumFractionDigits: 0});
+  const percent = value => formatter.format(value / 100);
   const slider = (control, label, min, max, initial) => `<label class="relief-slider">
-    <span>${label}</span><span class="relief-percent" aria-hidden="true">${initial}%</span>
-    <input type="range" data-range="${control}" min="${min}" max="${max}" value="${initial}"></label>`;
+    <span>${label}</span><span class="relief-percent" aria-hidden="true">${percent(initial)}</span>
+    <input type="range" data-range="${control}" min="${min}" max="${max}" value="${initial}" aria-valuetext="${percent(initial)}"></label>`;
   container.innerHTML = `<details class="photo-relief"><summary>${copy.title}</summary>
     <div class="relief-workspace"><p>${copy.help} ${copy.reference}</p><p class="relief-file-note">${copy.privacy}</p>
       <div class="relief-applied" data-applied hidden><canvas width="65" height="65" aria-hidden="true"></canvas>
@@ -179,6 +182,11 @@ export function initPhotoRelief(container, {language, onApply, onClear}) {
   const sample = document.createElement('canvas');
   sample.width = sample.height = gridSize;
   const sampleCtx = sample.getContext('2d', {willReadFrequently: true});
+  if (!sampleCtx) {
+    file.disabled = find('[data-sample]').disabled = true;
+    status.textContent = copy.noCanvas;
+    return {setApplied() {}};
+  }
   let photo = null;
   let result = null;
   let revision = 0;
@@ -213,8 +221,8 @@ export function initPhotoRelief(container, {language, onApply, onClear}) {
     horizontal.disabled = width - side < 1;
     vertical.disabled = height - side < 1;
     for (const input of [zoom, horizontal, vertical]) {
-      input.parentElement.querySelector('.relief-percent').textContent = input.value + '%';
-      input.setAttribute('aria-valuetext', input.value + '%');
+      input.parentElement.querySelector('.relief-percent').textContent = percent(input.valueAsNumber);
+      input.setAttribute('aria-valuetext', percent(input.valueAsNumber));
     }
     const ctx = source.getContext('2d');
     ctx.fillStyle = '#fff';

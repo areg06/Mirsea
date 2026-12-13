@@ -1,5 +1,10 @@
 export const bandCopy = {
   en: {
+    description: 'Design a band, signet or solitaire in 3D. Compare metals and finishes, then download your design for a jeweler.',
+    noScript: 'Enable JavaScript to use the 3D ring studio. You can browse the catalog without it.',
+    browseCatalog: 'Browse the catalog',
+    countLabel: 'Inscription length',
+    downloadError: 'The file could not be downloaded. Try again.',
     designTab: 'Design',
     personalTab: 'Personalize',
     saveTab: 'Save',
@@ -29,7 +34,7 @@ export const bandCopy = {
     usePhotoFit: 'Use suggested shape',
     fitBusy: 'Looking for the outline of the ring…',
     fitFound: 'Suggested starting shape',
-    fitUnavailable: 'The ring outline was unclear. Try a photo of the whole ring on a plain background, or choose a ring style above.',
+    fitUnavailable: 'The ring outline was unclear. Try a photo of the whole ring on a plain background, or choose a ring style in the Design tab.',
     fitApplied: 'Starting shape applied. Adjust the width, profile and finish to match your ring.',
     fromPhoto: 'Start from a photo',
     refPixelsError: 'Choose a photo of 32 megapixels or fewer. A smaller version of the same image will work.',
@@ -84,6 +89,11 @@ export const bandCopy = {
     collection: 'Back to the collection'
   },
   hy: {
+    description: 'Նախագծեք դասական մատանի, կնիք-մատանի կամ մեկ քարով մատանի՝ 3D տարբերակով։ Համեմատեք մետաղներն ու մշակումները և ներբեռնեք էսքիզը՝ ոսկերչին փոխանցելու համար։',
+    noScript: 'Մատանու 3D ստուդիայից օգտվելու համար միացրեք JavaScript-ը։ Կատալոգը կարող եք դիտել նաև առանց դրա։',
+    browseCatalog: 'Դիտել կատալոգը',
+    countLabel: 'Գրության երկարություն',
+    downloadError: 'Ֆայլը չհաջողվեց ներբեռնել։ Կրկին փորձեք։',
     designTab: 'Դիզայն',
     personalTab: 'Մանրամասներ',
     saveTab: 'Պահպանել',
@@ -113,7 +123,7 @@ export const bandCopy = {
     usePhotoFit: 'Կիրառել առաջարկված ձևը',
     fitBusy: 'Փնտրում ենք մատանու ուրվագիծը…',
     fitFound: 'Առաջարկվող սկզբնական ձևը',
-    fitUnavailable: 'Մատանու ուրվագիծը հստակ չի երևում։ Փորձեք ամբողջ մատանին նկարել միագույն ֆոնի վրա կամ վերևում ընտրեք ձևերից մեկը։',
+    fitUnavailable: 'Մատանու ուրվագիծը հստակ չի երևում։ Փորձեք ամբողջ մատանին նկարել միագույն ֆոնի վրա կամ ընտրեք ձևը «Դիզայն» ներդիրում։',
     fitApplied: 'Առաջարկված ձևը կիրառվել է։ Ընտրեք ձեր մատանուն համապատասխան լայնությունը, պրոֆիլը և մակերեսի մշակումը։',
     fromPhoto: 'Սկսել լուսանկարից',
     refPixelsError: 'Ընտրեք առավելագույնը 32 մեգապիքսել լուծաչափով լուսանկար։ Կարող եք օգտագործել նույն լուսանկարի փոքրացված տարբերակը։',
@@ -168,6 +178,11 @@ export const bandCopy = {
     collection: 'Վերադառնալ հավաքածուին'
   },
   ka: {
+    description: 'შექმენით სადა ბეჭდის, საბეჭდავი ბეჭდის ან სოლიტერის 3D ესკიზი. შეადარეთ ლითონები და ზედაპირის დამუშავების ვარიანტები, შემდეგ ჩამოტვირთეთ ესკიზი იუველირისთვის.',
+    noScript: 'ბეჭდის 3D სტუდიის გამოსაყენებლად ჩართეთ JavaScript. კატალოგის დათვალიერება მის გარეშეც შეგიძლიათ.',
+    browseCatalog: 'კატალოგის ნახვა',
+    countLabel: 'წარწერის სიგრძე',
+    downloadError: 'ფაილის ჩამოტვირთვა ვერ მოხერხდა. სცადეთ ხელახლა.',
     designTab: 'დიზაინი',
     personalTab: 'დეტალები',
     saveTab: 'შენახვა',
@@ -197,7 +212,7 @@ export const bandCopy = {
     usePhotoFit: 'შემოთავაზებული ფორმის გამოყენება',
     fitBusy: 'ვეძებთ ბეჭდის კონტურს…',
     fitFound: 'შემოთავაზებული საწყისი ფორმა',
-    fitUnavailable: 'ბეჭდის კონტური მკაფიოდ არ ჩანს. სცადეთ მთელი ბეჭდის ფოტო ერთფეროვან ფონზე ან აირჩიეთ ფორმა ზემოთ.',
+    fitUnavailable: 'ბეჭდის კონტური მკაფიოდ არ ჩანს. სცადეთ მთელი ბეჭდის ფოტო ერთფეროვან ფონზე ან ფორმა „დიზაინის“ ჩანართში აირჩიეთ.',
     fitApplied: 'საწყისი ფორმა გამოყენებულია. შეურჩიეთ ბეჭედს შესაბამისი სიგანე, პროფილი და ზედაპირის დამუშავება.',
     fromPhoto: 'დაიწყეთ ფოტოთი',
     refPixelsError: 'აირჩიეთ არაუმეტეს 32 მეგაპიქსელის ფოტო. შეგიძლიათ იმავე ფოტოს შემცირებული ვერსია გამოიყენოთ.',
@@ -252,6 +267,11 @@ export const bandCopy = {
     collection: 'კოლექციაში დაბრუნება'
   },
   ru: {
+    description: 'Создайте в 3D гладкое кольцо, печатку или солитер. Сравните металлы и варианты отделки, затем скачайте эскиз для ювелира.',
+    noScript: 'Включите JavaScript, чтобы пользоваться 3D-студией колец. Каталог можно просматривать и без него.',
+    browseCatalog: 'Открыть каталог',
+    countLabel: 'Длина надписи',
+    downloadError: 'Не удалось скачать файл. Попробуйте ещё раз.',
     designTab: 'Дизайн',
     personalTab: 'Детали',
     saveTab: 'Сохранить',
@@ -281,7 +301,7 @@ export const bandCopy = {
     usePhotoFit: 'Применить предложенную форму',
     fitBusy: 'Ищем контур кольца…',
     fitFound: 'Предложенная форма кольца',
-    fitUnavailable: 'Контур кольца плохо различим. Попробуйте снимок кольца целиком на однотонном фоне или выберите форму выше.',
+    fitUnavailable: 'Контур кольца плохо различим. Попробуйте снимок кольца целиком на однотонном фоне или выберите форму на вкладке «Дизайн».',
     fitApplied: 'Начальная форма применена. Подберите ширину, профиль и отделку под ваше кольцо.',
     fromPhoto: 'Начать с фотографии',
     refPixelsError: 'Выберите фото не более 32 мегапикселей. Подойдёт уменьшенная версия того же снимка.',
@@ -336,3 +356,13 @@ export const bandCopy = {
     collection: 'Вернуться в коллекцию'
   }
 };
+
+export function formatBandSummary(design, copy, includeStyle = true) {
+  const parts = [copy[design.metal], copy[design.finish], copy[design.profile], design.width + ' ' + copy.unit];
+  if (includeStyle) parts.unshift(copy[design.style]);
+  if (design.style === 'solitaire') parts.push(copy[design.stone]);
+  if (design.style === 'signet' && design.relief) parts.push(copy.reliefIncluded);
+  return parts.join(' · ');
+}
+
+export const bandLocales = {en: 'en_US', hy: 'hy_AM', ka: 'ka_GE', ru: 'ru_RU'};

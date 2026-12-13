@@ -68,10 +68,10 @@ export function renderSharePage(url, {address = pageAddress, languageAddress = a
   const study = piecePage && studies.find(piece => piece.id === url.searchParams.get('id'));
   const missing = piecePage && !study;
   const homeTitle = text('Mirséa · Custom jewelry in Akhaltsikhe', 'Mirséa · Պատվերով զարդեր Ախալցխայում', 'Mirséa · შეკვეთით დამზადებული სამკაულები ახალციხეში', 'Mirséa · Украшения на заказ в Ахалцихе');
-  const homeDescription = text('Explore rings, earrings, pendants and bracelets, or design a ring in the Mirséa studio in Akhaltsikhe, Georgia.',
-    'Բացահայտեք մատանիներ, ականջօղեր, կախազարդեր ու ապարանջաններ կամ ստեղծեք ձեր մատանին Ախալցխայի Mirséa ստուդիայում։',
-    'აღმოაჩინეთ ბეჭდები, საყურეები, გულსაკიდები და სამაჯურები ან შექმენით საკუთარი ბეჭედი Mirséa-ს სტუდიაში, ახალციხეში.',
-    'Откройте коллекцию колец, серёг, подвесок и браслетов или создайте своё кольцо в студии Mirséa в Ахалцихе.');
+  const homeDescription = text('Explore Mirséa’s gold and silver band studies and folded pendant, or design a ring in our Akhaltsikhe studio.',
+    'Բացահայտեք Mirséa-ի մատանիների էսքիզներն ու «Ծալք» կախազարդը կամ ստեղծեք ձեր մատանու էսքիզն Ախալցխայի մեր ստուդիայում։',
+    'დაათვალიერეთ Mirséa-ს ბეჭდების ესკიზები და ნაკეციანი გულსაკიდი ან შექმენით საკუთარი ბეჭდის ესკიზი ჩვენს ახალციხის სტუდიაში.',
+    'Откройте коллекцию колец Mirséa, рассмотрите подвеску «Складка» или создайте свой эскиз в студии в Ахалцихе.');
   const missingTitle = text('Study unavailable', 'Էտյուդը չի գտնվել', 'ესკიზი ვერ მოიძებნა', 'Эскиз не найден');
   const missingDescription = text('Choose another design from the collection.', 'Ընտրեք մեկ այլ էտյուդ հավաքածուից։', 'აირჩიეთ სხვა ესკიზი კოლექციიდან.', 'Выберите другой эскиз из коллекции.');
   let title = homeTitle;

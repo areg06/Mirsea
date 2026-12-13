@@ -1,3 +1,11 @@
+import { adminLocale } from '../admin-locale.js';
+import { translations } from './desk-copy.js';
+import { bandCopy } from '../band-copy.js';
+import { getStudies } from '../studies.js';
+
+const locale = adminLocale(translations);
+const {t} = locale;
+const number = value => new Intl.NumberFormat(locale.locale).format(value);
 const byId = id => document.getElementById(id);
 const labels = {
   received: 'Received', quoted: 'Quoted', confirmed: 'Confirmed', in_progress: 'In the workshop',
@@ -13,12 +21,12 @@ const hints = {
   closed: 'This closes the record and ends further milestone updates.'
 };
 const channelNames = { telegram: 'Telegram', whatsapp: 'WhatsApp', email: 'Email' };
-const fullDate = new Intl.DateTimeFormat('en-GB', {
+const fullDate = () => new Intl.DateTimeFormat(locale.locale, {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Tbilisi'
 });
 const languageNames = { en: 'English', hy: 'Armenian', ka: 'Georgian', ru: 'Russian' };
 const notificationNames = { sent: 'Sent', retrying: 'Retrying delivery', pending: 'Queued' };
-const shortDate = new Intl.DateTimeFormat('en-GB', {
+const shortDate = () => new Intl.DateTimeFormat(locale.locale, {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Tbilisi'
 });
 const endpoint = '/api/workshop/inquiries';
@@ -47,18 +55,20 @@ function el(tag, text, className) {
   if (className) node.className = className;
   return node;
 }
-function message(id, text = '', error = false) {
+function message(id, text = '', error = false, prefix = '') {
   const node = byId(id);
-  node.textContent = text;
+  node.textContent = [prefix, text].filter(Boolean).map(term => t(term)).join(' ');
+  node.dataset.message = Object.hasOwn(translations, text) ? text : '';
+  node.dataset.prefix = prefix;
   node.classList.toggle('error', error);
 }
 function time(iso, formatter) {
-  const value = el('time', formatter.format(new Date(iso)));
+  const value = el('time', formatter().format(new Date(iso)));
   value.dateTime = iso;
   return value;
 }
 function setStatus(node, status) {
-  node.textContent = labels[status] || status;
+  node.textContent = t(labels[status] || status);
   node.dataset.stage = status;
 }
 function hideImage() {
@@ -66,13 +76,13 @@ function hideImage() {
   byId('reference-image').removeAttribute('src');
   if (photoUrl) URL.revokeObjectURL(photoUrl);
   photoUrl = '';
-  byId('photo-toggle').textContent = 'Show reference image';
+  byId('photo-toggle').textContent = t('Show reference image');
   byId('photo-toggle').setAttribute('aria-expanded', 'false');
 }
 function hideTracking() {
   byId('tracking').hidden = true;
   byId('tracking-url').value = '';
-  byId('tracking-toggle').textContent = 'Show customer tracking link';
+  byId('tracking-toggle').textContent = t('Show customer tracking link');
   byId('tracking-toggle').setAttribute('aria-expanded', 'false');
 }
 function clearRecord() {
@@ -86,7 +96,7 @@ function clearRecord() {
   byId('currency').value = '';
   byId('carrier').value = '';
   byId('contact').hidden = true;
-  byId('contact-toggle').textContent = 'Show contact';
+  byId('contact-toggle').textContent = t('Show contact');
   byId('contact-toggle').setAttribute('aria-expanded', 'false');
   hideImage();
   hideTracking();
@@ -115,7 +125,7 @@ function lock(note = 'Desk locked.', error = false) {
   byId('lock').hidden = true;
   byId('more').hidden = true;
   byId('back').hidden = true;
-  byId('review-note').textContent = 'Select a record to review its brief.';
+  message('review-note', 'Select a record to review its brief.');
   message('list-message');
   message('gate-note', note, error);
   byId('key').focus();
@@ -141,13 +151,21 @@ async function api(path, signal, { body, image = false } = {}) {
   if (!response.ok) {
     if (response.status === 401) lock('The access key was rejected. Enter the current workshop key.', true);
     if (response.status === 503) throw new Error('The workshop desk is unavailable. Check the server setup or try again later.');
-    const info = await response.json().catch(() => ({}));
-    throw new Error(info.error || 'The desk could not complete this request.');
+    const notes = {400: 'Check the entered values.', 403: 'Open the private desk on the studio site.',
+      404: 'This record was not found.', 409: 'The record has changed. Refresh it and try again.',
+      429: 'Too many requests. Try again later.'};
+    if (response.status === 400 && path.endsWith('/quote')) {
+      throw new Error('Check the amount and three-letter currency code.');
+    }
+    if (response.status === 400 && body?.carrierUrl) {
+      throw new Error('Enter an HTTPS carrier link without a username or password.');
+    }
+    throw new Error(notes[response.status] || 'The desk could not complete this request.');
   }
   return image ? response.blob() : response.json();
 }
 function updateFilter() {
-  byId('inbox-heading').textContent = viewNames[view];
+  byId('inbox-heading').textContent = t(viewNames[view]);
   byId('clear-view').hidden = view === 'all';
   for (const button of filterButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
@@ -155,6 +173,7 @@ function updateFilter() {
 }
 
 function clearOverview() {
+  overview = null;
   for (const button of filterButtons) button.querySelector('strong').textContent = '';
   for (const state of ['pending', 'retrying', 'sent']) byId('telegram-' + state).textContent = '';
   byId('telegram-setup').textContent = '';
@@ -162,6 +181,19 @@ function clearOverview() {
   message('overview-note');
 }
 
+let overview = null;
+function renderOverview(data) {
+  for (const button of filterButtons) {
+    button.querySelector('strong').textContent = number(data.orders[button.dataset.view]);
+  }
+  for (const state of ['pending', 'retrying', 'sent']) {
+    byId('telegram-' + state).textContent = number(data.telegram[state]);
+  }
+  byId('telegram-setup').textContent = t(data.telegram.configured ? 'Configured' : 'Setup required');
+  byId('telegram-setup').classList.toggle('attention', !data.telegram.configured);
+  byId('delivery-overview').hidden = false;
+  message('overview-note');
+}
 async function loadOverview() {
   overviewRequest?.abort();
   overviewRequest = new AbortController();
@@ -170,20 +202,12 @@ async function loadOverview() {
   try {
     const data = await api('/api/workshop/overview', signal);
     if (signal.aborted) return;
-    for (const button of filterButtons) {
-      button.querySelector('strong').textContent = data.orders[button.dataset.view];
-    }
-    for (const state of ['pending', 'retrying', 'sent']) {
-      byId('telegram-' + state).textContent = data.telegram[state];
-    }
-    byId('telegram-setup').textContent = data.telegram.configured ? 'Configured' : 'Setup required';
-    byId('telegram-setup').classList.toggle('attention', !data.telegram.configured);
-    byId('delivery-overview').hidden = false;
-    message('overview-note');
+    overview = data;
+    renderOverview(data);
   } catch (error) {
     if (signal.aborted) return;
     clearOverview();
-    message('overview-note', 'Dashboard totals unavailable. ' + error.message, true);
+    message('overview-note', error.message, true, 'Dashboard totals unavailable.');
   }
 }
 
@@ -195,7 +219,7 @@ function changeView(nextView) {
   clearRecord();
   byId('workspace').classList.remove('reading');
   byId('back').hidden = true;
-  byId('review-note').textContent = 'Select a record to review its brief.';
+  message('review-note', 'Select a record to review its brief.');
   records = [];
   pageOffset = 0;
   hasMore = false;
@@ -284,7 +308,7 @@ byId('back').addEventListener('click', () => {
   clearRecord();
   byId('workspace').classList.remove('reading');
   byId('back').hidden = true;
-  byId('review-note').textContent = 'Select a record to review its brief.';
+  message('review-note', 'Select a record to review its brief.');
   drawList();
   byId('inbox-heading').focus();
 });
@@ -300,7 +324,7 @@ async function openRecord(reference, focus) {
   drawList();
   byId('workspace').classList.add('reading');
   byId('back').hidden = false;
-  byId('review-note').textContent = 'Loading inquiry…';
+  message('review-note', 'Loading inquiry…');
   try {
     const data = await api(recordPath(reference), signal);
     if (signal.aborted) return;
@@ -308,37 +332,50 @@ async function openRecord(reference, focus) {
     if (focus) byId('piece-title').focus();
   } catch (error) {
     if (signal.aborted) return;
-    byId('review-note').textContent = error.message + ' ';
-    const retry = el('button', 'Retry', 'plain');
+    message('review-note', error.message, true);
+    byId('review-note').append(' ');
+    const retry = el('button', t('Retry'), 'plain');
     retry.type = 'button';
     retry.addEventListener('click', () => openRecord(reference, focus));
     byId('review-note').append(retry);
   }
 }
-function renderRecord(data) {
-  clearRecord();
+function renderRecord(data, refreshing = false) {
+  const editing = refreshing ? {
+    amount: byId('amount').value, currency: byId('currency').value,
+    next: byId('next').value, carrier: byId('carrier').value
+  } : null;
+  if (refreshing) {
+    for (const id of ['specs','notifications','next','history']) byId(id).replaceChildren();
+  } else clearRecord();
   record = data;
   const details = data.details;
-  byId('review-note').replaceChildren();
+  message('review-note');
   byId('sheet').hidden = false;
   byId('ref').textContent = data.reference;
   setStatus(byId('current-status'), data.status);
-  byId('piece-title').textContent = details.piece || 'Custom commission';
-  byId('received-at').textContent = 'Received ' + fullDate.format(new Date(data.createdAt)) + ' · Tbilisi time';
+  byId('piece-title').textContent = getStudies(locale.language).find(item => item.id === details.piece)?.name || details.piece || t('Custom commission');
+  byId('received-at').textContent = t('Received {date} · Tbilisi time', {date: fullDate().format(new Date(data.createdAt))});
   byId('description').textContent = details.description;
   const fields = { material: 'Metal', bandStyle: 'Ring style', bandProfile: 'Band profile', bandWidth: 'Band width',
     bandFinish: 'Surface finish', bandStone: 'Stone color', size: 'Size', engraving: 'Engraving',
     budget: 'Customer budget', targetDate: 'Requested date' };
   const facts = { ...details };
-  if (details.bandWidth) facts.bandWidth = details.bandWidth + ' mm';
+  const band = bandCopy[locale.language];
+  if (details.targetDate) facts.targetDate = shortDate().format(new Date(details.targetDate + 'T12:00:00Z'));
+  if (details.bandWidth) facts.bandWidth = number(details.bandWidth) + ' ' + band.unit;
+  for (const field of ['bandStyle', 'bandProfile', 'bandFinish', 'bandStone']) {
+    if (Object.hasOwn(band, details[field])) facts[field] = band[details[field]];
+  }
+  if (['Gold','Silver'].includes(details.material)) facts.material = band[details.material.toLowerCase()];
   if (details.language) {
     fields.language = 'Inquiry language';
-    facts.language = languageNames[details.language] || details.language;
+    facts.language = Object.hasOwn(languageNames, details.language) ? new Intl.DisplayNames([locale.locale], {type:'language'}).of(details.language) : details.language;
   }
   for (const [key, label] of Object.entries(fields)) {
     if (!facts[key]) continue;
     const pair = el('div');
-    pair.append(el('dt', label), el('dd', facts[key]));
+    pair.append(el('dt', t(label)), el('dd', facts[key]));
     byId('specs').append(pair);
   }
   const events = [
@@ -347,46 +384,56 @@ function renderRecord(data) {
   ];
   for (const [event, label] of events) {
     const notice = data.notifications?.find(item => item.event === event);
-    let status = 'No alert recorded';
+    let status = t('No alert recorded');
     if (notice) {
-      status = notificationNames[notice.state] || notice.state;
+      status = t(notificationNames[notice.state] || notice.state);
       if (notice.state === 'sent' && notice.sentAt) {
-        status += ' · ' + fullDate.format(new Date(notice.sentAt));
+        status += ' · ' + fullDate().format(new Date(notice.sentAt));
       } else if (notice.attempts) {
-        status += ' · ' + notice.attempts + (notice.attempts === 1 ? ' attempt' : ' attempts');
+        status += ' · ' + t('Attempts: {count}', {count: number(notice.attempts)});
       }
     }
     const pair = el('div');
     const value = el('dd', status);
     if (notice) value.dataset.state = notice.state;
-    pair.append(el('dt', label), value);
+    pair.append(el('dt', t(label)), value);
     byId('notifications').append(pair);
   }
-  byId('photo-toggle').disabled = false;
   byId('photo-toggle').hidden = !data.photoType;
-  byId('tracking-toggle').disabled = false;
-  byId('contact-toggle').textContent = 'Show ' + (channelNames[details.replyChannel] || 'reply') + ' contact';
+  if (!refreshing) {
+    byId('photo-toggle').disabled = false;
+    byId('tracking-toggle').disabled = false;
+    for (const fieldset of byId('actions').querySelectorAll('fieldset')) fieldset.disabled = false;
+  }
+  byId('contact-toggle').textContent = byId('contact').hidden ? t('Show {channel} contact', {channel: t(channelNames[details.replyChannel] || 'Reply')}) : t('Hide contact');
   const canQuote = ['received', 'quoted'].includes(data.status);
   byId('quote').hidden = !canQuote;
-  byId('quote').querySelector('fieldset').disabled = false;
-  byId('quote-legend').textContent = data.quoteAmount ? 'Revise quote' : 'Record a quote';
-  byId('quote-summary').textContent = data.quoteAmount ? data.quoteAmount + ' ' + data.quoteCurrency : '';
+  byId('quote-legend').textContent = t(data.quoteAmount ? 'Revise quote' : 'Record a quote');
+  byId('quote-summary').textContent = data.quoteAmount ? number(data.quoteAmount) + ' ' + data.quoteCurrency : '';
   byId('amount').value = data.quoteAmount || '';
   byId('currency').value = data.quoteCurrency || 'GEL';
-  byId('stage').querySelector('fieldset').disabled = false;
   const stages = [...data.nextStatuses];
   if (data.status === 'dispatched') stages.push('dispatched');
   byId('stage').hidden = !stages.length;
   byId('terminal').hidden = canQuote || stages.length > 0;
-  byId('next').add(new Option('Choose a milestone', ''));
+  byId('next').add(new Option(t('Choose a milestone'), ''));
   for (const stage of stages) {
     const label = stage === data.status ? 'Update carrier link' : labels[stage];
-    byId('next').add(new Option(label || stage, stage));
+    byId('next').add(new Option(t(label || stage), stage));
+  }
+  if (editing) {
+    byId('amount').value = editing.amount;
+    byId('currency').value = editing.currency;
+    byId('next').value = editing.next;
+    byId('photo-toggle').textContent = t(byId('photo-toggle').disabled ? 'Loading reference…' : photoUrl ? 'Hide reference image' : 'Show reference image');
+    byId('tracking-toggle').textContent = t(byId('tracking').hidden ? 'Show customer tracking link' : 'Hide customer tracking link');
+    if (!byId('contact').hidden) byId('contact-channel').textContent = [details.name, t(channelNames[details.replyChannel] || 'Reply')].filter(Boolean).join(' · ');
   }
   updateStage();
+  if (editing) byId('carrier').value = editing.carrier;
   for (const entry of [...data.history].reverse()) {
     const row = el('li');
-    row.append(el('span', labels[entry.status] || entry.status), time(entry.at, fullDate));
+    row.append(el('span', t(labels[entry.status] || entry.status)), time(entry.at, fullDate));
     byId('history').append(row);
   }
 }
@@ -398,8 +445,8 @@ function updateStage() {
   byId('carrier').disabled = !dispatch;
   byId('carrier').required = editLink;
   byId('carrier').value = dispatch ? record?.carrierUrl || '' : '';
-  byId('stage-hint').textContent = editLink ? 'The revised carrier link will appear on the customer’s tracker.' : hints[next] || '';
-  byId('stage').querySelector('button').textContent = editLink ? 'Save carrier link' : next === 'closed' ? 'Close inquiry' : 'Record milestone';
+  byId('stage-hint').textContent = t(editLink ? 'The revised carrier link will appear on the customer’s tracker.' : hints[next] || '');
+  byId('stage').querySelector('button').textContent = t(editLink ? 'Save carrier link' : next === 'closed' ? 'Close inquiry' : 'Record milestone');
 }
 byId('next').addEventListener('change', updateStage);
 async function save(path, body) {
@@ -445,11 +492,11 @@ byId('stage').addEventListener('submit', event => {
 byId('contact-toggle').addEventListener('click', () => {
   const show = byId('contact').hidden;
   const { name, replyChannel, contact } = record.details;
-  const channel = channelNames[replyChannel] || 'Reply';
+  const channel = t(channelNames[replyChannel] || 'Reply');
   byId('contact').hidden = !show;
   byId('contact-channel').textContent = show ? [name, channel].filter(Boolean).join(' · ') : '';
   byId('contact-value').textContent = show ? contact : '';
-  byId('contact-toggle').textContent = show ? 'Hide contact' : 'Show ' + channel + ' contact';
+  byId('contact-toggle').textContent = show ? t('Hide contact') : t('Show {channel} contact', {channel});
   byId('contact-toggle').setAttribute('aria-expanded', String(show));
 });
 byId('photo-toggle').addEventListener('click', async () => {
@@ -457,14 +504,14 @@ byId('photo-toggle').addEventListener('click', async () => {
   const { signal } = detailRequest;
   const original = record;
   byId('photo-toggle').disabled = true;
-  byId('photo-toggle').textContent = 'Loading reference…';
+  byId('photo-toggle').textContent = t('Loading reference…');
   try {
     const blob = await api(recordPath(original.reference, '/photo'), signal, { image: true });
     if (signal.aborted || record !== original) return;
     photoUrl = URL.createObjectURL(blob);
     byId('reference-image').src = photoUrl;
     byId('photo').hidden = false;
-    byId('photo-toggle').textContent = 'Hide reference image';
+    byId('photo-toggle').textContent = t('Hide reference image');
     byId('photo-toggle').setAttribute('aria-expanded', 'true');
   } catch (error) {
     if (!signal.aborted && record === original) {
@@ -488,7 +535,7 @@ byId('tracking-toggle').addEventListener('click', async () => {
     url.hash = new URLSearchParams({ code: result.trackingCode });
     byId('tracking-url').value = url.href;
     byId('tracking').hidden = false;
-    byId('tracking-toggle').textContent = 'Hide customer tracking link';
+    byId('tracking-toggle').textContent = t('Hide customer tracking link');
     byId('tracking-toggle').setAttribute('aria-expanded', 'true');
   } catch (error) {
     if (!signal.aborted && record === original) message('action-note', error.message, true);
@@ -506,4 +553,32 @@ byId('copy').addEventListener('click', async () => {
     byId('tracking-url').select();
     message('action-note', 'Link selected. Use your device’s copy command.');
   }
+});
+
+for (const field of document.querySelectorAll('input:not([readonly]), select[required]')) {
+  field.addEventListener('input', () => field.setCustomValidity(''));
+  field.addEventListener('invalid', () => {
+    const hint = field.validity.valueMissing ? 'Complete this field.'
+      : field.id === 'amount' ? 'Enter a positive amount with up to two decimal places.'
+      : field.id === 'currency' ? 'Enter a three-letter currency code.'
+      : field.id === 'carrier' ? 'Enter an HTTPS carrier link without a username or password.' : 'Check the entered values.';
+    field.setCustomValidity(t(hint));
+  });
+}
+locale.onChange(() => {
+  for (const field of document.querySelectorAll('input,select')) field.setCustomValidity('');
+  for (const note of document.querySelectorAll('[data-message]')) {
+    if (!note.dataset.message) continue;
+    const retry = note.querySelector('button');
+    message(note.id, note.dataset.message, note.classList.contains('error'), note.dataset.prefix);
+    if (retry) {
+      retry.textContent = t('Retry');
+      note.append(' ', retry);
+    }
+  }
+  updateFilter();
+  if (overview) renderOverview(overview);
+  drawList();
+  if (record) renderRecord(record, true);
+  else if (!selected) message('review-note', 'Select a record to review its brief.');
 });

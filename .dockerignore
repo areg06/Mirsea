@@ -6,3 +6,5 @@
 storefront/build-*.mjs
 !storefront/public/
 !storefront/public/**
+!storefront/pages/
+!storefront/pages/admin-preview-copy.js

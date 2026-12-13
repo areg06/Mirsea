@@ -25,7 +25,7 @@
         <p data-t="afterCopy">You’ll receive a private tracking code. The workshop reviews your idea and uses your chosen contact to discuss the design and quote.</p>
     </aside>
     <div class="request-sheet">
-      <noscript><p>Enable JavaScript to submit an inquiry. <span lang="hy">Հարցումն ուղարկելու համար միացրեք JavaScript-ը։</span> <span lang="ka">განაცხადის გასაგზავნად ჩართეთ JavaScript.</span> <span lang="ru">Чтобы отправить заявку, включите JavaScript.</span></p></noscript>
+      <noscript><p data-t="commissionNoScript">Enable JavaScript to send this inquiry and receive its private tracking code.</p></noscript>
       <form id="commission-form" action="/api/inquiries" method="post" enctype="multipart/form-data">
         <fieldset>
           <legend data-t="projectTitle">Your piece</legend>
@@ -41,7 +41,7 @@
             </label>
           </div>
           <fieldset id="band-fields" disabled hidden>
-            <legend data-hy="Ձեր մատանու դիզայնը" data-ka="თქვენი ბეჭდის დიზაინი" data-ru="Ваш эскиз кольца">Your ring design</legend>
+            <legend data-t="bandGroup">Your ring design</legend>
             <div class="request-pair">
               <label class="request-field"><span data-band-copy="style">Ring style</span>
                 <select name="bandStyle"><option value="" data-t="undecided">Undecided</option><option value="band" data-band-copy="band">Band</option><option value="signet" data-band-copy="signet">Signet</option><option value="solitaire" data-band-copy="solitaire">Solitaire</option></select>
@@ -87,7 +87,7 @@
             <label class="request-field"><span data-t="channelLabel">How should we reply?</span>
               <select id="reply-channel" name="replyChannel"><option value="email" data-t="email">Email</option><option value="whatsapp">WhatsApp</option><option value="telegram">Telegram</option></select>
             </label>
-            <label class="request-field"><span id="contact-label">Email address</span><input id="contact" name="contact" type="email" autocomplete="email" maxlength="254" required></label>
+            <label class="request-field"><span id="contact-label" data-t="contactEmail">Email address</span><input id="contact" name="contact" data-placeholder="emailExample" placeholder="e.g. ana@example.com" type="email" autocomplete="email" maxlength="254" required></label>
           </div>
         </fieldset>
         <p id="commission-error" class="request-error" role="alert" hidden></p>

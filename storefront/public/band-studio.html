@@ -25,7 +25,7 @@
         <a href="#photo-tools" class="photo-jump bench-link" data-open-panel="photo-tools"><span data-copy="fromPhoto">Start from a photo</span><i class="arrow-ne" aria-hidden="true"></i></a>
       </div>
     </header>
-    <noscript><p>Enable JavaScript to use the ring studio. · Для работы конструктора включите JavaScript. · Միացրեք JavaScript-ը։ · ჩართეთ JavaScript.</p></noscript>
+    <noscript><div class="studio-noscript"><p data-copy="noScript">Enable JavaScript to use the 3D ring studio. You can browse the catalog without it.</p><a class="line-link" href="/catalog.html" data-copy="browseCatalog">Browse the catalog</a></div></noscript>
     <div class="band-layout">
       <div id="ring-preview" class="band-images" tabindex="-1">
         <figure id="single-view" class="band-figure">
@@ -35,7 +35,7 @@
               <button type="button" id="start-compare" aria-controls="comparison" aria-expanded="false" data-copy="compareStart">Compare designs</button>
             </div>
             <canvas id="band-canvas" role="img" aria-label="3D design study"></canvas>
-            <img id="reference-preview" hidden alt="">
+            <img id="reference-preview" hidden alt="Your reference photo">
             <p id="preview-error" data-copy="previewError" hidden></p>
             <div class="board-tools" hidden>
               <span class="drag-note" data-copy="drag">Drag to rotate</span>
@@ -71,7 +71,7 @@
       </div>
       <form id="band-controls" class="band-controls" autocomplete="off">
         <div class="editor-nav">
-          <div class="editor-tabs" role="tablist" aria-label="Ring editor" id="editor-tabs">
+          <div class="editor-tabs" role="tablist" data-copy-aria="editorLabel" aria-label="Ring editor" id="editor-tabs">
             <button id="tab-design" type="button" role="tab" aria-selected="true" aria-controls="design-editor" data-copy="designTab">Design</button>
             <button id="tab-personal" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="photo-tools" data-copy="personalTab">Personalize</button>
             <button id="tab-save" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="save-design" data-copy="saveTab">Save</button>
@@ -161,7 +161,7 @@
           <label for="inscription-text" data-copy="inscriptionLabel">Inscription wording</label>
           <p id="inscription-help" data-copy="inscriptionHelp">Write up to 250 characters for the maker to review. The maker will check how the wording fits.</p>
           <textarea id="inscription-text" rows="3" dir="auto" autocomplete="off" spellcheck="false" aria-describedby="inscription-help inscription-privacy"></textarea>
-          <div class="inscription-count"><span id="inscription-limit" role="status"></span><output for="inscription-text" id="inscription-count" aria-live="off">0 / 250</output></div>
+          <div class="inscription-count"><span id="inscription-limit" role="status"></span><output for="inscription-text" id="inscription-count" data-copy-aria="countLabel" aria-label="Inscription length" aria-live="off">0 / 250</output></div>
           <p id="inscription-privacy" data-copy="sharePrivacy">The link shares the ring settings only. Your wording stays in this tab and is included in the brief you download.</p>
         </details>
         </section>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#faf6eb">
+  <meta name="theme-color" content="#fbf9f6">
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/workshop/desk.css">
@@ -17,7 +17,7 @@
   <header class="bar">
     <div class="bar-inner">
       <div class="signature"><img src="/assets/wordmark.svg" width="115" height="31" alt="Mirséa"><span>Workshop desk</span></div>
-      <button id="lock" type="button" class="plain" hidden>Lock desk</button>
+      <div class="desk-tools"><select id="admin-language" aria-label="Language"></select><button id="lock" type="button" class="plain" hidden>Lock desk</button></div>
     </div>
   </header>
   <main id="main" tabindex="-1">
@@ -30,7 +30,7 @@
         <button class="primary">Unlock desk</button>
       </form>
       <p id="gate-note" role="status">The desk locks when you leave or reload this page.</p>
-      <noscript>Enable JavaScript to unlock the desk.</noscript>
+      <noscript>Enable JavaScript to unlock the desk. · Մուտք գործելու համար միացրեք JavaScript-ը։ · შესასვლელად ჩართეთ JavaScript. · Для входа включите JavaScript.</noscript>
     </section>
     <div id="workspace" hidden>
       <section id="overview" aria-labelledby="overview-heading">

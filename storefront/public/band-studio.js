@@ -1,6 +1,6 @@
 import { language, catalogOnly, localLink } from './studio.js';
-import { bandParameters, readBandDesign, ringStudy } from './band-design.js';
-import { bandCopy } from './band-copy.js';
+import { bandParameters, initialBandDesign, ringStudy } from './band-design.js';
+import { bandCopy, bandLocales, formatBandSummary } from './band-copy.js';
 import { createBandRenderer } from './band-renderer.js';
 import { getStudies } from './studies.js';
 import { initPhotoRelief, reliefImageHeader } from './photo-relief.js';
@@ -10,17 +10,7 @@ const copy = bandCopy[language];
 const query = new URLSearchParams(location.search);
 const piece = ringStudy(query);
 const study = piece && getStudies(language).find(item => item.id === piece);
-const metal = query.get('material');
-const savedDesign = readBandDesign(query);
-const fromCatalog = piece || query.has('design') || metal;
-const design = {
-  style: fromCatalog ? 'band' : 'solitaire', finish: 'polished',
-  stone: fromCatalog ? 'clear' : 'green', relief: null,
-  metal: ['silver', 'gold'].includes(metal) ? metal : (study?.metal || 'gold'),
-  profile: piece === 'parallel-bands' ? 'flat' : 'rounded',
-  width: fromCatalog ? 5 : 3,
-  ...savedDesign
-};
+const design = initialBandDesign(query, study);
 const controls = document.getElementById('band-controls');
 const canvas = document.getElementById('band-canvas');
 const caption = document.getElementById('model-caption');
@@ -42,12 +32,19 @@ let comparisonViewA, comparisonViewB;
 let shareAttempt = 0;
 
 document.title = copy.title + ' · Mirséa';
-document.querySelector('meta[name="description"]').content = copy.intro;
+document.querySelector('meta[name="description"]').content = copy.description;
+for (const [property, content] of Object.entries({
+  'og:title': document.title, 'og:description': copy.description, 'og:locale': bandLocales[language],
+  'og:image:alt': getStudies(language)[0].alt
+})) {
+  const meta = document.querySelector('meta[property="' + property + '"]');
+  if (meta) meta.content = content;
+}
+for (const element of document.querySelectorAll('[data-copy-aria]')) element.setAttribute('aria-label', copy[element.dataset.copyAria]);
 for (const element of document.querySelectorAll('[data-copy]')) element.textContent = copy[element.dataset.copy];
 document.getElementById('collection-link').href = localLink('/catalog.html');
 const tablist = document.getElementById('editor-tabs');
 const tabs = [...tablist.querySelectorAll('[role="tab"]')];
-tablist.setAttribute('aria-label', copy.editorLabel);
 
 function showPanel(id) {
   for (const tab of tabs) {
@@ -133,11 +130,7 @@ function activeRelief(variant) {
 }
 
 function designSummary(variant, includeStyle = true) {
-  const parts = [copy[variant.metal], copy[variant.finish], copy[variant.profile], variant.width + ' ' + copy.unit];
-  if (includeStyle) parts.unshift(copy[variant.style]);
-  if (variant.style === 'solitaire') parts.push(copy[variant.stone]);
-  if (activeRelief(variant)) parts.push(copy.reliefIncluded);
-  return parts.join(' · ');
+  return formatBandSummary(variant, copy, includeStyle);
 }
 
 const reliefTool = initPhotoRelief(document.getElementById('relief-tool'), {
@@ -300,8 +293,7 @@ document.getElementById('save-brief').addEventListener('click', () => {
     copy.reopen, link.href, ''
   ];
   const file = new Blob(['\uFEFF', lines.join('\n')], {type: 'text/plain;charset=utf-8'});
-  downloadFile(file, 'Mirsea-' + language + '-' + design.width + 'mm.txt');
-  briefStatus.textContent = copy.saved;
+  saveDownload(() => file, copy.brief, 'txt', copy.saved);
 });
 
 function downloadFile(file, name) {
@@ -315,10 +307,17 @@ function downloadFile(file, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function saveDownload(createFile, label, extension, success) {
+  try {
+    downloadFile(createFile(), 'Mirséa - ' + label + ' - ' + design.width + ' ' + copy.unit + '.' + extension);
+    briefStatus.textContent = success;
+  } catch {
+    briefStatus.textContent = copy.downloadError;
+  }
+}
+
 document.getElementById('export-model').addEventListener('click', () => {
-  const model = new Blob([createRingSTL(design)], {type: 'model/stl'});
-  downloadFile(model, 'Mirsea-' + design.style + '-' + design.width + 'mm.stl');
-  briefStatus.textContent = copy.modelSaved;
+  saveDownload(() => new Blob([createRingSTL(design)], {type: 'model/stl'}), copy[design.style], 'stl', copy.modelSaved);
 });
 
 const fileInput = document.getElementById('reference');

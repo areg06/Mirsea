@@ -38,6 +38,19 @@ export function ringStudy(params) {
   return params.getAll('piece').length === 1 && ringStudies.has(piece) ? piece : '';
 }
 
+export function initialBandDesign(params, study) {
+  const metal = params.get('material');
+  const fromCatalog = study || params.has('design') || metal;
+  return {
+    style: fromCatalog ? 'band' : 'solitaire', finish: 'polished',
+    stone: fromCatalog ? 'clear' : 'green', relief: null,
+    metal: ['silver', 'gold'].includes(metal) ? metal : (study?.metal || 'gold'),
+    profile: study?.id === 'parallel-bands' ? 'flat' : 'rounded',
+    width: fromCatalog ? 5 : 3,
+    ...readBandDesign(params)
+  };
+}
+
 export function bandParameters(design, piece) {
   const {profile, width, metal} = design;
   const widthText = typeof width === 'number' ? String(width) : width;

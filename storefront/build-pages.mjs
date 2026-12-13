@@ -3,10 +3,17 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getStudies } from './public/studies.js';
 import { supportedLanguages } from './public/locales.js';
-import { applyPagesRoute, catalogFile, guideFile, pagesFile } from './public/pages-paths.js';
+import { applyPagesRoute, catalogFile, guideFile, pagesFile, toolFile } from './public/pages-paths.js';
 import { serviceDestination, validateServiceOrigin } from './public/pages-service.js';
 import { renderSharePage } from './share.mjs';
-import { loadCatalogPreview, renderCatalogPreview } from './catalog-preview.mjs';
+import { renderCatalogPreview } from './catalog-preview.mjs';
+
+import { renderBandPreview } from './band-preview.mjs';
+import { renderBuyerPage } from './buyer-page.mjs';
+import { renderAdminPage } from './admin-page.mjs';
+import { notFoundFile, renderNotFound } from './not-found.mjs';
+import { renderSocialPage, socialPageFilename } from '../channels/launch/preview.mjs';
+import { studioLabels } from './public/studio-nav.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = new URL('https://areg06.github.io/Mirsea/');
@@ -16,9 +23,8 @@ const sharedFiles = [
   'guide.css', 'home.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
   'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js',
   'ring-geometry.js', 'ring-stl.js', 'photo-relief.js', 'photo-relief.css', 'ring-photo-fit.js',
-  'catalog.js', 'catalog-copy.js', 'catalog.css'
+  'catalog.js', 'catalog-copy.js', 'catalog.css', 'admin-locale.js'
 ];
-const catalogFiles = ['commission.html', 'track.html', 'availability.js', 'availability.css'];
 const brandBooks = ['Mirsea-Brand-Book.pdf', 'Mirsea-Logobook.pdf'];
 const campaignFiles = [
   'index.html', 'index.css', 'plan.html', 'captions.html', 'brand-book-cover.jpg', 'grid.jpg',
@@ -76,15 +82,20 @@ async function copyPublications(sourceDirectory, destinationDirectory, files) {
 
 // Existing Pages bookmarks can include a language, selected ring or private fragment.
 // JavaScript carries only those supported values. The static link also works without it.
-function forwardingPage(route, serviceOrigin) {
-  const label = route === 'admin/' ? 'Open the workshop' : route === 'track.html' ? 'Track a request' : 'Commission a piece';
+function forwardingPage(tool, language, serviceOrigin) {
+  const route = tool === 'admin' ? 'admin/' : tool + '.html';
+  const label = tool === 'admin' ? {
+    en: 'Open the workshop', hy: 'Բացել արհեստանոցը', ka: 'სახელოსნოს გახსნა', ru: 'Открыть мастерскую'
+  }[language] : studioLabels[language][tool];
+  const destination = new URL(route, serviceOrigin + '/');
+  if (language !== 'en') destination.searchParams.set('lang', language);
   return `<!doctype html>
-<html lang="en" data-pages-base="${site.pathname}" data-service-origin="${serviceOrigin}">
+<html lang="${language}" data-pages-base="${site.pathname}" data-service-origin="${serviceOrigin}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>${label} · Mirséa</title>
 <link rel="icon" href="${site.pathname}assets/favicon.svg"><link rel="stylesheet" href="${site.pathname}site.css">
 <script type="module" src="${site.pathname}service-forward.js"></script></head>
-<body><main class="section-wrap detail-main"><h1>Mirséa</h1><a id="continue" class="button dark" href="${serviceOrigin}/${route}">${label}</a></main></body></html>`;
+<body><main class="section-wrap detail-main"><h1>Mirséa</h1><a id="continue" class="button dark" href="${destination.href}">${label}</a></main></body></html>`;
 }
 
 export async function buildPages(destination = output, {serviceOrigin: rawOrigin = process.env.MIRSEA_SERVICE_ORIGIN} = {}) {
@@ -98,34 +109,30 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
     await copyPublications('channels/launch', join(stage, 'brand'), ['Mirsea-Brand-Files.zip']);
     await copyPublications('channels/launch', join(stage, 'social'), campaignFiles);
     await copyAssets(join(publicDir, 'assets'), join(stage, 'assets'));
-    const catalogDirectory = join(publicDir, 'catalog-data');
-    const catalogExport = join(stage, 'catalog-data');
-    await copyAssets(join(catalogDirectory, 'photos'), join(catalogExport, 'photos'));
-    for (const name of ['index', 'sofiva', 'your-gold', 'tiamo']) {
-      await copyFile(join(catalogDirectory, name + '.json'), join(catalogExport, name + '.json'));
-    }
-    const catalogData = await loadCatalogPreview(catalogDirectory);
     const catalogTemplate = await readFile(join(publicDir, 'catalog.html'), 'utf8');
     for (const name of sharedFiles) await cp(join(publicDir, name), join(stage, name));
-    await mkdir(join(stage, 'admin'), {recursive: true});
+    for (const directory of ['admin', 'studio', 'commission', 'track', '404']) {
+      await mkdir(join(stage, directory), {recursive: true});
+    }
     if (serviceOrigin) {
       await cp(join(here, 'pages/service-forward.js'), join(stage, 'service-forward.js'));
-      for (const route of ['commission.html', 'track.html', 'admin/']) {
-        const file = route === 'admin/' ? 'admin/index.html' : route;
-        await writeFile(join(stage, file), forwardingPage(route, serviceOrigin));
-      }
     } else {
-      for (const name of catalogFiles) {
-        const source = join(here, 'pages', name);
-        if (name.endsWith('.html')) {
-          await writeFile(join(stage, name), pagesHtml(await readFile(source, 'utf8'), 'en'));
-        } else {
-          await cp(source, join(stage, name));
-        }
+      for (const name of ['availability.js', 'availability.css']) {
+        await cp(join(here, 'pages', name), join(stage, name));
       }
-      for (const name of ['admin-preview.html', 'admin-preview.css', 'admin-preview.js']) {
-        const target = name.endsWith('.html') ? 'index.html' : name;
-        await cp(join(here, 'pages', name), join(stage, 'admin', target));
+      for (const name of ['admin-preview.css', 'admin-preview.js', 'admin-preview-copy.js']) {
+        await cp(join(here, 'pages', name), join(stage, 'admin', name));
+      }
+    }
+    const socialTemplates = {};
+    for (const page of ['index', 'plan', 'captions']) {
+      socialTemplates[page] = await readFile(join(here, '../channels/launch', page + '.html'), 'utf8');
+    }
+    const studioTemplate = await readFile(join(publicDir, 'band-studio.html'), 'utf8');
+    const buyerTemplates = {};
+    if (!serviceOrigin) {
+      for (const tool of ['commission', 'track', 'admin']) {
+        buyerTemplates[tool] = await readFile(join(here, 'pages', tool === 'admin' ? 'admin-preview.html' : tool + '.html'), 'utf8');
       }
     }
     // List the editorial pages that have a stable, language-specific canonical URL.
@@ -137,10 +144,33 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
     await mkdir(join(stage, 'guide'), {recursive: true});
     await mkdir(join(stage, 'catalog'), {recursive: true});
     for (const language of supportedLanguages) {
+      await writeFile(join(stage, notFoundFile(language)), renderNotFound({language, pagesBase: site.pathname, serviceOrigin}));
+      // Keep language-switcher hrefs relative so Pages URL rewriting preserves their target locale.
+      const languageLink = tool => code =>
+        posix.relative(posix.dirname(toolFile(tool, language)), toolFile(tool, code));
+      const navigation = {link: path => path, logoUrl: '/assets/wordmark.svg', catalogOnly: !serviceOrigin};
+      const studioUrl = code => new URL(toolFile('studio', code), site).href;
+      const studio = renderBandPreview(studioTemplate, {
+        ...navigation, language, languageLink: languageLink('studio'),
+        canonical: studioUrl(language), alternate: studioUrl, assetOrigin: site.href.slice(0, -1)
+      });
+      await writeFile(join(stage, toolFile('studio', language)), pagesHtml(studio, language, null, serviceOrigin));
+      canonicalPages.push(studioUrl(language));
+      for (const tool of ['commission', 'track', 'admin']) {
+        const options = {...navigation, languageLink: languageLink(tool)};
+        const html = serviceOrigin ? forwardingPage(tool, language, serviceOrigin)
+          : tool === 'admin' ? renderAdminPage(buyerTemplates.admin, {language, preview: true, languageLink: options.languageLink})
+          : renderBuyerPage(buyerTemplates[tool], {language, page: tool, availability: true, navigation: options});
+        await writeFile(join(stage, toolFile(tool, language)), serviceOrigin ? html : pagesHtml(html, language, null));
+      }
+      for (const [page, template] of Object.entries(socialTemplates)) {
+        const html = renderSocialPage(template, {language, page, staticPages: true, baseUrl: new URL('social/', site).href});
+        await writeFile(join(stage, 'social', socialPageFilename(page, language)), html);
+      }
       const path = catalogFile(language);
       const siteUrl = new URL(path, site).href;
       const html = renderCatalogPreview(catalogTemplate, {
-        catalogData, language, siteUrl, assetBase: '/catalog-data/',
+        language, siteUrl, studyLink: id => posix.relative(posix.dirname(path), pagesFile(id, language)),
         assetOrigin: site.href.slice(0, -1), catalogOnly: !serviceOrigin,
         languageLink: code => posix.relative(posix.dirname(path), catalogFile(code))
       });
@@ -162,10 +192,8 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
       }
     }
     // Existing query-style detail links continue to resolve via the catalog client.
-    for (const name of ['piece.html', 'band-studio.html']) {
-      const template = await readFile(join(publicDir, name), 'utf8');
-      await writeFile(join(stage, name), pagesHtml(template, 'en', null, serviceOrigin));
-    }
+    const legacyPiece = await readFile(join(publicDir, 'piece.html'), 'utf8');
+    await writeFile(join(stage, 'piece.html'), pagesHtml(legacyPiece, 'en', null, serviceOrigin));
     const entries = canonicalPages.map(url => '  <url><loc>' + url + '</loc></url>');
     await writeFile(join(stage, 'sitemap.xml'), [
       '<?xml version="1.0" encoding="UTF-8"?>',

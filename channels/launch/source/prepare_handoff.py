@@ -161,9 +161,6 @@ def pack_files(all_brand):
     publish.extend(LAUNCH / "vertical" / x for x in ("r01.mp4", "s01.jpg", "s02.jpg", "s03.jpg", "production.md"))
     if all_brand:
         publish.extend(p for p in (REPO / "brand").rglob("*") if p.is_file())
-        publish.extend(p for p in (REPO / "research").glob("*.md"))
-        publish.extend(REPO / p for p in ("office/founder-brief.md", "office/founder-review.hy.md", "office/workboard.md", "web/build-brief.md",
-                                         "web/engineering-skills.md", "channels/channel-playbook.md"))
         publish.extend(p for p in (REPO / "storefront/public/assets").rglob("*") if p.is_file())
         publish.append(REPO / "storefront/public/band-renderer.js")
         publish.extend(p for p in (LAUNCH / "source").rglob("*") if p.is_file() and not any(s.startswith(".") or s == "__pycache__" for s in p.parts))
@@ -184,7 +181,7 @@ The HTML books use the artwork beside them. Keep their folders together.
 channels/launch/ contains the new four-week campaign. Start with grid.jpg, social-plan.md and the Excel calendar.
 The nine feed JPEGs follow publication order (p01 first); vertical/ contains the Reel, Stories and placement notes.
 channels/launch/source/ holds the creative production inputs. storefront/public/ contains the associated studio assets.
-Research and the edited public founder brief provide the campaign background. Original font licenses accompany the font files.
+Original font licenses accompany the font files.
 """
         else:
             guide = """Mirséa | Four-week social campaign

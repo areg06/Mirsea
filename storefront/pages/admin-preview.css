@@ -1,14 +1,37 @@
 @font-face {
-  font-family: Spectral;
-  src: url(../assets/fonts/spectral-regular.woff2) format("woff2");
-  font-weight: 400;
+  font-family: 'Noto Sans Georgian';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 100%;
   font-display: swap;
+  src: url(../assets/fonts/noto-sans-georgian.woff2) format('woff2');
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
 }
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url(../assets/fonts/ibm-plex-mono-regular.woff2) format("woff2");
-  font-weight: 400;
+  font-family: 'Noto Serif Georgian';
+  font-style: normal;
+  font-weight: 400 500;
+  font-stretch: 100%;
   font-display: swap;
+  src: url(../assets/fonts/noto-serif-georgian.woff2) format('woff2');
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31;
+}
+@font-face{font-family:Spectral;src:url(../assets/fonts/spectral-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(../assets/fonts/ibm-plex-mono-regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face {
+  font-family: "Noto Sans Armenian";
+  src: url(../assets/fonts/noto-sans-armenian.woff2) format("woff2");
+  font-weight: 400; font-display: swap; unicode-range: U+0530-058F;
+}
+@font-face {
+  font-family: "Noto Sans Armenian";
+  src: url(../assets/fonts/noto-sans-armenian-bold.woff2) format("woff2");
+  font-weight: 600 900; font-display: swap; unicode-range: U+0530-058F;
+}
+@font-face {
+  font-family: "Noto Serif Armenian";
+  src: url(../assets/fonts/noto-serif-armenian.woff2) format("woff2");
+  font-weight: 400; font-display: swap; unicode-range: U+0530-058F;
 }
 :root {
   --paper: #fbf9f6;
@@ -16,9 +39,9 @@
   --muted: #645a5a;
   --accent: #591b2b;
   --rule: #d7d0cc;
-  --display: Spectral, Georgia, serif;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
-  font: 16px/1.5 Arial, sans-serif;
+  --display: Spectral, "Noto Serif Georgian", "Noto Serif Armenian", Georgia, serif;
+  --mono: "IBM Plex Mono", "Noto Sans Georgian", "Noto Sans Armenian", monospace;
+  font: 16px/1.5 Arial, "Noto Sans Georgian", "Noto Sans Armenian", sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -38,7 +61,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mast nav { justify-content: flex-end; gap: clamp(12px, 2.5vw, 31px); }
 .mast nav a { display: inline-flex; align-items: center; min-height: 44px; gap: .3em; font-size: .85rem; text-decoration: none; }
 .mast nav a:hover, .mast nav a:focus-visible { text-decoration: underline; }
-.mast nav .setup { border: 1px solid #bd9da5; border-radius: 3px; padding-inline: .85rem; color: var(--accent); font-weight: 600; }
 .introduction { padding: clamp(24px, 4.5vw, 58px) 0 22px; }
 h1, h2, h3, p, dl, dd, ul, ol { margin: 0; }
 h1, h2, h3 { font-weight: 400; }
@@ -97,9 +119,16 @@ time { white-space: nowrap; }
   .mast-inner { min-height: 60px; }
   .mast nav { gap: 10px; }
   .mast nav a { font-size: .77rem; }
-  .mast nav .setup { padding-inline: .48rem; }
   .filters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 6px; }
   .filters button { justify-content: flex-start; }
   .activity { grid-template-columns: 1fr; }
   .introduction p { font-size: .9rem; }
+}
+#admin-language { min-height: 42px; max-width: 100%; padding: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font: inherit; font-size: .86rem; }
+.mast nav { flex-wrap: wrap; }
+.filters button, .mast nav a, h1, .record-intro h2, .specs, .stage, .activity { overflow-wrap: anywhere; }
+@media(max-width: 650px) {
+  .mast-inner { flex-wrap: wrap; padding-block: 10px; }
+  .mast nav { flex: 1 1 250px; justify-content: flex-start; }
+  .record-intro { grid-template-columns: minmax(0,1fr) minmax(50px,22%); }
 }

@@ -3,7 +3,7 @@ import { serviceDestination } from './pages-service.js';
 
 const page = new URL(location.href);
 const {pagesBase, serviceOrigin} = document.documentElement.dataset;
-const language = normalizeLanguage(page.searchParams.get('lang'));
+const language = normalizeLanguage(page.searchParams.get('lang') || document.documentElement.lang);
 const target = serviceDestination(page, pagesBase, serviceOrigin, language);
 if (target) {
   const actions = {

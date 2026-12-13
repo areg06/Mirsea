@@ -1,3 +1,9 @@
+import { adminLocale } from '../admin-locale.js';
+import { catalogFile, pagesFile } from '../pages-paths.js';
+import { translations } from './admin-preview-copy.js';
+
+const locale = adminLocale(translations);
+const {t} = locale;
 // These fictional records live only in the public catalog. The private desk uses the service API.
 const records = [
   {
@@ -49,7 +55,7 @@ const buckets = {
   completed: ['collected', 'delivered']
 };
 const status = order => order.history.at(-1)[0];
-const day = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'});
+const dateFormat = () => new Intl.DateTimeFormat(locale.locale, {day: 'numeric', month: 'short', timeZone: 'UTC'});
 const byId = id => document.getElementById(id);
 const filters = [...byId('filters').querySelectorAll('button')];
 const queue = byId('records');
@@ -64,7 +70,7 @@ function element(tag, value, className) {
 }
 
 function dateNode(value) {
-  const node = element('time', day.format(new Date(value + 'T12:00:00Z')));
+  const node = element('time', dateFormat().format(new Date(value + 'T12:00:00Z')));
   node.dateTime = value;
   return node;
 }
@@ -79,29 +85,29 @@ function showRecord(order, moveToDetail) {
     button.setAttribute('aria-pressed', String(button.dataset.reference === order.reference));
   }
   byId('reference').textContent = order.reference;
-  byId('piece-name').textContent = order.title;
+  byId('piece-name').textContent = t(order.title);
   const stage = status(order);
-  byId('current-stage').textContent = stages[stage];
+  byId('current-stage').textContent = t(stages[stage]);
   byId('current-stage').dataset.stage = stage;
   byId('piece-image').src = '../assets/' + order.image + '.webp';
-  byId('brief').textContent = order.brief;
-  byId('metal').textContent = order.metal;
-  byId('quote').textContent = order.quote === null ? 'No quote recorded' : order.quote + ' GEL';
+  byId('brief').textContent = t(order.brief);
+  byId('metal').textContent = t(order.metal);
+  byId('quote').textContent = order.quote === null ? t('No quote recorded') : new Intl.NumberFormat(locale.locale).format(order.quote) + ' GEL';
   byId('history').replaceChildren(...order.history.map(([stage, at]) => {
     const row = element('li');
-    row.append(element('span', stages[stage]), dateNode(at));
+    row.append(element('span', t(stages[stage])), dateNode(at));
     return row;
   }));
   const confirmation = order.confirmationAlert ?? (status(order) === 'closed' ? 'Closed before confirmation' : 'Awaiting order confirmation');
   const alerts = [['Inquiry received', order.inquiryAlert], ['Order confirmed', confirmation]];
   byId('alerts').replaceChildren(...alerts.map(([trigger, delivery]) => {
     const row = element('div');
-    const state = element('dd', delivery);
+    const state = element('dd', t(delivery));
     if (delivery === 'Retrying delivery') state.dataset.state = 'retry';
-    row.append(element('dt', trigger), state);
+    row.append(element('dt', t(trigger)), state);
     return row;
   }));
-  byId('announcement').textContent = 'Showing ' + order.reference + ', ' + order.title + '.';
+  byId('announcement').textContent = t('Showing {reference}, {title}.', {reference: order.reference, title: t(order.title)});
   if (moveToDetail && narrow.matches) {
     byId('piece-name').focus({preventScroll: true});
     byId('record').scrollIntoView({block: 'start'});
@@ -120,9 +126,9 @@ function filterQueue(filter) {
     const meta = element('span', undefined, 'record-meta');
     meta.append(element('span', order.reference, 'record-label'), dateNode(order.history[0][1]));
     const stage = status(order);
-    const statusLabel = element('span', stages[stage], 'record-stage');
+    const statusLabel = element('span', t(stages[stage]), 'record-stage');
     statusLabel.dataset.stage = stage;
-    button.append(meta, element('span', order.title, 'record-name'), statusLabel);
+    button.append(meta, element('span', t(order.title), 'record-name'), statusLabel);
     button.addEventListener('click', () => showRecord(order, true));
     row.append(button);
     return row;
@@ -138,6 +144,15 @@ byId('back-to-records').addEventListener('click', () => {
   const current = queue.querySelector('[aria-pressed="true"]');
   current?.focus({preventScroll: true});
   byId('queue-title').scrollIntoView({block: 'start'});
+});
+function localNavigation() {
+  document.querySelector('.mast-inner > a').href = '../' + pagesFile(null, locale.language);
+  document.querySelector('.mast nav a').href = '../' + catalogFile(locale.language);
+}
+localNavigation();
+locale.onChange(() => {
+  localNavigation();
+  filterQueue(filters.find(button => button.getAttribute('aria-pressed') === 'true').dataset.filter);
 });
 filterQueue('active');
 byId('workspace').hidden = false;

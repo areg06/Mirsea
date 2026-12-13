@@ -89,21 +89,6 @@
 .campaign-studio:focus-visible, .campaign-links .home-button:focus-visible { outline-color: #fff; }
 .home-section-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 24px; margin-bottom: clamp(20px, 2.7vw, 44px); }
 .home-link { gap: 10px; color: var(--home-ink); }
-.category-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.45vw, 28px); list-style: none; padding: 0; margin: 0; }
-.category-list li, .category-choice { display: block; min-width: 0; }
-.category-choice img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: .93;
-  object-fit: contain;
-  padding: clamp(12px, 1.5vw, 26px) 4px;
-  background: #f6f7f0;
-}
-.category-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; font: 400 clamp(1.25rem, 2.1vw, 2.25rem)/1.15 var(--serif); overflow-wrap: anywhere; }
-.category-name .arrow-ne { font-size: .85rem; }
-.category-choice:hover .category-name > span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-.home-credit { margin-top: 16px; text-align: right; color: #625d59; font: .75rem/1.45 var(--sans); }
 .studio-feature {
   display: grid;
   grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr);
@@ -140,7 +125,7 @@
 .home-studies .card-caption p { margin-top: 5px; color: #625d59; font: .82rem/1.45 var(--sans); }
 .home-studies .card-caption h3 { font-size: clamp(1.45rem, 2.2vw, 2.5rem); }
 .home-studies .card-caption > span { font-size: .93rem; }
-.study-guide { margin-top: 26px; }
+.feature-guide { margin-top: 4px; }
 @media (max-width: 840px) {
   .feature-copy { padding: 40px 32px; }
   .feature-copy h2 { font-size: clamp(2.65rem, 5.3vw, 3.9rem); }
@@ -152,15 +137,13 @@
   .campaign-plate::after { background: linear-gradient(to top, rgb(26 7 11 / 59%), transparent 49%); }
   .campaign-title { width: auto; max-width: calc(100% - 2 * var(--home-gutter)); margin: 0 var(--home-gutter); padding: 104px 0 64px; }
   .home-page .home-campaign h1 { font-size: clamp(3.25rem, 13vw, 5rem); max-width: 11ch; }
+  :is(html:lang(hy), html:lang(ka), html:lang(ru)) .home-campaign h1 { max-width: none; }
+  html:lang(ka) .home-campaign h1 { font-size: clamp(2.45rem, 10.5vw, 4.25rem); line-height: 1.13; }
   .campaign-links { gap: 4px 20px; margin-top: 18px; }
   .campaign-plate figcaption { right: var(--home-gutter); bottom: 12px; }
   .home-wrap { padding-block: 48px; }
   .home-page h2 { font-size: clamp(2rem, 8vw, 3rem); }
   .home-section-head { margin-bottom: 16px; }
-  .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
-  .category-choice img { padding: 8px 2px; aspect-ratio: 1.04; }
-  .category-name { padding-top: 8px; font-size: clamp(1.18rem, 5.2vw, 1.65rem); }
-  .category-name .arrow-ne { font-size: .72rem; }
   .studio-feature { grid-template-columns: minmax(0, 1fr); }
   .feature-plate { min-height: 0; }
   .feature-plate img { aspect-ratio: 1.42; max-height: 420px; }

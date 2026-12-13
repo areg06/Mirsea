@@ -16,6 +16,7 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY --chown=node:node package.json ./
 COPY --chown=node:node storefront/*.mjs ./storefront/
 COPY --chown=node:node storefront/public ./storefront/public
+COPY --chown=node:node storefront/pages/admin-preview-copy.js ./storefront/pages/admin-preview-copy.js
 RUN install -d -o node -g node -m 0700 /data
 USER node:node
 VOLUME ["/data"]

@@ -1,3 +1,4 @@
+import { toolRoute } from './pages-paths.js';
 import { bandParameters, readBandDesign } from './band-design.js';
 import { normalizeLanguage } from './locales.js';
 import { getStudies } from './studies.js';
@@ -48,19 +49,19 @@ function commissionParameters(params) {
 // The caller supplies a URL on its own Pages origin and the project pathname.
 export function serviceDestination(target, pagesBase, serviceOrigin, language) {
   if (!serviceOrigin || !target.pathname.startsWith(pagesBase)) return null;
-  const route = target.pathname.slice(pagesBase.length);
-  const admin = route === 'admin/' || route === 'admin/index.html';
-  if (!admin && route !== 'commission.html' && route !== 'track.html') return null;
-
-  const destination = new URL(admin ? '/admin/' : '/' + route, serviceOrigin);
-  if (route === 'commission.html') {
+  const relative = target.pathname.slice(pagesBase.length);
+  const tool = toolRoute(relative);
+  if (!['commission', 'track', 'admin'].includes(tool)) return null;
+  const admin = tool === 'admin';
+  const destination = new URL(admin ? '/admin/' : '/' + tool + '.html', serviceOrigin);
+  if (tool === 'commission') {
     destination.search = commissionParameters(target.searchParams).toString();
-  } else if (route === 'track.html' && /^#code=[A-Za-z0-9_-]{43}$/.test(target.hash)) {
+  } else if (tool === 'track' && /^#code=[A-Za-z0-9_-]{43}$/.test(target.hash)) {
     destination.hash = target.hash;
   } else if (admin && /^#M-[A-F0-9]{16}$/.test(target.hash)) {
     destination.hash = target.hash;
   }
-  const locale = normalizeLanguage(language ?? target.searchParams.get('lang'));
-  if (!admin && locale !== 'en') destination.searchParams.set('lang', locale);
+  const locale = normalizeLanguage(language ?? target.searchParams.get('lang') ?? relative.split('/')[1]?.replace('.html', ''));
+  if (locale !== 'en') destination.searchParams.set('lang', locale);
   return destination;
 }
