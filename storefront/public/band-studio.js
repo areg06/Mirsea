@@ -3,16 +3,23 @@ import { bandParameters, readBandDesign, ringStudy } from './band-design.js';
 import { bandCopy } from './band-copy.js';
 import { createBandRenderer } from './band-renderer.js';
 import { getStudies } from './studies.js';
+import { initPhotoRelief, reliefImageHeader } from './photo-relief.js';
+import { createRingSTL } from './ring-stl.js';
 
 const copy = bandCopy[language];
 const query = new URLSearchParams(location.search);
 const piece = ringStudy(query);
 const study = piece && getStudies(language).find(item => item.id === piece);
 const metal = query.get('material');
-const design = readBandDesign(query) || {
+const savedDesign = readBandDesign(query);
+const fromCatalog = piece || query.has('design') || metal;
+const design = {
+  style: fromCatalog ? 'band' : 'solitaire', finish: 'polished',
+  stone: fromCatalog ? 'clear' : 'green', relief: null,
   metal: ['silver', 'gold'].includes(metal) ? metal : (study?.metal || 'gold'),
   profile: piece === 'parallel-bands' ? 'flat' : 'rounded',
-  width: 5
+  width: fromCatalog ? 5 : 3,
+  ...savedDesign
 };
 const controls = document.getElementById('band-controls');
 const canvas = document.getElementById('band-canvas');
@@ -39,9 +46,12 @@ document.querySelector('meta[name="description"]').content = copy.intro;
 for (const element of document.querySelectorAll('[data-copy]')) element.textContent = copy[element.dataset.copy];
 document.getElementById('collection-link').href = localLink('/#collection');
 function syncControls() {
-  controls.elements.metal.value = design.metal;
-  controls.elements.profile.value = design.profile;
+  for (const field of ['style', 'metal', 'profile', 'finish', 'stone']) {
+    controls.elements.namedItem(field).value = design[field];
+  }
   controls.elements.width.value = String(design.width);
+  const stoneField = document.getElementById('stone-field');
+  stoneField.hidden = stoneField.disabled = design.style !== 'solitaire';
 }
 syncControls();
 
@@ -57,12 +67,28 @@ try {
 }
 
 function designLink(path, locale = language) {
-  return localLink(path + '?' + bandParameters(design, piece), locale);
+  const {style, finish, width, profile, metal} = design;
+  const choices = {style, finish, width, profile, metal};
+  if (style === 'solitaire') choices.stone = design.stone;
+  return localLink(path + '?' + bandParameters(choices, piece), locale);
+}
+
+function activeRelief(variant) {
+  return variant.style === 'signet' ? variant.relief : null;
 }
 
 function designSummary(variant) {
-  return [copy[variant.metal], copy[variant.profile], variant.width + ' ' + copy.unit].join(' · ');
+  const parts = [copy[variant.style], copy[variant.metal], copy[variant.finish], copy[variant.profile], variant.width + ' ' + copy.unit];
+  if (variant.style === 'solitaire') parts.push(copy[variant.stone]);
+  if (activeRelief(variant)) parts.push(copy.reliefIncluded);
+  return parts.join(' · ');
 }
+
+const reliefTool = initPhotoRelief(document.getElementById('relief-tool'), {
+  language,
+  onApply(relief) { updateDesign({style: 'signet', relief}); },
+  onClear() { updateDesign({relief: null}); }
+});
 
 function renderChoices() {
   const width = design.width + ' ' + copy.unit;
@@ -83,7 +109,10 @@ function renderChoices() {
 }
 
 function updateDesign(next) {
+  const previousRelief = activeRelief(design);
   Object.assign(design, next);
+  syncControls();
+  if (previousRelief !== activeRelief(design)) reliefTool.setApplied(activeRelief(design));
   shareAttempt++;
   shareFallback.hidden = true;
   shareUrl.value = '';
@@ -94,12 +123,10 @@ function updateDesign(next) {
 }
 controls.addEventListener('submit', event => event.preventDefault());
 controls.addEventListener('input', event => {
-  if (!['metal', 'profile', 'width'].includes(event.target.name)) return;
-  updateDesign({
-    metal: controls.elements.metal.value,
-    profile: controls.elements.profile.value,
-    width: Number(controls.elements.width.value)
-  });
+  const {name, value} = event.target;
+  if (['style', 'metal', 'profile', 'finish', 'stone', 'width'].includes(name)) {
+    updateDesign({[name]: name === 'width' ? Number(value) : value});
+  }
 });
 renderChoices();
 
@@ -140,7 +167,6 @@ function selectVariant(variant, message) {
   startCompare.setAttribute('aria-expanded', 'false');
   document.querySelector('.board-tools').before(preview);
   updateDesign(variant);
-  syncControls();
   briefStatus.textContent = message;
   startCompare.focus();
 }
@@ -179,12 +205,12 @@ inscription.addEventListener('compositionend', updateInscription);
 document.getElementById('share-design').addEventListener('click', async () => {
   const url = new URL(designLink('/band-studio.html'), location.origin).href;
   const attempt = ++shareAttempt;
-  const privacyNote = inscription.value ? ' ' + copy.sharePrivacy : '';
+  const privacyNote = [inscription.value && copy.sharePrivacy, activeRelief(design) && copy.reliefLinkNote].filter(Boolean).join(' ');
   try {
     await navigator.clipboard.writeText(url);
     if (attempt === shareAttempt) {
       shareFallback.hidden = true;
-      briefStatus.textContent = copy.shared + privacyNote;
+      briefStatus.textContent = [copy.shared, privacyNote].filter(Boolean).join(' ');
     }
   } catch {
     if (attempt !== shareAttempt) return;
@@ -192,7 +218,7 @@ document.getElementById('share-design').addEventListener('click', async () => {
     shareUrl.value = url;
     shareUrl.focus();
     shareUrl.select();
-    briefStatus.textContent = copy.manualShare + privacyNote;
+    briefStatus.textContent = [copy.manualShare, privacyNote].filter(Boolean).join(' ');
   }
 });
 
@@ -203,9 +229,13 @@ document.getElementById('save-brief').addEventListener('click', () => {
     'Mirséa · ' + copy.brief,
     ...(study ? [study.name] : []),
     '',
+    copy.style + ' — ' + copy[design.style],
     copy.metal + ' — ' + copy[design.metal],
+    copy.finish + ' — ' + copy[design.finish],
     copy.profile + ' — ' + copy[design.profile],
     copy.width + ' — ' + design.width + ' ' + copy.unit,
+    ...(design.style === 'solitaire' ? [copy.stone + ' — ' + copy[design.stone]] : []),
+    ...(activeRelief(design) ? [copy.reliefIncluded, copy.reliefLinkNote] : []),
     ...(inscription.value ? ['', copy.inscriptionLabel, inscription.value] : []),
     '',
     copy.review,
@@ -213,15 +243,25 @@ document.getElementById('save-brief').addEventListener('click', () => {
     copy.reopen, link.href, ''
   ];
   const file = new Blob(['\uFEFF', lines.join('\n')], {type: 'text/plain;charset=utf-8'});
+  downloadFile(file, 'Mirsea-' + language + '-' + design.width + 'mm.txt');
+  briefStatus.textContent = copy.saved;
+});
+
+function downloadFile(file, name) {
   const url = URL.createObjectURL(file);
   const download = document.createElement('a');
   download.href = url;
-  download.download = 'Mirsea-' + language + '-' + design.width + 'mm.txt';
+  download.download = name;
   document.body.append(download);
   download.click();
   download.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
-  briefStatus.textContent = copy.saved;
+}
+
+document.getElementById('export-model').addEventListener('click', () => {
+  const model = new Blob([createRingSTL(design)], {type: 'model/stl'});
+  downloadFile(model, 'Mirsea-' + design.style + '-' + design.width + 'mm.stl');
+  briefStatus.textContent = copy.modelSaved;
 });
 
 const fileInput = document.getElementById('reference');
@@ -231,6 +271,15 @@ const board = document.querySelector('.band-board');
 preview.alt = copy.refAlt;
 let displayedUrl;
 let revision = 0;
+const fitButton = document.getElementById('fit-reference');
+const applyFit = document.getElementById('apply-reference-fit');
+let suggestedShape;
+
+function resetFit() {
+  suggestedShape = null;
+  fitButton.hidden = fitButton.disabled = !displayedUrl;
+  applyFit.hidden = true;
+}
 
 function clearPhoto() {
   revision++;
@@ -240,22 +289,26 @@ function clearPhoto() {
   if (displayedUrl) URL.revokeObjectURL(displayedUrl);
   displayedUrl = null;
   fileInput.value = '';
+  resetFit();
 }
 
-async function isReferencePhoto(file) {
-  if (!file.size || file.size > 8 * 1024 * 1024) return false;
-  const bytes = new Uint8Array(await file.slice(0, 8).arrayBuffer());
-  return (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) ||
-    [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte);
-}
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files[0];
   if (!file) return;
   const request = ++revision;
+  resetFit();
+  fitButton.disabled = true;
   let url;
   try {
-    if (!await isReferencePhoto(file)) throw new Error('Invalid image');
-    url = URL.createObjectURL(file);
+    if (!file.size || file.size > 8 * 1024 * 1024) throw new Error('Invalid image');
+    const header = reliefImageHeader(new Uint8Array(await file.arrayBuffer()));
+    if (request !== revision) return;
+    if (!header?.width || !header.height) throw new Error('Invalid image');
+    if (header.width * header.height > 32_000_000) {
+      refStatus.textContent = copy.refPixelsError;
+      return;
+    }
+    url = URL.createObjectURL(file.slice(0, file.size, header.type));
     const image = new Image();
     image.src = url;
     await image.decode();
@@ -271,8 +324,53 @@ fileInput.addEventListener('change', async () => {
     if (request === revision) refStatus.textContent = copy.refError;
   } finally {
     if (url && url !== displayedUrl) URL.revokeObjectURL(url);
-    if (request === revision) fileInput.value = '';
+    if (request === revision) {
+      fileInput.value = '';
+      resetFit();
+    }
   }
+});
+
+fitButton.addEventListener('click', async () => {
+  if (!displayedUrl) return;
+  const version = revision;
+  resetFit();
+  fitButton.disabled = true;
+  refStatus.textContent = copy.fitBusy;
+  try {
+    const [{fitRingPhoto}] = await Promise.all([import('./ring-photo-fit.js'), preview.decode()]);
+    if (version !== revision) return;
+    // Preserve the silhouette and transparency while bounding the work on a phone.
+    const scale = Math.min(1, 192 / Math.max(preview.naturalWidth, preview.naturalHeight));
+    const sample = document.createElement('canvas');
+    sample.width = Math.max(1, Math.round(preview.naturalWidth * scale));
+    sample.height = Math.max(1, Math.round(preview.naturalHeight * scale));
+    const ctx = sample.getContext('2d', {willReadFrequently: true});
+    ctx.drawImage(preview, 0, 0, sample.width, sample.height);
+    suggestedShape = fitRingPhoto(ctx.getImageData(0, 0, sample.width, sample.height));
+    if (suggestedShape) {
+      const labels = [copy[suggestedShape.style], suggestedShape.metal && copy[suggestedShape.metal]].filter(Boolean);
+      refStatus.textContent = copy.fitFound + ' · ' + labels.join(' · ');
+      applyFit.hidden = false;
+    } else {
+      refStatus.textContent = copy.fitUnavailable;
+    }
+  } catch {
+    if (version === revision) refStatus.textContent = copy.fitUnavailable;
+  } finally {
+    if (version === revision) fitButton.disabled = false;
+  }
+});
+
+applyFit.addEventListener('click', () => {
+  if (!suggestedShape) return;
+  updateDesign(suggestedShape);
+  resetFit();
+  refStatus.textContent = copy.fitApplied;
+  // Let the shopper inspect the applied shape and the source photograph together.
+  const stage = document.getElementById('ring-preview');
+  stage.scrollIntoView({block: 'start'});
+  stage.focus({preventScroll: true});
 });
 remove.addEventListener('click', () => {
   clearPhoto();

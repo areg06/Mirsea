@@ -148,4 +148,15 @@ Verify the buyer through the contact already recorded on the inquiry. In a priva
 | `POST /api/inquiries` | JSON or multipart form. Set `Idempotency-Key` to a fresh random UUID for each new submission. Reuse the same key and fields for a network retry. | `201` with `reference`, private `trackingCode` and `status: received`. An identical retry returns the original receipt with `200`. Reusing a key for different data returns `409`. |
 | `POST /api/track` | JSON object with a `code` field containing the private tracking code. | `200` with `reference`, `status`, `updatedAt` and dated `history`. An optional `carrierUrl` appears after dispatch. An unknown code returns `404`. |
 
-The inquiry requires `description`, `replyChannel` (`email`, `whatsapp` or `telegram`) and `contact`. Optional fields are `name`, `piece`, `material`, `size`, `engraving`, `targetDate` (YYYY-MM-DD), `budget` (free text with currency), `language` (`en`, `hy`, `ka` or `ru`) and a multipart file field named `reference`. A band-studio inquiry can also include `bandProfile` and `bandWidth` together, with a profile of `rounded` or `flat` and a whole-number width from 2 to 8 mm. Each reference must be a readable JPEG or PNG of at most 5 MiB and 32 megapixels. The server rotates, resizes and re-encodes it to remove metadata before storing it privately. All API errors have a human-readable `error` field. Save the private tracking code or link when the form confirms receipt.
+The inquiry requires `description`, `replyChannel` (`email`, `whatsapp` or `telegram`) and `contact`. Optional fields are `name`, `piece`, `material`, `size`, `engraving`, `targetDate` (YYYY-MM-DD), `budget` (free text with currency), `language` (`en`, `hy`, `ka` or `ru`) and a multipart file field named `reference`. Each reference must be a readable JPEG or PNG of at most 5 MiB and 32 megapixels. The server rotates, resizes and re-encodes it to remove metadata before storing it privately. All API errors have a human-readable `error` field. Save the private tracking code or link when the form confirms receipt.
+
+Ring studio links use `design=band-v1` for metal, profile and width. Adding a style, finish or solitaire stone colour produces a `band-v2` link. The commission form carries those choices into the private workshop record. The buyer can edit them before submitting.
+
+| Inquiry field | Accepted values |
+| --- | --- |
+| `bandProfile` and `bandWidth` | Send together. Use `rounded` or `flat` and a string from `2` to `8` millimetres. |
+| `bandStyle` | Optional with profile and width. Use `band`, `signet` or `solitaire`. |
+| `bandFinish` | Optional with profile and width. Use `polished` or `satin`. |
+| `bandStone` | Optional with `bandStyle=solitaire`. Use `clear`, `green` or `blue`. |
+
+Shared model links contain public design choices. Buyers can add engraving text and a reference image directly in the private inquiry form.

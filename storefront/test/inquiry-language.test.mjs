@@ -49,3 +49,26 @@ test('a custom band carries its profile and integer width together', async () =>
     await assert.rejects(readCommission('ru', band), {status: 400});
   }
 });
+
+test('the workshop receives ring style, finish and stone with a private inquiry', async t => {
+  const path = await mkdtemp(join(tmpdir(), 'mirsea-ring-inquiry-'));
+  const store = openStore(path);
+  t.after(async () => { store.close(); await rm(path, {recursive: true, force: true}); });
+  const band = {bandProfile: 'flat', bandWidth: '4', bandStyle: 'solitaire', bandFinish: 'satin', bandStone: 'blue'};
+  const {details, photo} = await readCommission('hy', band);
+  const {receipt} = store.receive('example-solitaire', details, photo);
+  const saved = store.getInquiry(receipt.reference);
+  const progress = store.track(receipt.trackingCode);
+  for (const [name, value] of Object.entries(band)) {
+    assert.equal(saved.details[name], value);
+    assert.ok(!Object.hasOwn(progress, name));
+  }
+  assert.ok(!Object.hasOwn(progress, 'details'));
+  for (const choices of [
+    {bandStyle: 'signet'}, {bandFinish: 'satin'},
+    {...band, bandStyle: 'signet'}, {...band, bandStyle: 'unknown'}, {...band, bandStone: 'ruby'},
+    {...band, bandFinish: 'brushed'}, {...band, bandStone: ''}, {...band, relief: 'from-file'}
+  ]) {
+    await assert.rejects(readCommission('hy', choices), {status: 400});
+  }
+});

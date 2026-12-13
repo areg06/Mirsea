@@ -1,4 +1,5 @@
-import { readBandDesign } from './band-design.js';
+import { bandCopy } from './band-copy.js';
+import { bandParameters, readBandDesign } from './band-design.js';
 import { language, localLink } from './studio.js';
 import { getStudies } from './studies.js';
 
@@ -178,23 +179,39 @@ function setupCommission() {
   let idempotencyKey = '';
   const studyNames = Object.fromEntries(getStudies(language).map(study => [study.id, study.name]));
   const piece = find('piece');
-  const requested = pageUrl.searchParams.get('piece');
-  if (requested) piece.value = (Object.hasOwn(studyNames, requested) ? studyNames[requested] : requested).slice(0, piece.maxLength);
+  const params = pageUrl.searchParams;
+  const requested = params.getAll('piece').length === 1 ? params.get('piece') : '';
+  if (Object.hasOwn(studyNames, requested)) piece.value = studyNames[requested];
   for (const name of Object.values(studyNames)) {
     const option = document.createElement('option');
     option.value = name;
     find('pieces').append(option);
   }
-  const design = readBandDesign(pageUrl.searchParams);
+  const design = readBandDesign(params);
   if (design) {
     const fields = find('band-fields');
+    for (const element of fields.querySelectorAll('[data-band-copy]')) {
+      element.textContent = bandCopy[language][element.dataset.bandCopy];
+    }
     fields.hidden = false;
     fields.disabled = false;
     form.elements.bandProfile.value = design.profile;
     form.elements.bandWidth.value = String(design.width);
+    const {bandStyle, bandFinish, bandStone} = form.elements;
+    bandStyle.value = design.style || '';
+    bandFinish.value = design.finish || '';
+    bandStone.value = design.stone || '';
+    function updateStone() {
+      const available = bandStyle.value === 'solitaire';
+      find('band-stone-field').hidden = !available;
+      bandStone.disabled = !available;
+      if (!available) bandStone.value = '';
+    }
+    bandStyle.addEventListener('change', updateStone);
+    updateStone();
     find('design-photo-hint').hidden = false;
   }
-  const material = (pageUrl.searchParams.get('material') || '').toLowerCase();
+  const material = params.getAll('material').length === 1 ? params.get('material').toLowerCase() : '';
   if (material === 'gold' || material === 'silver') {
     form.elements.material.value = material === 'gold' ? 'Gold' : 'Silver';
   }
@@ -243,7 +260,13 @@ function setupCommission() {
   updateContact();
   const draftFields = Array.from(form.elements).filter(field => field.name && field !== fileInput);
   const initialValues = draftFields.map(field => field.value);
+  const navigation = design ? bandParameters(design, requested) : new URLSearchParams();
+  if (!design) {
+    if (Object.hasOwn(studyNames, requested)) navigation.set('piece', requested);
+    if (material === 'gold' || material === 'silver') navigation.set('material', material);
+  }
   for (const link of document.querySelectorAll('#studio-header .language-option[hreflang]')) {
+    link.href = localLink('/commission.html' + (navigation.size ? '?' + navigation : ''), link.hreflang);
     link.addEventListener('click', event => {
       if (form.hidden || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
       if (link.hreflang === language) { event.preventDefault(); return; }
@@ -261,6 +284,9 @@ function setupCommission() {
     if (!form.reportValidity()) return;
     showError(error, '');
     const data = new FormData(form);
+    for (const key of ['bandStyle', 'bandFinish', 'bandStone']) {
+      if (!data.get(key)) data.delete(key);
+    }
     data.set('language', language);
     const study = Object.entries(studyNames).find(([, name]) => name === piece.value.trim());
     if (study) data.set('piece', study[0]);

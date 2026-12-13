@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#faf6eb">
-  <meta name="description" content="Explore a gold or silver band in 3D and save a design brief for the Mirséa workshop.">
-  <title>Design your band · Mirséa</title>
+  <meta name="description" content="Choose a band, signet or solitaire. Try metals and finishes in 3D and save a design for the Mirséa workshop.">
+  <title>Design your ring · Mirséa</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/band-studio.css">
+  <link rel="stylesheet" href="/photo-relief.css">
   <script type="module" src="/band-studio.js"></script>
 </head>
 <body>
@@ -16,12 +17,15 @@
   <main id="main" class="band-page section-wrap">
     <div class="band-intro">
       <a id="collection-link" class="back-link" href="/#collection"><span aria-hidden="true">←</span><span data-copy="collection">Back to the collection</span></a>
-      <h1 data-copy="title">Design your band</h1>
-      <p data-copy="intro">Turn the band in the light. Try different widths and profiles, then save your choices for the maker.</p>
+      <h1 data-copy="title">Design your ring</h1>
+      <div class="band-intro-note">
+        <p data-copy="intro">Choose a shape, turn it in the light and find the metal and finish you like.</p>
+        <a class="line-link photo-jump" href="#photo-tools"><span data-copy="fromPhoto">Start from a photo</span><span class="arrow-ne arrow-down" aria-hidden="true"></span></a>
+      </div>
     </div>
     <noscript><p>Enable JavaScript to use the ring studio. · Для работы конструктора включите JavaScript. · Միացրեք JavaScript-ը։ · ჩართეთ JavaScript.</p></noscript>
     <div class="band-layout">
-      <div class="band-images">
+      <div id="ring-preview" class="band-images" tabindex="-1">
         <figure id="single-view" class="band-figure">
           <div class="band-board">
             <span class="board-tag" data-copy="model">3D design study</span>
@@ -37,11 +41,11 @@
               </div>
             </div>
           </div>
-          <figcaption id="model-caption"></figcaption>
+          <figcaption class="model-caption"><span id="model-caption"></span><button type="button" id="start-compare" aria-controls="comparison" aria-expanded="false" data-copy="compareStart">Save as A and compare</button></figcaption>
         </figure>
         <section id="comparison" class="band-comparison" aria-labelledby="compare-title" hidden>
           <h2 id="compare-title" tabindex="-1" data-copy="compare">Compare two designs</h2>
-          <p id="compare-help" data-copy="compareHelp">A stays fixed. Change the metal, profile or width to see B at the same scale.</p>
+          <p id="compare-help" data-copy="compareHelp">Keep A as it is and change B. Both rings are shown at the same scale.</p>
           <p id="compare-error" data-copy="compareUnavailable" hidden></p>
           <div class="compare-spread">
             <figure>
@@ -56,24 +60,54 @@
             </figure>
           </div>
         </section>
-        <section class="ref-panel" aria-labelledby="ref-title">
-          <div class="ref-copy">
-            <h2 id="ref-title" data-copy="refTitle">Compare a reference photo</h2>
-            <p data-copy="refHelp">Choose a JPEG or PNG up to 8 MB. The photo stays in this tab.</p>
-          </div>
-          <div class="ref-actions">
-            <label class="ref-choose"><input id="reference" type="file" accept="image/jpeg,image/png"><span data-copy="choose">Choose photo</span></label>
-            <button id="clear-reference" hidden type="button" data-copy="remove">Remove photo</button>
-          </div>
-          <p id="ref-status" role="status"></p>
-        </section>
       </div>
       <form id="band-controls" class="band-controls" autocomplete="off">
+        <fieldset class="shape-field">
+          <legend data-copy="style">Ring style</legend>
+          <div class="shape-options">
+            <label>
+              <input type="radio" name="style" value="band" checked>
+              <span class="shape-choice">
+                <svg viewBox="0 0 92 56" aria-hidden="true" focusable="false"><path class="ring-shank" fill-rule="evenodd" d="M19 30c0-13 12-22 27-22s27 9 27 22-12 21-27 21-27-8-27-21Zm7 0c0 9 8 16 20 16s20-7 20-16-8-15-20-15-20 6-20 15Z"/><path class="ring-line" d="M26 20c8-11 31-12 40 0"/></svg>
+                <b data-copy="band">Band</b>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="style" value="signet">
+              <span class="shape-choice">
+                <svg viewBox="0 0 92 56" aria-hidden="true" focusable="false"><path class="ring-shank" fill-rule="evenodd" d="M20 29c1-6 8-14 10-21l6-3h20l6 3c3 7 10 15 11 21 0 13-12 22-27 22s-26-9-26-22Zm7 1c0 9 8 16 19 16s20-7 20-16-9-14-20-14-19 5-19 14Z"/><path class="ring-line" d="M30 8c10 3 22 3 32 0m-29 2-3 8m29-8 3 8"/></svg>
+                <b data-copy="signet">Signet</b>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="style" value="solitaire">
+              <span class="shape-choice">
+                <svg viewBox="0 0 92 56" aria-hidden="true" focusable="false"><path class="ring-shank" fill-rule="evenodd" d="M20 31c0-10 8-17 21-20h10c13 3 22 10 22 20 0 12-13 20-27 20s-26-8-26-20Zm6 0c0 8 9 15 20 15s20-7 20-15-9-15-20-15-20 7-20 15Z"/><path class="ring-shank" d="m33 8 4 9q9 4 18 0l4-9Z"/><path class="ring-stone" d="m34 8 6-5h12l6 5-4 2H38Z"/><path class="ring-line" d="m40 3 3 5h6l3-5M34 8h24"/></svg>
+                <b data-copy="solitaire">Solitaire</b>
+              </span>
+            </label>
+          </div>
+        </fieldset>
         <fieldset>
           <legend data-copy="metal">Metal</legend>
           <div class="band-options">
             <label><input type="radio" name="metal" value="gold" checked><span><i aria-hidden="true" class="metal-dot gold-dot"></i><b data-copy="gold">Gold</b></span></label>
             <label><input type="radio" name="metal" value="silver"><span><i aria-hidden="true" class="metal-dot silver-dot"></i><b data-copy="silver">Silver</b></span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-copy="finish">Finish</legend>
+          <div class="band-options">
+            <label><input type="radio" name="finish" value="polished" checked><span><i aria-hidden="true" class="finish-sample polished-sample"></i><b data-copy="polished">Polished</b></span></label>
+            <label><input type="radio" name="finish" value="satin"><span><i aria-hidden="true" class="finish-sample satin-sample"></i><b data-copy="satin">Satin</b></span></label>
+          </div>
+        </fieldset>
+        <fieldset id="stone-field" hidden>
+          <legend data-copy="stone">Stone colour</legend>
+          <div class="band-options">
+            <label><input type="radio" name="stone" value="clear" checked><span><i aria-hidden="true" class="stone-sample clear-sample"></i><b data-copy="clear">Clear</b></span></label>
+            <label><input type="radio" name="stone" value="green"><span><i aria-hidden="true" class="stone-sample green-sample"></i><b data-copy="green">Green</b></span></label>
+            <label><input type="radio" name="stone" value="blue"><span><i aria-hidden="true" class="stone-sample blue-sample"></i><b data-copy="blue">Blue</b></span></label>
           </div>
         </fieldset>
         <fieldset>
@@ -87,7 +121,22 @@
           <div><label for="band-width" data-copy="width">Band width</label><output for="band-width" id="width-value">5 mm</output></div>
           <input type="range" name="width" id="band-width" min="2" max="8" value="5" step="1">
           <div class="width-limits" aria-hidden="true"><span>2 <span data-copy="unit">mm</span></span><span>8 <span data-copy="unit">mm</span></span></div>
-          <button type="button" id="start-compare" class="studio-action" aria-controls="comparison" aria-expanded="false" data-copy="compareStart">Save as A and compare</button>
+        </div>
+        <div id="photo-tools" tabindex="-1">
+          <section class="ref-panel" aria-labelledby="ref-title">
+            <div class="ref-copy">
+              <h2 id="ref-title" data-copy="refTitle">Start from a ring photo</h2>
+              <p data-copy="refHelp">Choose a JPEG or PNG up to 8 MB to see it beside your model. For a suggested shape, use a plain background and show the whole ring and its opening. You set the dimensions and details. The photo stays in this tab.</p>
+            </div>
+            <div class="ref-actions">
+              <label class="ref-choose"><input id="reference" type="file" accept="image/jpeg,image/png"><span data-copy="choose">Choose photo</span></label>
+              <button id="fit-reference" type="button" class="studio-action" data-copy="fitPhoto" hidden disabled>Suggest a shape from this photo</button>
+              <button id="apply-reference-fit" type="button" class="studio-action" data-copy="usePhotoFit" hidden>Use suggested shape</button>
+              <button id="clear-reference" hidden type="button" data-copy="remove">Remove photo</button>
+            </div>
+            <p id="ref-status" role="status"></p>
+          </section>
+          <div id="relief-tool"></div>
         </div>
         <details class="inscription-draft">
           <summary data-copy="inscription">Draft an inscription</summary>
@@ -97,8 +146,10 @@
           <div class="inscription-count"><span id="inscription-limit" role="status"></span><output for="inscription-text" id="inscription-count" aria-live="off">0 / 250</output></div>
           <p id="inscription-privacy" data-copy="sharePrivacy">The link shares the ring settings only. Your wording stays in this tab and is included in the brief you download.</p>
         </details>
-        <div class="brief-actions">
+        <section class="brief-actions" aria-labelledby="save-title">
+          <h2 id="save-title" data-copy="saveTitle">Keep this design</h2>
           <button type="button" id="save-brief" class="button solid"><span data-copy="save">Download design brief</span><span aria-hidden="true">↓</span></button>
+          <button type="button" id="export-model" class="studio-action" data-copy="exportModel">Download 3D model (.stl)</button>
           <button type="button" id="share-design" class="studio-action" data-copy="share">Copy design link</button>
           <div id="share-fallback" hidden>
             <label for="share-url" data-copy="shareLabel">Link to this design</label>
@@ -106,9 +157,10 @@
           </div>
           <a id="design-commission" class="line-link" hidden><span data-copy="commission">Discuss this design</span><span class="arrow-ne" aria-hidden="true"></span></a>
           <p id="commission-inscription" data-copy="inscriptionNext" hidden>To include this wording in a commission, enter it in the engraving field on the next step.</p>
-          <p data-copy="review">The maker will confirm fit, dimensions and finish before production.</p>
+          <p data-copy="review">The STL is a concept model. Before making the ring, the maker will check the fit, dimensions and construction.</p>
+          <p data-copy="publicPrivacy">Public links contain the ring settings. Your photos, photo relief and inscription stay out of the link.</p>
           <p id="brief-status" role="status"></p>
-        </div>
+        </section>
       </form>
     </div>
   </main>

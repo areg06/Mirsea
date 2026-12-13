@@ -326,7 +326,9 @@ function renderRecord(data) {
   byId('piece-title').textContent = details.piece || 'Custom commission';
   byId('received-at').textContent = 'Received ' + fullDate.format(new Date(data.createdAt)) + ' · Tbilisi time';
   byId('description').textContent = details.description;
-  const fields = { material: 'Metal', bandProfile: 'Band profile', bandWidth: 'Band width', size: 'Size', engraving: 'Engraving', budget: 'Customer budget', targetDate: 'Requested date' };
+  const fields = { material: 'Metal', bandStyle: 'Ring style', bandProfile: 'Band profile', bandWidth: 'Band width',
+    bandFinish: 'Surface finish', bandStone: 'Stone color', size: 'Size', engraving: 'Engraving',
+    budget: 'Customer budget', targetDate: 'Requested date' };
   const facts = { ...details };
   if (details.bandWidth) facts.bandWidth = details.bandWidth + ' mm';
   if (details.language) {

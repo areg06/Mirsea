@@ -42,9 +42,20 @@
           </div>
           <fieldset id="band-fields" disabled hidden>
             <div class="request-pair">
+              <label class="request-field"><span data-band-copy="style">Ring style</span>
+                <select name="bandStyle"><option value="" data-t="undecided">Undecided</option><option value="band" data-band-copy="band">Band</option><option value="signet" data-band-copy="signet">Signet</option><option value="solitaire" data-band-copy="solitaire">Solitaire</option></select>
+              </label>
+              <label class="request-field"><span data-band-copy="finish">Surface finish</span>
+                <select name="bandFinish"><option value="" data-t="undecided">Undecided</option><option value="polished" data-band-copy="polished">Polished</option><option value="satin" data-band-copy="satin">Satin</option></select>
+              </label>
+            </div>
+            <div class="request-pair">
               <label class="request-field"><span data-t="bandProfile">Band profile</span><select name="bandProfile"><option value="rounded" data-t="rounded">Rounded</option><option value="flat" data-t="flat">Flat</option></select></label>
               <label class="request-field"><span data-t="bandWidth">Band width (mm)</span><select name="bandWidth"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
             </div>
+            <label class="request-field" id="band-stone-field" hidden><span data-band-copy="stone">Stone colour</span>
+              <select name="bandStone" disabled><option value="" data-t="undecided">Undecided</option><option value="clear" data-band-copy="clear">Clear</option><option value="green" data-band-copy="green">Green</option><option value="blue" data-band-copy="blue">Blue</option></select>
+            </label>
           </fieldset>
           <div class="request-upload">
             <label class="request-file-label" for="reference" data-t="referenceLabel">Reference image (optional)</label>

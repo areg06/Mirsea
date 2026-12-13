@@ -13,7 +13,8 @@ const output = resolve(here, '../dist/pages');
 const sharedFiles = [
   'studio.js', 'studio-nav.js', 'collection.js', 'locales.js', 'studies.js', 'pages-paths.js', 'pages-service.js', 'site.css',
   'guide.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
-  'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js'
+  'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js',
+  'ring-geometry.js', 'ring-stl.js', 'photo-relief.js', 'photo-relief.css', 'ring-photo-fit.js'
 ];
 const catalogFiles = ['commission.html', 'track.html', 'availability.js', 'availability.css'];
 const brandBooks = ['Mirsea-Brand-Book.pdf', 'Mirsea-Logobook.pdf'];
