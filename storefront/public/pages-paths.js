@@ -4,6 +4,10 @@ export function guideFile(language) {
   return 'guide/' + language + '.html';
 }
 
+export function catalogFile(language) {
+  return language === 'en' ? 'catalog.html' : 'catalog/' + language + '.html';
+}
+
 // GitHub Pages serves a file per language and study so shared links have the right preview.
 export function pagesFile(study, language) {
   if (study) return 'studies/' + study + '/' + language + '.html';
@@ -13,6 +17,11 @@ export function pagesFile(study, language) {
 export function applyPagesRoute(target, base, language) {
   if (!target.pathname.startsWith(base)) return;
   const relative = target.pathname.slice(base.length);
+  if (supportedLanguages.some(code => relative === catalogFile(code))) {
+    target.pathname = base + catalogFile(language);
+    target.searchParams.delete('lang');
+    return;
+  }
   if (relative === 'guide.html' || supportedLanguages.some(code => relative === guideFile(code))) {
     target.pathname = base + guideFile(language);
     target.searchParams.delete('lang');

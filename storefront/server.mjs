@@ -1,12 +1,14 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { realpath, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { publicRoot, dataDirectory } from './paths.mjs';
 import { openStore, RequestError } from './store.mjs';
 import { readInquiry, readBody, jsonObject } from './input.mjs';
 import { processNextNotification } from './telegram.mjs';
 import { publicOrigin, serveSharePage } from './share.mjs';
+import { loadCatalogPreview, renderCatalogPreview } from './catalog-preview.mjs';
+import { normalizeLanguage } from './public/locales.js';
 import { protectWorkshopResponse, serveWorkshop, workshopEnabled } from './workshop.mjs';
 
 process.umask(0o077);
@@ -18,6 +20,25 @@ const media = {
   '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.avif': 'image/avif'
 };
 const unknown = () => new RequestError(404, 'Page not found.');
+let catalogSnapshot;
+
+async function serveCatalog(req, res, url) {
+  // A service may start before partner data is published. Retry on later
+  // requests until the first complete snapshot can be cached.
+  catalogSnapshot ??= loadCatalogPreview(resolve(publicRoot, 'catalog-data')).catch(() => []);
+  const [catalogData, template] = await Promise.all([
+    catalogSnapshot, readFile(resolve(publicRoot, 'catalog.html'), 'utf8')
+  ]);
+  if (!catalogData.length) catalogSnapshot = undefined;
+  const language = normalizeLanguage(url.searchParams.get('lang'));
+  const canonical = '/catalog.html' + (language === 'en' ? '' : '?lang=' + language);
+  const html = renderCatalogPreview(template, {
+    catalogData, language, params: url.searchParams, siteUrl: publicOrigin ? publicOrigin + canonical : undefined, assetOrigin: publicOrigin
+  });
+  res.writeHead(200, {'content-type': 'text/html; charset=utf-8', 'content-language': language,
+    'content-length': Buffer.byteLength(html), 'cache-control': 'no-cache'});
+  res.end(req.method === 'HEAD' ? undefined : html);
+}
 const counters = new Map();
 const limitWindow = 60 * 1000;
 const cleanup = setInterval(() => {
@@ -103,6 +124,7 @@ const server = createServer({requestTimeout: 30000, headersTimeout: 15000}, asyn
         throw new RequestError(405, 'Use GET or HEAD.');
       }
       if (pathname === '/' || pathname === '/index.html' || pathname === '/piece.html' || pathname === '/guide.html') return serveSharePage(req, res, url);
+      if (pathname === '/catalog.html') return await serveCatalog(req, res, url);
       return await serveFile(req, res, adminPage ? '/workshop/index.html' : pathname);
     }
     if (!['/api/inquiries', '/api/track'].includes(pathname)) throw unknown();

@@ -1,11 +1,12 @@
 import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getStudies } from './public/studies.js';
 import { supportedLanguages } from './public/locales.js';
-import { applyPagesRoute, guideFile, pagesFile } from './public/pages-paths.js';
+import { applyPagesRoute, catalogFile, guideFile, pagesFile } from './public/pages-paths.js';
 import { serviceDestination, validateServiceOrigin } from './public/pages-service.js';
 import { renderSharePage } from './share.mjs';
+import { loadCatalogPreview, renderCatalogPreview } from './catalog-preview.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = new URL('https://areg06.github.io/Mirsea/');
@@ -14,7 +15,8 @@ const sharedFiles = [
   'studio.js', 'studio-nav.js', 'collection.js', 'locales.js', 'studies.js', 'pages-paths.js', 'pages-service.js', 'site.css',
   'guide.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
   'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js',
-  'ring-geometry.js', 'ring-stl.js', 'photo-relief.js', 'photo-relief.css', 'ring-photo-fit.js'
+  'ring-geometry.js', 'ring-stl.js', 'photo-relief.js', 'photo-relief.css', 'ring-photo-fit.js',
+  'catalog.js', 'catalog-copy.js', 'catalog.css'
 ];
 const catalogFiles = ['commission.html', 'track.html', 'availability.js', 'availability.css'];
 const brandBooks = ['Mirsea-Brand-Book.pdf', 'Mirsea-Logobook.pdf'];
@@ -96,6 +98,14 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
     await copyPublications('channels/launch', join(stage, 'brand'), ['Mirsea-Brand-Files.zip']);
     await copyPublications('channels/launch', join(stage, 'social'), campaignFiles);
     await copyAssets(join(publicDir, 'assets'), join(stage, 'assets'));
+    const catalogDirectory = join(publicDir, 'catalog-data');
+    const catalogExport = join(stage, 'catalog-data');
+    await copyAssets(join(catalogDirectory, 'photos'), join(catalogExport, 'photos'));
+    for (const name of ['index', 'sofiva', 'your-gold', 'tiamo']) {
+      await copyFile(join(catalogDirectory, name + '.json'), join(catalogExport, name + '.json'));
+    }
+    const catalogData = await loadCatalogPreview(catalogDirectory);
+    const catalogTemplate = await readFile(join(publicDir, 'catalog.html'), 'utf8');
     for (const name of sharedFiles) await cp(join(publicDir, name), join(stage, name));
     await mkdir(join(stage, 'admin'), {recursive: true});
     if (serviceOrigin) {
@@ -125,7 +135,17 @@ export async function buildPages(destination = output, {serviceOrigin: rawOrigin
     const languageAddress = (study, lang, page) => study || page === 'guide' ? './' + lang + '.html' : './' + pagesFile(null, lang);
     const renderOptions = {address, languageAddress, assetOrigin: site.href.slice(0, -1), catalogOnly: !serviceOrigin};
     await mkdir(join(stage, 'guide'), {recursive: true});
+    await mkdir(join(stage, 'catalog'), {recursive: true});
     for (const language of supportedLanguages) {
+      const path = catalogFile(language);
+      const siteUrl = new URL(path, site).href;
+      const html = renderCatalogPreview(catalogTemplate, {
+        catalogData, language, siteUrl, assetBase: '/catalog-data/',
+        assetOrigin: site.href.slice(0, -1), catalogOnly: !serviceOrigin,
+        languageLink: code => posix.relative(posix.dirname(path), catalogFile(code))
+      });
+      await writeFile(join(stage, path), pagesHtml(html, language, null, serviceOrigin));
+      canonicalPages.push(siteUrl);
       const guideUrl = new URL('/guide.html?lang=' + language, site);
       const guide = renderSharePage(guideUrl, renderOptions);
       canonicalPages.push(address(null, language, 'guide'));

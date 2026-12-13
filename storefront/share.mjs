@@ -121,12 +121,12 @@ export function renderSharePage(url, {address = pageAddress, languageAddress = a
   if (missing) {
     meta.push('<meta name="robots" content="noindex">');
   } else {
-    const image = guide?.image || (study ? '/assets/' + study.id + '.webp' : '/assets/hero.webp');
+    const image = guide?.image || (study ? '/assets/' + study.id + '.webp' : '/assets/home-hero.webp');
     const canonical = address(study, language, page);
     const properties = {
       'og:type': guidePage ? 'article' : 'website', 'og:site_name': 'Mirséa', 'og:title': title, 'og:description': description,
       'og:url': canonical, 'og:image': assetOrigin + image, 'og:image:type': 'image/webp',
-      'og:image:alt': guide?.alt || study?.alt || text('Design study of a band held between the maker’s fingers', 'Մատանին վարպետի մատների միջև․ դիզայնի էտյուդ', 'დიზაინის ესკიზი — ოსტატს თითებში ბეჭედი უჭირავს', 'Эскиз кольца в руке мастера')
+      'og:image:alt': guide?.alt || study?.alt || text('Design study of a hand wearing a brushed gold band and a slim silver band', 'Ձեռքին՝ անփայլ ոսկեգույն և նուրբ արծաթագույն մատանիներ․ դիզայնի էսքիզ', 'დიზაინის ესკიზი — ხელზე ოქროსფერი და ვერცხლისფერი ბეჭდებია', 'Эскиз двух колец на руке, золотистого и серебристого')
     };
     meta.push('<link rel="canonical" href="' + escapeHtml(canonical) + '">');
     for (const code of [...supportedLanguages, 'x-default']) {

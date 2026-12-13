@@ -10,7 +10,9 @@ A working brand studio for a custom gold and silver jewelry project centered on 
 
 The public catalog is available in [English](https://areg06.github.io/Mirsea/), [Հայերեն](https://areg06.github.io/Mirsea/hy.html), [ქართული](https://areg06.github.io/Mirsea/ka.html) and [Русский](https://areg06.github.io/Mirsea/ru.html).
 
-In the [3D ring constructor](https://areg06.github.io/Mirsea/band-studio.html), start with a plain band, a signet, or a solitaire. Choose the band profile, width, finish and metal. A solitaire adds a faceted stone in a bezel setting. For a signet, crop your own drawing or monogram, preview the raised areas and apply the design to its face. The browser generates the relief locally. A photograph of a whole ring can also sit beside the model as a reference.
+The [partner catalog](https://areg06.github.io/Mirsea/catalog.html) brings together Ti Amo, SofiVa and Your Gold. Search by a piece name or SKU, filter by jewelry type and shop, and open the gallery for the original listing. Shared designs show both partner links. [Catalog sources and refresh workflow](web/catalog-import/README.md)
+
+In the [3D ring constructor](https://areg06.github.io/Mirsea/band-studio.html), start with a plain band, a signet, or a solitaire. Choose the band profile, width, finish and metal. A solitaire adds a faceted stone in a bezel setting. For a signet, crop your own drawing or monogram, preview the raised areas and apply the design to its face. For an isolated photograph of a plain band with its opening visible, the studio can suggest a band and a metal tone. The customer reviews and applies the suggestion. Both tools run locally.
 
 Compare two designs at the same scale, share the ring settings, download a brief, or export the shape as an STL in millimeters. The STL includes applied relief geometry. The written brief records the metal, finish, stone color and optional inscription. Share links contain only the public ring settings. The [wedding band guide](https://areg06.github.io/Mirsea/guide/en.html) opens the pictured 2, 5 and 8 mm bands directly in the constructor.
 
