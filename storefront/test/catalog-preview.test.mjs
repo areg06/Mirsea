@@ -312,3 +312,30 @@ test('the JavaScript-free index contains every destination and offers the four c
   assert.match(index, /<button\b[^>]*\btype="reset"/);
   assert.doesNotMatch(listing, /<img\b/);
 });
+
+test('native catalog cards reserve image space and put the retry action outside the detail link', () => {
+  const source = product(11), alternate = 'photos/aa/aabbcc.webp';
+  const missing = product(12, {photos: []});
+  const remoteAlternate = product(14, {photos: [...source.photos, 'https://media.example/photo.avif']});
+  const products = [{...source, photos: [...source.photos, alternate]}, missing, remoteAlternate];
+  for (const language of languages) {
+    const html = render(language, '', {products});
+    assert.match(html, /href="\/product-image\.css"/);
+    assert.ok(!html.includes('media.example/photo.avif'));
+    const entries = cards(html);
+    for (const study of getStudies(language)) {
+      assert.ok(html.includes('data-catalog-key="' + language + '/' + study.id + '"'));
+    }
+    const first = entries.find(card => links(card)[0].searchParams.get('id') === source.id);
+    const blank = entries.find(card => links(card)[0].searchParams.get('id') === missing.id);
+    assert.match(first, /data-product-image data-image-state="loading"/);
+    assert.ok(first.includes('data-catalog-alternate="' + alternate + '"'));
+    assert.match(first, /<img[^>]*loading="lazy"[^>]*width="480" height="480"/);
+    assert.ok(first.includes('<span data-image-fallback>' + catalogCopy[language].photo + '</span>'));
+    assert.equal(links(first).length, 1);
+    assert.ok(!first.match(/<a\b[^>]*>[\s\S]*?<\/a>/)[0].includes('<button'));
+    assert.match(first, /<\/a>\s*<div[^>]*>\s*<button type="button" data-catalog-image-retry/);
+    assert.match(blank, /data-product-image data-image-state="error"/);
+    assert.doesNotMatch(blank, /<img\b|data-catalog-image-retry/);
+  }
+});

@@ -1,6 +1,7 @@
 import { assetUrl, language, localLink } from './studio.js';
+import { observeProductImages, releaseProductImages, retryProductImage, setProductImageAlternates } from './product-image.js';
 import { catalogIndexFile, catalogPageFile } from './pages-paths.js';
-import { catalogCards, catalogCopy, catalogCount, catalogFilters, catalogLink, catalogOptions, catalogSelection,
+import { catalogCardKey, catalogCards, catalogCopy, catalogPhoto, catalogCount, catalogFilters, catalogLink, catalogOptions, catalogSelection,
   pagination } from './catalog-copy.js';
 
 const copy = catalogCopy[language], base = localLink('/catalog.html');
@@ -11,6 +12,7 @@ const fields = {metal: el('catalog-metal'), stone: el('catalog-stone'), form: el
 const refinements = el('catalog-refinements'), types = el('catalog-kind'), reset = el('catalog-reset');
 const grid = el('catalog-grid'), pager = el('catalog-pagination'), error = el('catalog-error');
 let products, selection, editingSearch = false;
+const configuredAlternates = new WeakMap();
 const destinations = {
   studyLink: id => localLink('/piece.html?id=' + encodeURIComponent(id)),
   productLink: id => localLink('/product.html?id=' + encodeURIComponent(id)),
@@ -34,18 +36,55 @@ function openSearch() {
   if (location.hash !== '#catalog-search') return;
   panel.open = true; search.focus();
 }
-function unavailableImages() {
-  for (const img of grid.querySelectorAll('.catalog-product-frame img')) {
-    if (img.complete && !img.naturalWidth) markMissing(img);
-  }
+function configureAlternate(frame, photo) {
+  const alternate = catalogPhoto(photo, assetUrl);
+  if (!alternate || configuredAlternates.get(frame) === alternate) return;
+  setProductImageAlternates(frame, [alternate]);
+  configuredAlternates.set(frame, alternate);
 }
-function markMissing(img) {
-  const caption = img.closest('.catalog-product-frame')?.querySelector('.catalog-missing');
-  if (caption) { caption.hidden = false; img.hidden = true; }
+function observeCards(root) {
+  for (const frame of root.querySelectorAll('[data-catalog-alternate]')) configureAlternate(frame, frame.dataset.catalogAlternate);
+  observeProductImages(root);
 }
-grid.addEventListener('error', event => { if (event.target instanceof HTMLImageElement) markMissing(event.target); }, true);
-unavailableImages();
+grid.addEventListener('click', event => {
+  const retry = event.target.closest('button[data-catalog-image-retry]');
+  if (!retry) return;
+  const card = retry.closest('li');
+  if (retry === document.activeElement) card.querySelector('.piece-card').focus({preventScroll:true});
+  retryProductImage(card.querySelector('[data-product-image]'));
+});
+observeCards(grid);
 
+// Keep matching SSR and filtered tiles connected. Replacing their images on each
+// keystroke can cancel an in-flight download or discard a visitor’s retry.
+function updateCards(rows) {
+  const keyed = new Map(), wanted = new Set(rows.map(catalogCardKey));
+  for (const card of Array.from(grid.children)) {
+    const key = card.dataset.catalogKey;
+    if (wanted.has(key)) keyed.set(key, card);
+    else {
+      releaseProductImages(card);
+      card.remove();
+    }
+  }
+  const missing = rows.filter(row => !keyed.has(catalogCardKey(row)));
+  const added = [];
+  if (missing.length) {
+    const template = document.createElement('template');
+    template.innerHTML = catalogCards(missing, destinations);
+    for (const card of template.content.children) {
+      added.push(card);
+      keyed.set(card.dataset.catalogKey, card);
+    }
+  }
+  rows.forEach((row, position) => {
+    const card = keyed.get(catalogCardKey(row));
+    const current = grid.children[position];
+    if (card !== current) grid.insertBefore(card, current || null);
+    if (row.alternatePhoto) configureAlternate(card.querySelector('[data-product-image]'), row.alternatePhoto);
+  });
+  for (const card of added) observeCards(card);
+}
 function render(preserveSearch = false) {
   selection = catalogSelection(language, new URLSearchParams(location.search), products, currentPage());
   if (!preserveSearch) search.value = selection.q;
@@ -60,7 +99,7 @@ function render(preserveSearch = false) {
   const previousType = types.contains(document.activeElement) ? document.activeElement.dataset.kind : null;
   types.innerHTML = catalogFilters(copy, selection, base);
   if (previousType != null) Array.from(types.children).find(link => link.dataset.kind === previousType)?.focus({preventScroll:true});
-  grid.innerHTML = catalogCards(selection.visible, destinations);
+  updateCards(selection.visible);
   el('catalog-status').textContent = selection.results.length ? '' : copy.empty;
   el('catalog-count').textContent = catalogCount(language, selection.results.length);
   pager.innerHTML = pagination(copy, selection, page => address({...selection, page}), language);

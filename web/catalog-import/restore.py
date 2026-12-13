@@ -161,6 +161,45 @@ def restore_images(local, dest):
         raise ValueError('Incomplete local photo collection')
 
 
+def recovered_checksums():
+    checksums = {}
+    for line in Path(__file__).with_name('recovered-photos.sha256').read_text().splitlines():
+        digest, name = line.split()
+        if (not re.fullmatch(r'[0-9a-f]{64}', digest) or not re.fullmatch(r'[0-9a-f]{24}\.webp', name)
+                or name in checksums):
+            raise ValueError('Invalid recovered photo inventory')
+        checksums[name] = digest
+    return checksums
+
+
+def restore_recovered(products, remote, stage, recovery_dir):
+    # Inventory keys are the original mirror packer's SHA-256 URL keys, not guesses from titles or SKUs.
+    checksums = recovered_checksums()
+    replacements = {}
+    for url in sorted(remote):
+        key = alias(url)
+        name = key + '.webp'
+        if name not in checksums:
+            continue
+        relative = 'photos/' + key[:2] + '/' + key[2:] + '.webp'
+        # In a normal checkout the verified binaries are already versioned at their public paths.
+        source = recovery_dir / name if recovery_dir else ROOT / DATA / relative
+        if source.is_file():
+            data = source.read_bytes()
+        else:
+            data = subprocess.check_output(['git', 'show', 'HEAD:' + DATA + '/' + relative], cwd=ROOT)
+        if hashlib.sha256(data).hexdigest() != checksums[name]:
+            raise ValueError(f'Recovered photograph checksum mismatch: {name}')
+        target = stage / relative
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_bytes(data)
+        replacements[url] = relative
+    if len(replacements) != len(checksums) or len(set(replacements.values())) != len(checksums):
+        raise ValueError('Recovered inventory does not match the archived image URLs')
+    for product in products:
+        product['photos'] = [replacements.get(photo, photo) for photo in product['photos']]
+
+
 def write_json(path, value, *, rows=False):
     def encode(obj):
         return json.dumps(obj, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
@@ -168,20 +207,24 @@ def write_json(path, value, *, rows=False):
     path.write_text(text + '\n', encoding='utf-8')
 
 
-def publish(dest):
+def publish(dest, recovery_dir=None):
     products, aliases = gather()
     local, remote = galleries(products)
     historical = snapshot('index.json')
     if (len(products), len(local), len(local) + len(remote), len(aliases)) != (
             historical['designs'], historical['localImages'], historical['images'], historical['listed']):
         raise ValueError('Restored coverage disagrees with the archive')
-    manifest = {'version': 1, 'updated': historical['updated'], 'products': 'products.json', 'aliases': 'aliases.json',
-                'count': len(products), 'localImages': len(local), 'remoteImages': len(remote),
-                'kinds': dict(sorted(Counter(item['kind'] for item in products).items()))}
     dest.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         stage = Path(tmp)
         restore_images(local, stage)
+        restore_recovered(products, remote, stage, recovery_dir)
+        local, remote = galleries(products)
+        if len(local) + len(remote) != historical['images']:
+            raise ValueError('Recovered photographs changed the number of distinct gallery views')
+        manifest = {'version': 1, 'updated': historical['updated'], 'products': 'products.json', 'aliases': 'aliases.json',
+                    'count': len(products), 'localImages': len(local), 'remoteImages': len(remote),
+                    'kinds': dict(sorted(Counter(item['kind'] for item in products).items()))}
         write_json(stage / 'products.json', products, rows=True)
         write_json(stage / 'aliases.json', aliases)
         write_json(stage / 'index.json', manifest)
@@ -196,4 +239,6 @@ def publish(dest):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path, nargs='?', default=ROOT / DATA)
-    print(json.dumps(publish(parser.parse_args().destination), indent=2))
+    parser.add_argument('--recovery-dir', type=Path, help='optional original offline QA cache of URL-keyed WebPs')
+    args = parser.parse_args()
+    print(json.dumps(publish(args.destination, args.recovery_dir), indent=2))

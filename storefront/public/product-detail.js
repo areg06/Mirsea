@@ -15,7 +15,9 @@ function labels(language) {
     enlarge: t('Enlarge', 'Խոշորացնել', 'გადიდება', 'Увеличить'),
     close: t('Close', 'Փակել', 'დახურვა', 'Закрыть'),
     zoom: t('Zoom 2×', 'Խոշորացում 2×', 'გადიდება 2×', 'Масштаб 2×'),
+    loading: t('Loading photo…', 'Լուսանկարը բեռնվում է…', 'ფოტო იტვირთება…', 'Загрузка фото…'),
     unavailable: t('Photo unavailable', 'Լուսանկարն անհասանելի է', 'ფოტო მიუწვდომელია', 'Фото недоступно'),
+    retry: t('Reload photo', 'Կրկին բեռնել լուսանկարը', 'ფოტოს ხელახლა ჩატვირთვა', 'Загрузить фото ещё раз'),
     details: t('Piece details', 'Զարդի մանրամասները', 'სამკაულის დეტალები', 'Детали украшения'),
     price: t('Listed price', 'Նշված գին', 'მითითებული ფასი', 'Указанная цена'),
     priceNote: t('Price at the time of listing. Current price and availability may vary.',
@@ -52,23 +54,25 @@ function arrow(direction, label) {
 function gallery(photos, title, copy) {
   if (!photos.length) return '<p class="product-empty-photo">' + esc(copy.unavailable) + '</p>';
   const numbered = index => copy.photo + ' ' + (index + 1) + ' / ' + photos.length;
+  const fallback = `<div class="product-photo-error" data-image-fallback><span>${esc(copy.unavailable)}</span>
+    <button type="button" data-retry-photo>${esc(copy.retry)}</button></div>`;
   const figure = (src, index) => `<figure class="product-view" id="photo-${index+1}" data-view>
-    <div class="product-plate"><img src="${esc(src)}" alt="${esc(title + ' · ' + numbered(index))}" loading="${index ? 'lazy' : 'eager'}" decoding="async" referrerpolicy="no-referrer"><span class="product-offline" hidden>${esc(copy.unavailable)}</span></div>
+    <div class="product-plate" data-product-image data-image-state="loading" tabindex="-1" role="group" aria-label="${esc(numbered(index))}"><img src="${esc(src)}" alt="${esc(title + ' · ' + numbered(index))}" loading="${index ? 'lazy' : 'eager'}" decoding="async" referrerpolicy="no-referrer">${fallback}</div>
     <figcaption>${esc(numbered(index))}</figcaption></figure>`;
   const thumbs = photos.length > 1 ? `<nav class="product-thumbs" aria-label="${esc(copy.gallery)}">${photos.map((src,index) =>
-    `<a href="#photo-${index+1}" data-thumb aria-label="${esc(numbered(index))}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span hidden>${index+1}</span></a>`).join('')}</nav>` : '';
+    `<a href="#photo-${index+1}" data-thumb aria-label="${esc(numbered(index))}" data-product-image data-image-state="loading"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span data-image-fallback aria-hidden="true">${index+1}</span></a>`).join('')}</nav>` : '';
   const arrows = photos.length > 1 ? '<span class="product-arrows">' + arrow(-1,copy.previous) + arrow(1,copy.next) + '</span>' : '';
-  return `<section class="product-gallery" aria-label="${esc(copy.gallery)}" data-product-gallery>
+  return `<section class="product-gallery" aria-label="${esc(copy.gallery)}" data-product-gallery data-loading-label="${esc(copy.loading)}" data-unavailable-label="${esc(copy.unavailable)}" data-retry-label="${esc(copy.retry)}">
     <div class="product-views">${photos.map(figure).join('')}</div>
     <div class="product-gallery-bar">${thumbs}<div class="product-actions" data-enhanced hidden>
       <button type="button" class="product-enlarge" aria-label="${esc(copy.inspect)}" aria-haspopup="dialog" data-enlarge><span aria-hidden="true">⤢</span> ${esc(copy.enlarge)}</button>${arrows}</div></div>
     <span class="visually-hidden" role="status" data-position></span>
     <dialog class="product-dialog" aria-labelledby="product-dialog-title">
       <header><h2 id="product-dialog-title">${esc(title)}</h2><form method="dialog"><button class="product-close" autofocus>${esc(copy.close)} <span aria-hidden="true">×</span></button></form></header>
-      <div class="product-viewport" tabindex="0" role="region" aria-label="${esc(copy.gallery)}"><div class="product-large-surface">
-        <img data-large alt="" referrerpolicy="no-referrer"><span class="product-offline" hidden>${esc(copy.unavailable)}</span></div></div>
-      <div class="product-dialog-tools"><span data-dialog-position role="status"></span><div class="product-actions">
-        <button type="button" class="product-zoom" aria-pressed="false">${esc(copy.zoom)}</button>${arrows}</div></div>
+      <div class="product-viewport" tabindex="0" role="region" aria-label="${esc(copy.gallery)}"><div class="product-large-surface" data-product-image>
+        <img data-large alt="" referrerpolicy="no-referrer">${fallback}</div></div>
+      <div class="product-dialog-tools"><span role="status"><span data-dialog-position></span><span class="visually-hidden" data-dialog-announcement></span></span><div class="product-actions">
+        <button type="button" class="product-zoom" aria-pressed="false" disabled>${esc(copy.zoom)}</button>${arrows}</div></div>
     </dialog></section>`;
 }
 
@@ -111,7 +115,7 @@ export function renderProductPage(row, options = {}) {
 <meta name="description" content="${esc(description)}"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)} · Mirséa">
 <meta property="og:description" content="${esc(description)}">${socialPhoto ? '<meta property="og:image" content="' + esc(socialPhoto) + '">' : ''}
 ${canonical && row ? '<link rel="canonical" href="' + esc(canonical) + '"><meta property="og:url" content="' + esc(canonical) + '">' : ''}${altLinks}
-<link rel="icon" href="${esc(assetUrl('assets/favicon.svg'))}" type="image/svg+xml"><link rel="stylesheet" href="${esc(assetUrl('site.css'))}"><link rel="stylesheet" href="${esc(assetUrl('product-detail.css'))}">
+<link rel="icon" href="${esc(assetUrl('assets/favicon.svg'))}" type="image/svg+xml"><link rel="stylesheet" href="${esc(assetUrl('site.css'))}"><link rel="stylesheet" href="${esc(assetUrl('product-image.css'))}"><link rel="stylesheet" href="${esc(assetUrl('product-detail.css'))}">
 <script type="module" src="${esc(assetUrl('studio.js'))}"></script><script type="module" src="${esc(assetUrl('product-gallery.js'))}"></script></head>
 <body><header id="studio-header">${renderStudioHeader(language, navigation)}</header>
 <main id="main" class="product-page">${back}${content}</main>

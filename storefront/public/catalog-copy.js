@@ -1,5 +1,4 @@
 import { getStudies } from './studies.js';
-import { renderStudyCard } from './study-card.js';
 import { productPresentation } from './product-copy.js';
 import { escapeHtml } from './html.js';
 
@@ -79,10 +78,14 @@ function productRows(language, products) {
     const metal = reportedTags('metal', product.metalTags);
     const stone = reportedTags('stone', product.stoneTags);
     const kind = product.kind && Object.hasOwn(catalogFacets.kind, product.kind) ? product.kind : 'other';
+    const photos = Array.isArray(product.photos) ? product.photos : [];
+    const usable = value => Boolean(catalogPhoto(value, file => file));
+    const photo = photos.find(usable);
+    const alternatePhoto = photos.find(value => value !== photo && usable(value));
     if (metal.some(tag => tag.endsWith('-gold')) && !metal.includes('gold')) metal.push('gold');
     return {
       id: product.id, name: presentation.title, spec: presentation.material || presentation.category, sku: product.sku,
-      photo: product.photos?.[0], tags: {kind: [kind], metal, stone, form: []},
+      photo, alternatePhoto, tags: {kind: [kind], metal, stone, form: []},
       originalText: [product.title, product.sku, product.brand, product.material, product.stones, presentation.category,
         presentation.material, presentation.stones]
     };
@@ -90,6 +93,7 @@ function productRows(language, products) {
   const rows = [...imported];
   studies.forEach((study, index) => rows.splice(Math.min(rows.length, 3 + 9 * index), 0, study));
   for (const row of rows) {
+    row.language = language;
     const labels = Object.entries(row.tags).flatMap(([key, values]) => values.map(value => copy[catalogFacets[key][value]]));
     row.search = normalize([row.name, ...row.originalText, ...labels, ...Object.values(row.tags).flat()].filter(Boolean).join(' '), language);
     delete row.originalText;
@@ -155,7 +159,7 @@ export function catalogLink(base, selection = {}, hash = '') {
   return path + (params.size ? '?' + params : '') + hash;
 }
 
-function catalogPhoto(path, imageLink) {
+export function catalogPhoto(path, imageLink) {
   if (typeof path !== 'string') return '';
   if (/^photos\/[a-f0-9]{2}\/[a-f0-9]+\.webp$/i.test(path)) return imageLink('catalog-data/' + path);
   try {
@@ -168,18 +172,29 @@ export function cardAttributes(row) {
   return Object.entries(row.tags).map(([key, tags]) => ' data-' + key + '="' + escapeHtml(tags.join(' ')) + '"').join('');
 }
 
+export function catalogCardKey(row) {
+  return row.language + '/' + row.id;
+}
+
 export function catalogCards(rows, {studyLink, productLink, imageLink, copy}) {
   return rows.map(row => {
-    const attributes = cardAttributes(row);
-    if (row.study) {
-      return '<li' + attributes + '>' + renderStudyCard(row.study, studyLink(row.id), imageLink('assets/' + row.id + '.webp')) + '</li>';
-    }
-    const src = catalogPhoto(row.photo, imageLink);
-    const picture = src ? '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="480" alt="" src="' + escapeHtml(src) + '">' : '';
-    return '<li' + attributes + '><a class="piece-card" href="' + escapeHtml(productLink(row.id)) + '">' +
-      '<div class="product-frame catalog-product-frame"><span class="catalog-missing"' + (src ? ' hidden' : '') + '>' + escapeHtml(copy.photo) + '</span>' + picture + '</div>' +
+    const attributes = ' data-catalog-key="' + escapeHtml(catalogCardKey(row)) + '"' + cardAttributes(row);
+    const url = (row.study ? studyLink : productLink)(row.id);
+    const src = row.study ? imageLink('assets/' + row.id + '.webp') : catalogPhoto(row.photo, imageLink);
+    const size = row.study ? 724 : 480;
+    const alt = escapeHtml(row.study?.alt || '');
+    const picture = src ? '<img loading="lazy" decoding="async" referrerpolicy="no-referrer" width="' + size + '" height="' + size +
+      '" alt="' + alt + '" src="' + escapeHtml(src) + '">' : '';
+    const alternate = row.alternatePhoto?.startsWith('photos/') && catalogPhoto(row.alternatePhoto, imageLink)
+      ? ' data-catalog-alternate="' + escapeHtml(row.alternatePhoto) + '"' : '';
+    const retry = src ? '<div class="catalog-retry-slot"><button type="button" data-catalog-image-retry aria-label="' +
+      escapeHtml(copy.retry + ' · ' + row.name) + '">' + escapeHtml(copy.retry) + '</button></div>' : '';
+    return '<li' + attributes + '><a class="piece-card" href="' + escapeHtml(url) + '">' +
+      '<div class="product-frame catalog-product-frame" data-product-image data-image-state="' + (src ? 'loading' : 'error') + '"' + alternate + '>' +
+      picture + '<span data-image-fallback>' + escapeHtml(copy.photo) + '</span></div>' +
       '<div class="card-caption"><div><h3>' + escapeHtml(row.name) + '</h3>' +
-      (row.spec ? '<p>' + escapeHtml(row.spec) + '</p>' : '') + '</div></div></a></li>';
+      (row.spec ? '<p>' + escapeHtml(row.spec) + '</p>' : '') + '</div>' +
+      (row.study ? '<span class="arrow-ne" aria-hidden="true"></span>' : '') + '</div></a>' + retry + '</li>';
   }).join('');
 }
 

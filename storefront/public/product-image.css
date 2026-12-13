@@ -1,0 +1,38 @@
+[data-product-image] {
+  position: relative;
+}
+
+[data-product-image]:not([data-image-state="error"]) [data-image-fallback] {
+  display: none !important;
+}
+
+[data-product-image][data-image-active]:is([data-image-state="loading"], [data-image-state="error"]) img {
+  visibility: hidden;
+}
+
+[data-image-active][data-image-state="error"] img {
+  position: absolute;
+  inset: 0;
+}
+
+[data-image-active][data-image-state="loading"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, #eeeae4 25%, #f5f2ed 47%, #eeeae4 69%);
+  background-size: 240% 100%;
+  animation: product-photo-loading 2.4s ease-in-out infinite;
+}
+
+@keyframes product-photo-loading {
+  from { background-position: 100% 0; }
+  to { background-position: -70% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-image-active][data-image-state="loading"]::before {
+    animation: none;
+    background: #eeeae4;
+  }
+}

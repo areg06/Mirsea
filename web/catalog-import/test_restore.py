@@ -3,6 +3,8 @@ import json
 import unittest
 from collections import Counter
 
+from PIL import Image
+
 import restore
 
 
@@ -36,15 +38,35 @@ class RestoredCatalogTest(unittest.TestCase):
         local, remote = restore.galleries(self.items)
         self.assertEqual(len(local), self.manifest['localImages'])
         self.assertEqual(len(remote), self.manifest['remoteImages'])
-        self.assertEqual((len(local), len(remote)), (856, 2343))
+        self.assertEqual((len(local), len(remote)), (1229, 1970))
         files = {p.relative_to(self.directory).as_posix() for p in self.directory.rglob('*') if p.is_file()}
         self.assertEqual(files, local | {'index.json', 'products.json', 'aliases.json'})
+        recovered = restore.recovered_checksums()
+        self.assertEqual(len(recovered), 373)
         inventory = hashlib.sha256()
         for photo in sorted(local):
             content = (self.directory / photo).read_bytes()
             self.assertEqual((content[:4], content[8:12]), (b'RIFF', b'WEBP'))
-            inventory.update(photo.encode() + b'\0' + hashlib.sha256(content).digest())
+            name = photo.removeprefix('photos/').replace('/', '')
+            if name in recovered:
+                self.assertEqual(hashlib.sha256(content).hexdigest(), recovered[name])
+                with Image.open(self.directory / photo) as image:
+                    self.assertEqual(image.size, (600, 750))
+                    image.verify()
+            else:
+                inventory.update(photo.encode() + b'\0' + hashlib.sha256(content).digest())
         self.assertEqual(inventory.hexdigest(), '502b1d2b6f8f8f7d38592f36d4cbcffcf91a770900552e5d9dd3530ce599ff12')
+
+    def test_ordered_gallery_identities_and_recovered_covers(self):
+        # The archived identity of each of the 3,283 positions is independent of where the image is served.
+        archived = hashlib.sha256()
+        for row in self.items:
+            keys = [restore.alias(photo) if photo.startswith('https://') else
+                    photo.removeprefix('photos/').removesuffix('.webp').replace('/', '') for photo in row['photos']]
+            archived.update((row['id'] + ' ' + ' '.join(keys) + '\n').encode())
+        self.assertEqual(archived.hexdigest(), '33a4c17a0b44b0755dae5e71489664b37107991e5e08f42d3ab0437387c95387')
+        self.assertEqual(sum(p['photos'][0].startswith('photos/') for p in self.items), 950)
+        self.assertEqual(sum(all(s.startswith('photos/') for s in p['photos']) for p in self.items), 947)
 
     def test_private_source_labels_and_bookmarks(self):
         self.assertEqual(len(self.aliases), 2631)

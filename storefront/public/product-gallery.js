@@ -1,3 +1,5 @@
+import { observeProductImages, retryProductImage, setProductImageSource } from './product-image.js';
+
 // All photographs and their captions are already in the document. Enhancement
 // adds one-at-a-time viewing and an inspector without fetching product data.
 const gallery = document.querySelector('[data-product-gallery]');
@@ -27,25 +29,44 @@ if (back && window.navigation?.currentEntry) {
 
 function enhanceGallery(root) {
   const figures = [...root.querySelectorAll('[data-view]')];
+  const plates = figures.map(figure => figure.querySelector('[data-product-image]'));
+  const photoUrls = plates.map(plate => plate.querySelector('img').src);
   const thumbs = [...root.querySelectorAll('[data-thumb]')];
   const dialog = root.querySelector('dialog');
   const open = root.querySelector('[data-enlarge]');
   const large = dialog.querySelector('[data-large]');
+  const largeFrame = large.closest('[data-product-image]');
   const viewport = dialog.querySelector('.product-viewport');
   const zoom = dialog.querySelector('.product-zoom');
   const status = root.querySelector('[data-position]');
   const dialogStatus = dialog.querySelector('[data-dialog-position]');
+  const dialogAnnouncement = dialog.querySelector('[data-dialog-announcement]');
+  const photoNames = figures.map(figure => figure.querySelector('figcaption').textContent);
   let current = 0;
 
-  function reportImage(image, available) {
-    image.hidden = !available;
-    image.nextElementSibling.hidden = available;
+  function imageStatus(frame) {
+    if (frame.dataset.imageState === 'loading') return ' · ' + root.dataset.loadingLabel;
+    if (frame.dataset.imageState === 'error') return ' · ' + root.dataset.unavailableLabel;
+    return '';
   }
-  for (const image of root.querySelectorAll('img')) {
-    image.addEventListener('error', () => reportImage(image, false));
-    image.addEventListener('load', () => reportImage(image, true));
-    if (image.hasAttribute('src') && image.complete && !image.naturalWidth) reportImage(image, false);
+  function updateStatus() {
+    status.textContent = photoNames[current] + imageStatus(plates[current]);
+    if (!dialog.open) return;
+    dialogStatus.textContent = photoNames[current];
+    dialogAnnouncement.textContent = imageStatus(largeFrame);
+    zoom.disabled = largeFrame.dataset.imageState !== 'ready';
+    if (zoom.disabled && viewport.classList.contains('product-zoomed')) setZoom(false);
   }
+  root.addEventListener('product-image-state', event => {
+    const frame = event.target;
+    const index = thumbs.indexOf(frame);
+    if (index !== -1) {
+      const hint = frame.dataset.imageState === 'error' ? imageStatus(frame) + ' · ' + root.dataset.retryLabel : '';
+      frame.setAttribute('aria-label', photoNames[index] + hint);
+    }
+    if (frame === plates[current] || frame === largeFrame) updateStatus();
+  });
+  observeProductImages(root);
 
   function setZoom(enabled) {
     zoom.setAttribute('aria-pressed', String(enabled));
@@ -56,10 +77,26 @@ function enhanceGallery(root) {
   function updateDialog() {
     const original = figures[current].querySelector('img');
     large.alt = original.alt;
-    large.src = original.src;
-    reportImage(large, !original.hidden);
-    dialogStatus.textContent = figures[current].querySelector('figcaption').textContent;
+    // Keep the canonical source when a previous inline retry added a cache key.
+    setProductImageSource(largeFrame, photoUrls[current]);
+    updateStatus();
     setZoom(false);
+  }
+  function retryPhoto(index) {
+    const frames = [plates[index], thumbs[index]];
+    if (dialog.open && current === index) frames.push(largeFrame);
+    for (const frame of frames) {
+      if (frame?.dataset.imageState === 'error') retryProductImage(frame);
+    }
+  }
+  for (const button of root.querySelectorAll('[data-retry-photo]')) {
+    button.addEventListener('click', () => {
+      const frame = button.closest('[data-product-image]');
+      // The retry button disappears during the request. Keep keyboard focus
+      // on the same photograph, including inside the open inspector.
+      (frame === largeFrame ? viewport : frame).focus({preventScroll: true});
+      retryPhoto(frame === largeFrame ? current : plates.indexOf(frame));
+    });
   }
   function choose(index, storeSelection = false) {
     current = (index + figures.length) % figures.length;
@@ -68,8 +105,8 @@ function enhanceGallery(root) {
       if (i === current) thumb.setAttribute('aria-current', 'true');
       else thumb.removeAttribute('aria-current');
     });
-    status.textContent = figures[current].querySelector('figcaption').textContent;
     if (dialog.open) updateDialog();
+    else updateStatus();
     if (storeSelection) {
       const hash = '#' + figures[current].id;
       history.replaceState(history.state, '', hash);
@@ -86,6 +123,7 @@ function enhanceGallery(root) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     choose(index, true);
+    retryPhoto(index);
   }));
   for (const button of root.querySelectorAll('[data-step]')) {
     button.addEventListener('click', () => choose(current + Number(button.dataset.step), true));

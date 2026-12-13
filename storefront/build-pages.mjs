@@ -25,7 +25,8 @@ const sharedFiles = [
   'guide.css', 'home.css', 'html.js', 'study-card.js', 'study-detail.js', 'detail-gallery.css',
   'band-studio.js', 'band-studio.css', 'band-copy.js', 'band-design.js', 'band-renderer.js',
   'ring-geometry.js', 'ring-stl.js', 'photo-relief.js', 'photo-relief.css', 'ring-photo-fit.js',
-  'catalog.js', 'catalog-copy.js', 'catalog.css', 'product-copy.js', 'product-terms.js', 'product-gallery.js', 'product-detail.css', 'admin-locale.js'
+  'catalog.js', 'catalog-copy.js', 'catalog.css', 'product-copy.js', 'product-terms.js', 'product-gallery.js', 'product-detail.css',
+  'product-image.js', 'product-image.css', 'admin-locale.js'
 ];
 const brandBooks = ['Mirsea-Brand-Book.pdf', 'Mirsea-Logobook.pdf'];
 const campaignFiles = [
